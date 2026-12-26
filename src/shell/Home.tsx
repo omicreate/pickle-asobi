@@ -33,6 +33,31 @@ function CardTitle({ g }: { g: GameInfo }) {
   )
 }
 
+/** 小さなSVGアイコン（OS絵文字の代わりに使うシャープなピクルポップ図形） */
+function NavIcon({ kind }: { kind: 'shirt' | 'medal' | 'target' }) {
+  if (kind === 'shirt') {
+    return (
+      <svg className="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-.8 1.4-2.2 2.2-4 2.2S8.8 5.4 8 4Z" fill="var(--sunny)" stroke="var(--ink)" strokeWidth="2.2" strokeLinejoin="round" />
+      </svg>
+    )
+  }
+  if (kind === 'medal') {
+    return (
+      <svg className="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 3h8l-2 6h-4L8 3Z" fill="var(--pool)" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="12" cy="15" r="5.5" fill="var(--sunny)" stroke="var(--ink)" strokeWidth="2.2" />
+      </svg>
+    )
+  }
+  return (
+    <svg className="ui-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" fill="var(--surface-2)" stroke="var(--ink)" strokeWidth="2.2" />
+      <circle cx="12" cy="12" r="3" fill="var(--cherry)" stroke="var(--ink)" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
 /** ゲームのカード（絵・なかま分け・名前・ひとこと・じこベスト） */
 function GameCard({ g, best, medal, tag, className = '' }: { g: GameInfo; best?: number; medal: number; tag: string; className?: string }) {
   const rule = MEDAL_RULES[g.id]
@@ -47,7 +72,7 @@ function GameCard({ g, best, medal, tag, className = '' }: { g: GameInfo; best?:
         <span className="game-desc">{g.desc}</span>
         {rule && best !== undefined && (
           <span className="game-best" data-testid={`best-${g.id}`}>
-            {MEDAL_MARK[medal] || '🎯'} {recordText(g.id, best)}
+            {MEDAL_MARK[medal] || <NavIcon kind="target" />} {recordText(g.id, best)}
           </span>
         )}
       </span>
@@ -55,17 +80,29 @@ function GameCard({ g, best, medal, tag, className = '' }: { g: GameInfo; best?:
   )
 }
 
+type FilterId = 'all' | 'pair' | 'solo' | 'adult' | 'group'
+
 export function Home() {
   const settings = useSettings()
   const progress = useProgress()
   const recent = progress.recent.map((id) => gameById(id)).filter((g): g is GameInfo => !!g)
   const [welcome, setWelcome] = useState(false)
+  const [filter, setFilter] = useState<FilterId>('all')
   // インスタなどのアプリの中で開いているときは、ふつうのブラウザで開きなおす案内（おうちの方向け）
   const [inApp] = useState(() => (isStandalone() ? null : inAppName()))
 
   useEffect(() => {
     if (takeWelcome()) setWelcome(true)
   }, [])
+
+  const show = (id: Exclude<FilterId, 'all'>) => filter === 'all' || filter === id
+  const FILTERS: { id: FilterId; label: string }[] = [
+    { id: 'all', label: t('すべて') },
+    { id: 'pair', label: t('ふたりで') },
+    { id: 'solo', label: t('ひとりで') },
+    { id: 'adult', label: t('おとなも') },
+    { id: 'group', label: t('みんなで') },
+  ]
 
   return (
     <main className="home">
@@ -87,10 +124,10 @@ export function Home() {
           <p className="home-lead">{t('ひとりでも ふたりでも みんなでも あそべるよ')}</p>
           <div className="home-hero-btns">
             <a className="btn btn-small home-dress" href="#/collection" onClick={unlockAudio}>
-              {t('👕 きせかえ')}
+              <NavIcon kind="shirt" /> {t('きせかえ')}
             </a>
             <a className="btn btn-small home-dress" href="#/records" onClick={unlockAudio} data-testid="records-link">
-              {t('🏅 きろく {0}', [medalCount(progress) > 0 ? medalCount(progress) : ''])}
+              <NavIcon kind="medal" /> {t('きろく {0}', [medalCount(progress) > 0 ? medalCount(progress) : '']).trim()}
             </a>
           </div>
         </div>
@@ -108,6 +145,24 @@ export function Home() {
       )}
 
       <MissionCard />
+
+      <nav className="mode-filter" aria-label={t('あそびかたで えらぶ')}>
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            className="filter-pill"
+            aria-pressed={filter === f.id}
+            data-filter={f.id}
+            onClick={() => {
+              unlockAudio()
+              setFilter(f.id)
+            }}
+          >
+            {f.label}
+          </button>
+        ))}
+      </nav>
 
       {recent.length > 0 && (
         <section className="home-recent" aria-labelledby="games-recent">
@@ -128,6 +183,7 @@ export function Home() {
       )}
 
       {([2, 1] as const).map((n) => (
+        show(n === 2 ? 'pair' : 'solo') && (
         <section key={n} className="game-section" aria-labelledby={`games-${n}`}>
           <h2 id={`games-${n}`} className="game-section-title">
             {n === 2 ? t('ふたりで あそぶ') : t('ひとりで あそぶ')}
@@ -140,8 +196,10 @@ export function Home() {
             ))}
           </ul>
         </section>
+        )
       ))}
 
+      {show('adult') && (
       <section className="game-section" aria-labelledby="games-adult">
         <h2 id="games-adult" className="game-section-title">
           {t('おとなも むちゅう')}
@@ -161,7 +219,9 @@ export function Home() {
           ))}
         </ul>
       </section>
+      )}
 
+      {show('group') && (
       <section className="game-section" aria-labelledby="games-party">
         <h2 id="games-party" className="game-section-title">
           {t('みんなで あそぶ')}
@@ -183,6 +243,7 @@ export function Home() {
           </span>
         </a>
       </section>
+      )}
 
       <section className="home-toggles" aria-label={t('せってい')}>
         <button className="toggle" aria-pressed={settings.sound} onClick={() => setSettings({ sound: !settings.sound })}>

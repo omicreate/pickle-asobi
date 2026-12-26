@@ -1,6 +1,13 @@
 // 英語の表（画面の部品・ゲームの中の文）。画面のコードの t() の文。もれは scripts/i18n-keys.mjs で さがす
 export default {
   "どう": "Bronze",
+  "すべて": "All",
+  "ふたりで": "2 Players",
+  "ひとりで": "Solo",
+  "おとなも": "Adults",
+  "みんなで": "Party",
+  "あそびかたで えらぶ": "Filter by mode",
+  "きろく {0}": "Records {0}",
   "ぎん": "Silver",
   "きん": "Gold",
   "{0}で かった": "Won on {0}",

@@ -72,6 +72,55 @@
   transform: translate(4px, 4px);
   box-shadow: 1px 1px 0 var(--pk-line);
 }
+.game-card:hover {
+  transform: translateY(-2px);
+}
+.game-card[data-cat='versus'] {
+  box-shadow: 5px 5px 0 var(--cat-versus);
+}
+.game-card[data-cat='team'] {
+  box-shadow: 5px 5px 0 var(--cat-team);
+}
+.ui-ico {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  vertical-align: middle;
+}
+.mode-filter {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+}
+.mode-filter::-webkit-scrollbar {
+  display: none;
+}
+.filter-pill {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, box-shadow 140ms ease;
+}
+.filter-pill[aria-pressed='true'] {
+  background: var(--selected);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card,
+  .filter-pill {
+    transition: none;
+  }
+}
 .game-card img {
   flex: none;
   width: 56px;
