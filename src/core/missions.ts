@@ -30,7 +30,6 @@ export const EASY: MissionDef[] = [
   { id: 'play-jump', text: t('ピクルくん ジャンプで あそぼう'), kind: 'play', need: 1, game: 'jump' },
   { id: 'play-lift', text: t('ポンポン リフティングで あそぼう'), kind: 'play', need: 1, game: 'lift' },
   { id: 'play-catch', text: t('ボールキャッチで あそぼう'), kind: 'play', need: 1, game: 'catch' },
-  { id: 'play-breakout', text: t('ピクルくずしで あそぼう'), kind: 'play', need: 1, game: 'breakout' },
   { id: 'play-target', text: t('ねらってショットで あそぼう'), kind: 'play', need: 1, game: 'target' },
   { id: 'play-pikuru', text: t('ピクルくんと ラリーで あそぼう'), kind: 'play', need: 1, game: 'pikuru' },
   { id: 'play-reaction', text: t('リアクション ボレーで あそぼう'), kind: 'play', need: 1, game: 'reaction' },
@@ -45,7 +44,6 @@ export const RECORD: MissionDef[] = [
   { id: 'jump-30', text: t('ジャンプで 30メートル はしろう'), kind: 'value', need: 30, game: 'jump' },
   { id: 'lift-3', text: t('リフティングを 3かい しよう'), kind: 'value', need: 3, game: 'lift' },
   { id: 'catch-6', text: t('ボールキャッチで 6てん とろう'), kind: 'value', need: 6, game: 'catch' },
-  { id: 'breakout-10', text: t('ピクルくずしで 10てん とろう'), kind: 'value', need: 10, game: 'breakout' },
   { id: 'target-2', text: t('ねらってショットで 2こ いれよう'), kind: 'value', need: 2, game: 'target' },
   { id: 'tenbin-3', text: t('てんびんで 3てん とろう'), kind: 'value', need: 3, game: 'tenbin' },
   { id: 'melody-2', text: t('まねっこ メロディで 2かい クリアしよう'), kind: 'value', need: 2, game: 'melody' },
@@ -61,11 +59,7 @@ export const TOGETHER: MissionDef[] = ([
   { id: 'rally-1', text: t('ラリーたいけつで しょうぶしよう'), kind: 'play', need: 1, game: 'rally' },
   { id: 'party-1', text: t('じゅんばんモードで あそぼう'), kind: 'party', need: 1 },
   { id: 'linestop-1', text: t('ラインぎわ ストップで しょうぶしよう'), kind: 'play', need: 1, game: 'linestop' },
-  { id: 'curling-1', text: t('キッチン カーリングで しょうぶしよう'), kind: 'play', need: 1, game: 'curling' },
-  { id: 'serveread-1', text: t('よみあい サーブで しょうぶしよう'), kind: 'play', need: 1, game: 'serveread' },
-  { id: 'gesture-1', text: t('ジェスチャー ピックルで あそぼう'), kind: 'play', need: 1, game: 'gesture' },
   { id: 'sagasu2-1', text: t('ピクルくん さがし たいせんで しょうぶしよう'), kind: 'play', need: 1, game: 'sagasu2' },
-  { id: 'ishin-1', text: t('いしんでんしん ダブルスで あそぼう'), kind: 'play', need: 1, game: 'ishin' },
   { id: 'abekobe-1', text: t('あべこべ ストップで しょうぶしよう'), kind: 'play', need: 1, game: 'abekobe' },
 ] as MissionDef[]).map((m) => ({ ...m, together: true }))
 

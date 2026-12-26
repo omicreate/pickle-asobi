@@ -1,7 +1,7 @@
 // 英語版の表づくりを手伝う：データの日本語の文を、決まった順に出す。
 //   node scripts/i18n-dump.mjs <group> [--missing]   … group の文を番号つきで出す（--missing は英語の表に無いものだけ）
 //   node scripts/i18n-dump.mjs <group> --write <英語の配列.json>  … 同じ順の英語を src/i18n/en/<group>.ts に書く
-// group: games howto quiz nise gesture ishin misc
+// group: games howto quiz nise misc
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 
@@ -39,14 +39,6 @@ if (group === 'games') {
   for (const d of Object.values(DECK_INFO)) [d.label, d.hint].forEach(add)
   for (const ps of Object.values(WORDS)) for (const p of ps) [p.a.text, p.b.text, p.tip].forEach(add)
   for (const hs of Object.values(TALK_HINTS)) hs.forEach(add)
-} else if (group === 'gesture') {
-  const { CARDS, G_DECK_INFO } = await load('/src/games/gesture/gesture.ts')
-  for (const d of Object.values(G_DECK_INFO)) [d.label, d.hint].forEach(add)
-  for (const c of CARDS) [c.say, c.act, c.tip].forEach(add)
-} else if (group === 'ishin') {
-  const { I_QUESTIONS, I_DECK_INFO } = await load('/src/games/ishin/questions.ts')
-  for (const d of Object.values(I_DECK_INFO)) [d.label, d.hint].forEach(add)
-  for (const q of I_QUESTIONS) [q.prompt, ...q.choices.map((c) => c.text), q.tip].forEach(add)
 } else if (group === 'misc') {
   const { ALL_MISSIONS } = await load('/src/core/missions.ts')
   ALL_MISSIONS.forEach((m) => add(m.text))
@@ -62,9 +54,6 @@ if (group === 'games') {
   Object.values(LEVEL_INFO).forEach((l) => [l.label, l.hint].forEach(add))
   const { PHRASES } = await load('/src/core/voiceLines.ts')
   Object.values(PHRASES).forEach(add)
-  const sr = await load('/src/games/serveread/serveread.ts')
-  Object.values(sr.SPOT_LABEL).forEach(add)
-  sr.TAUNTS.forEach(add)
   const sg = await load('/src/games/sagasu/sagasu.ts')
   Object.values(sg.ZONE_NAME).forEach(add)
   Object.values(sg.DIFF_LABEL).forEach(add)

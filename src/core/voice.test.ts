@@ -16,4 +16,8 @@ describe('声の一覧', () => {
     expect(lines).toContain('ピックルボールの ボールは どれ？')
     expect(lines).toContain('あなの あいた ボール')
   })
+  it('読み上げ用のセリフに絵文字が含まれない', () => {
+    const lines = allVoiceLines()
+    for (const line of lines) expect(line, line).not.toMatch(/\p{Extended_Pictographic}/u)
+  })
 })

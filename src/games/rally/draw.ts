@@ -47,17 +47,17 @@ export function makeView(w: number, h: number, topExtra = 0): View {
 export const toWorld = (v: View, x: number, y: number) => ({ x: (x - v.ox) / v.scale, y: (y - v.oy) / v.scale })
 
 const C = {
-  bg: '#f2efe8',
-  out: '#1f4fb0',
-  court: '#2f6fe4',
-  kitchen: '#ff7eb6',
-  kitchenHot: '#ff4f9a',
+  bg: '#f5f7fb',
+  out: '#17398a',
+  court: '#1f4fff',
+  kitchen: '#5b8def',
+  kitchenHot: '#ff6b4a',
   line: '#ffffff',
   net: '#1b1b3a',
-  ball: '#d4f03c',
+  ball: '#d8ff2e',
   ballLine: '#2e5a1c',
-  shadow: 'rgba(0, 0, 0, 0.28)',
-  target: 'rgba(212, 240, 60, 0.22)',
+  shadow: 'rgba(11, 18, 32, 0.28)',
+  target: 'rgba(216, 255, 46, 0.24)',
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -153,14 +153,16 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
     ctx.fill()
   }
 
-  // 落ちる場所の目印（小さい子が球の行き先をつかみやすいように）
+  // 落ちる場所の目印（小さい子が球の行き先をつかみやすいように。収束するリングで高さとタイミングを伝える）
   const b = e.ball
   if (o.showLanding && e.phase === 'play' && b.bounces === 0 && e.ballVisible) {
     const at = predictLanding(b)
+    const ringK = Math.min(1, Math.max(0, b.z / 2.2))
+    const ringR = 0.24 + ringK * 0.24
     ctx.beginPath()
-    ctx.ellipse(X(at.x), Y(at.y), 0.32 * s, 0.32 * s, 0, 0, Math.PI * 2)
-    ctx.strokeStyle = 'rgba(212, 240, 60, 0.55)'
-    ctx.lineWidth = Math.max(2, 0.05 * s)
+    ctx.ellipse(X(at.x), Y(at.y), ringR * s, ringR * s, 0, 0, Math.PI * 2)
+    ctx.strokeStyle = `rgba(216, 255, 46, ${(0.85 - ringK * 0.35).toFixed(2)})`
+    ctx.lineWidth = Math.max(2, 0.055 * s)
     ctx.setLineDash([0.12 * s, 0.1 * s])
     ctx.stroke()
     ctx.setLineDash([])

@@ -83,7 +83,7 @@ for (const lang of ['ja', 'en']) {
   })
   await shot(lang, 'sagasu', '/play/sagasu', { wait: 1400 })
   await shot(lang, 'quiz', '/play/quiz', { wait: 5200 })
-  await shot(lang, 'line', '/play/hayatouch', { levels: ['otona', 'senshu'], wait: 4200 })
+  await shot(lang, 'line', '/play/linestop', { levels: ['otona', 'senshu'], wait: 4200 })
   await shot(lang, 'nise', '/', {
     wait: 600,
     before: async (page) => {

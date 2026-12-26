@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { inAppName, isStandalone } from '../core/browser'
 import { WELCOME_STARS } from '../core/items'
 import { medalCount, takeWelcome, useProgress } from '../core/progress'
-import { MEDAL_MARK, MEDAL_RULES, recordText } from '../core/records'
+import { MEDAL_RULES, recordText } from '../core/records'
 import { setSettings, useSettings } from '../core/settings'
 import { unlockAudio } from '../core/sound'
 import { speak } from '../core/speak'
@@ -10,7 +10,7 @@ import { PHRASES } from '../core/voiceLines'
 import { Pikuru } from '../ui/Pikuru'
 import { GameIcon } from '../ui/GameIcon'
 import { PikuruCut } from '../ui/pikuruArt'
-import { GlobeIcon, SoundIcon, SpeakIcon } from '../ui/UiIcons'
+import { GlobeIcon, MedalBadgeIcon, SoundIcon, SpeakIcon, StarIcon } from '../ui/UiIcons'
 import { gameById, gameCategory, GAMES } from './games'
 import type { GameInfo } from './games'
 import { MissionCard } from './MissionCard'
@@ -73,7 +73,7 @@ function GameCard({ g, best, medal, tag, className = '' }: { g: GameInfo; best?:
         <span className="game-desc">{g.desc}</span>
         {rule && best !== undefined && (
           <span className="game-best" data-testid={`best-${g.id}`}>
-            {MEDAL_MARK[medal] || <NavIcon kind="target" />} {recordText(g.id, best)}
+            {medal > 0 ? <MedalBadgeIcon rank={medal as 1 | 2 | 3} size={16} /> : <NavIcon kind="target" />} {recordText(g.id, best)}
           </span>
         )}
       </span>
@@ -83,7 +83,7 @@ function GameCard({ g, best, medal, tag, className = '' }: { g: GameInfo; best?:
 
 type FilterId = 'all' | 'edu' | 'pair' | 'solo' | 'adult' | 'group'
 
-const EDU_EXTRAS = new Set(['sagasu', 'sagasu2', 'quiz', 'dink', 'stop10', 'serveread', 'ishin', 'nise'])
+const EDU_EXTRAS = new Set(['sagasu', 'sagasu2', 'quiz', 'dink', 'stop10', 'nise'])
 
 export function Home() {
   const settings = useSettings()
@@ -112,7 +112,7 @@ export function Home() {
     <main className="home">
       <header className="home-hero">
         <a className="home-pikuru" href="#/collection" aria-label={t('ピクルくんの きせかえ')}>
-          <PikuruCut art="full" height={150} />
+          <PikuruCut art="full" height={150} className="pikuru-alive" />
         </a>
         <div>
           <h1 className="home-title">
@@ -284,9 +284,9 @@ export function Home() {
       {welcome && (
         <div className="welcome-backdrop" onClick={() => setWelcome(false)}>
           <div className="welcome" role="dialog" aria-label={t('はじめての プレゼント')} onClick={(e) => e.stopPropagation()}>
-            <PikuruCut art="ok" height={120} />
+            <PikuruCut art="ok" height={120} className="pikuru-cheer" />
             <p className="welcome-title">{t('はじめての プレゼント！')}</p>
-            <p className="welcome-stars">⭐ × {WELCOME_STARS}</p>
+            <p className="welcome-stars"><StarIcon size={28} /> × {WELCOME_STARS}</p>
             <p className="welcome-sub">{t('ほしで ピクルくんの こものや パドルと こうかん できるよ')}</p>
             <div className="welcome-actions">
               <button

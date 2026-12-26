@@ -7,10 +7,20 @@ import { getSettings } from './settings'
 
 let ctx: AudioContext | null = null
 let masterBus: AudioNode | null = null
+let sfxGain: GainNode | null = null
+let voiceDucking = false
 let lastHapticAt = 0
 
 /** Cメジャー・ペンタトニック（どの順で鳴らしても心地よいヨナ抜き音階） */
-const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0]
+export const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0]
+
+/** ピックルボール実測の打球音中心周波数（Hz）。硬質ポリマー球×パドルの乾いた「パコン！」 */
+export const PB_IMPACT_HZ = 1180
+
+/** 連打の機械臭を消す微小ピッチ揺らぎ（±2.5%） */
+function jitter(ratio = 0.025): number {
+  return 1 + (Math.random() * 2 - 1) * ratio
+}
 
 /** 音を鳴らす土台（効果音と声で共通。設定に関係なく作る） */
 export function audioContext(): AudioContext | null {
@@ -26,13 +36,38 @@ export function audioContext(): AudioContext | null {
       comp.attack.value = 0.003
       comp.release.value = 0.15
       comp.connect(ctx.destination)
-      masterBus = comp
+      if (typeof ctx.createGain === 'function') {
+        const g = ctx.createGain()
+        g.gain.value = voiceDucking ? 0.42 : 1.0
+        g.connect(comp)
+        sfxGain = g
+        masterBus = g
+      } else {
+        masterBus = comp
+      }
     } else {
       masterBus = ctx.destination
     }
   }
   if (ctx.state === 'suspended') void ctx.resume()
   return ctx
+}
+
+/** 読み上げ中は効果音を自動で下げて、声を聞き取りやすくする（ダッキング） */
+export function setVoiceDucking(active: boolean): void {
+  voiceDucking = active
+  if (!ctx || !sfxGain) return
+  try {
+    const target = active ? 0.42 : 1.0
+    sfxGain.gain.cancelScheduledValues?.(ctx.currentTime)
+    sfxGain.gain.setTargetAtTime?.(target, ctx.currentTime, 0.04)
+  } catch {
+    sfxGain.gain.value = active ? 0.42 : 1.0
+  }
+}
+
+export function isVoiceDucking(): boolean {
+  return voiceDucking
 }
 
 function dest(a: AudioContext): AudioNode {
@@ -65,7 +100,7 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = '
   osc.frequency.setValueAtTime(freq, t)
   if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur)
   gain.gain.setValueAtTime(0.0001, t)
-  gain.gain.exponentialRampToValueAtTime(vol, t + 0.006)
+  gain.gain.exponentialRampToValueAtTime(vol, t + 0.0015)
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   osc.connect(gain).connect(dest(a))
   osc.start(t)
@@ -93,21 +128,24 @@ function noise(start: number, dur: number, freq: number, vol = 0.3) {
 }
 
 export const sfx = {
-  /** パドルで打った「ポコッ」（ピックルボールらしい乾いた音） */
+  /** パドルで打った「パコン」（USAP規格の硬質ポリマー球 1,180Hz 鋭い立上がり） */
   pop(strength = 0.5) {
-    noise(0, 0.05, 1800 + strength * 900, 0.45)
-    tone(900 + strength * 300, 0, 0.07, 'triangle', 0.18, 500)
+    const j = jitter(0.025)
+    noise(0, 0.045, (1500 + strength * 700) * j, 0.42)
+    tone((PB_IMPACT_HZ + strength * 120) * j, 0, 0.065, 'triangle', 0.2, 540 * j)
   },
-  /** ラリーで打った音。振りの強さで変わる：そっと当てると柔らかい「ポン」、強く振ると高く鋭い「パコーン」 */
+  /** ラリーで打った音。そっと当てると柔らかい「ポン」、強く振ると鋭い「パコーン！」（矩形波ブザーなし） */
   hit(power = 0.5) {
     const k = Math.min(1.4, Math.max(0, power))
-    noise(0, 0.05 - k * 0.012, 1500 + k * 1100, 0.3 + k * 0.2)
-    tone(820 + k * 380, 0, 0.07, 'triangle', 0.13 + k * 0.07, 500)
-    // 強く振ったときは低い「バシッ」を重ねる
-    if (k > 0.8) tone(180, 0, 0.06, 'square', 0.05 * (k - 0.6), 90)
+    const j = jitter(0.025)
+    noise(0, 0.048 - k * 0.012, (1450 + k * 900) * j, 0.28 + k * 0.2)
+    tone((PB_IMPACT_HZ - 80 + k * 210) * j, 0, 0.07, 'triangle', 0.14 + k * 0.08, 520 * j)
+    // 強く振ったときは心地よい低域の胴鳴りを重ねる
+    if (k > 0.75) tone(210 * j, 0, 0.065, 'sine', 0.12 * Math.min(1, k - 0.5), 95 * j)
   },
   bounce() {
-    tone(260, 0, 0.09, 'sine', 0.18, 140)
+    const j = jitter(0.03)
+    tone(270 * j, 0, 0.085, 'sine', 0.18, 145 * j)
   },
   /** ペンタトニック音階のマリンバ音（数える・並べる・跳ね返る操作が音楽になる） */
   note(step: number, dur = 0.24) {
@@ -147,15 +185,17 @@ export const sfx = {
     tone(880, 0.1, 0.12, 'triangle', 0.2)
     tone(1320, 0.2, 0.22, 'triangle', 0.2)
   },
+  /** やさしいミス音（耳に刺さる矩形波を使わず、柔らかい木琴風ダブルトーン） */
   ng() {
-    tone(330, 0, 0.18, 'square', 0.08, 220)
-    tone(220, 0.16, 0.26, 'square', 0.08, 150)
+    tone(280, 0, 0.14, 'triangle', 0.16, 210)
+    tone(200, 0.11, 0.18, 'sine', 0.14, 145)
   },
   whistle() {
     tone(2100, 0, 0.32, 'sine', 0.12, 2300)
   },
   tick() {
-    tone(1200, 0, 0.05, 'sine', 0.12)
+    const j = jitter(0.02)
+    tone(1200 * j, 0, 0.045, 'sine', 0.12)
   },
   go() {
     tone(1568, 0, 0.18, 'triangle', 0.22)

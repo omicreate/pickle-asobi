@@ -13,6 +13,7 @@ import './setup.css'
 import './collection.css'
 import './parents.css'
 import './install.css'
+import { InstallPhoneIcon } from '../ui/UiIcons'
 import { t as tr } from '../i18n'
 import { Rich } from '../i18n/Rich'
 
@@ -95,7 +96,7 @@ export function Install() {
             }}
             data-testid="install-prompt"
           >
-            {tr('📲 ホーム画面に入れる')}
+            <InstallPhoneIcon size={18} /> {tr('📲 ホーム画面に入れる').replace('📲 ', '')}
           </button>
         </section>
       )}

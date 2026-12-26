@@ -49,7 +49,7 @@ export const PILLARS: Record<CognitivePillar, PillarMeta> = {
   },
 }
 
-/** 全27ゲームを主な知育領域へ対応づけ */
+/** 厳選20ゲームを主な知育領域へ対応づけ */
 export const GAME_PILLAR: Record<GameId, CognitivePillar> = {
   tenbin: 'number',
   melody: 'memory',
@@ -59,33 +59,30 @@ export const GAME_PILLAR: Record<GameId, CognitivePillar> = {
   tug: 'focus',
   air: 'spatial',
   dink: 'social',
-  hayatouch: 'focus',
   quiz: 'social',
   sagasu2: 'spatial',
-  breakout2: 'spatial',
   jump: 'focus',
   lift: 'spatial',
   catch: 'number',
-  breakout: 'spatial',
   target: 'spatial',
   pikuru: 'spatial',
   sagasu: 'spatial',
   linestop: 'number',
-  curling: 'spatial',
-  serveread: 'social',
   reaction: 'focus',
   stop10: 'number',
   nise: 'social',
-  gesture: 'social',
-  ishin: 'social',
 }
 
-/** 知育メイン4本の終了後「おやこトーク」1行タネ（会話で学びを深める） */
+/** 終了後「おやこトーク」1行タネ（会話で学びと発見を深める） */
 export const TALK_PROMPT: Partial<Record<GameId, string>> = {
   tenbin: t('おやこトーク：「どれを のせたとき、いちばん まっすぐに ちかづいた？」'),
   melody: t('おやこトーク：「ぎゃくから おぼえるとき、どうやって あたまの なかに しまった？」'),
   bank: t('おやこトーク：「かべに あてると、つぎは どっちの むきに とぶと おもった？」'),
   abekobe: t('おやこトーク：「いちばん まちがえそうに なった がまん ボールは どれ？」'),
+  sagasu: t('おやこトーク：「ほんものの ピクルくんを みつける コツは どこだった？」'),
+  dink: t('おやこトーク：「つづいた とき、ふたりで どんな タイミングで うちあった？」'),
+  quiz: t('おやこトーク：「きょうの クイズで いちばん おどろいた ルールは どれ？」'),
+  catch: t('おやこトーク：「ピックルボールを みわける とき、どこを いちばん 見ていた？」'),
 }
 
 export interface PillarSummary {

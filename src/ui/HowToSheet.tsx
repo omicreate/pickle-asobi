@@ -8,6 +8,7 @@ import { gameById } from '../shell/games'
 import type { GameId } from '../shell/games'
 import { HOWTO, howtoSpeech } from '../shell/howto'
 import { PikuruCut } from './pikuruArt'
+import { FlipIcon, SpeakIcon } from './UiIcons'
 import './howto.css'
 import { t } from '../i18n'
 
@@ -54,11 +55,11 @@ export function HowToSheet({
 
         <div className="howto-tools">
           <button className="btn btn-small" onClick={() => speak(howtoSpeech(game))}>
-            {t('🗣️ よみあげ')}
+            <SpeakIcon size={18} /> {t('🗣️ よみあげ').replace('🗣️ ', '')}
           </button>
           {canFlip && (
             <button className="btn btn-small" onClick={() => setFlipped((f) => !f)}>
-              {t('🔄 むきを かえる')}
+              <FlipIcon size={18} /> {t('🔄 むきを かえる').replace('🔄 ', '')}
             </button>
           )}
         </div>

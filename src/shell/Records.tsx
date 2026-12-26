@@ -3,8 +3,9 @@
  * メダルを とると ほしが もらえる（どう・ぎん 1こ、きん 2こ）。
  */
 import { medalCount, useProgress } from '../core/progress'
-import { MEDAL_GAMES, MEDAL_MARK, MEDAL_NAME, MEDAL_RULES, MEDAL_STARS, nextGoal, recordText } from '../core/records'
+import { MEDAL_GAMES, MEDAL_NAME, MEDAL_RULES, MEDAL_STARS, nextGoal, recordText } from '../core/records'
 import { GameIcon } from '../ui/GameIcon'
+import { MedalBadgeIcon } from '../ui/UiIcons'
 import { gameById } from './games'
 import { href } from './route'
 import './setup.css'
@@ -23,11 +24,11 @@ export function Records() {
         </a>
         <h1 className="col-title">{t('きろく と メダル')}</h1>
         <span className="star-pill" aria-label={t('メダル {0}', [total])} data-testid="medal-total">
-          🏅 {total}
+          <MedalBadgeIcon rank={3} size={18} /> {total}
         </span>
       </header>
       <p className="rec-lead">
-        {t('ひとりで あそぶ ゲーム（と ディンク）で、じぶんの きろくを のばそう。メダルを とると ほしが もらえるよ（どう・ぎん ⭐1、きん ⭐{0}）。', [MEDAL_STARS[3]])}
+        {t('ひとりで あそぶ ゲーム（と ディンク）で、じぶんの きろくを のばそう。メダルを とると ほしが もらえるよ（どう・ぎん ⭐1、きん ⭐{0}）。', [MEDAL_STARS[3]]).replace(/⭐/g, '★')}
       </p>
       <ul className="rec-list">
         {MEDAL_GAMES.map((id) => {
@@ -48,9 +49,9 @@ export function Records() {
                   </span>
                 </span>
                 <span className="rec-medals" aria-label={got ? t('{0}メダル', [MEDAL_NAME[got]]) : t('メダル なし')}>
-                  {[1, 2, 3].map((m) => (
+                  {([1, 2, 3] as const).map((m) => (
                     <span key={m} className="rec-medal" data-on={got >= m || undefined}>
-                      {MEDAL_MARK[m]}
+                      <MedalBadgeIcon rank={m} size={22} />
                     </span>
                   ))}
                 </span>

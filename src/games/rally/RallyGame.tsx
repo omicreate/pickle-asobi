@@ -76,6 +76,8 @@ export function RallyGame({ kind, levels, mode, target, scoring, cpu = false, pa
   const pointers = useRef(new Map<number, Side>())
   const owner = useRef<[number | null, number | null]>([null, null])
   const noticeTimer = useRef(0)
+  const hitStopRef = useRef(0)
+  const reduceMotion = useMemo(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   /** サーブの人が さわらずに待っている時間（ひとりで ラリーたいけつ を開いた人に、ピクルくんを すすめる） */
   const serveIdle = useRef(0)
   const [lonely, setLonely] = useState(false)
@@ -121,7 +123,7 @@ export function RallyGame({ kind, levels, mode, target, scoring, cpu = false, pa
   useEffect(() => {
     const c = canvasRef.current
     if (!c) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     c.width = Math.round(stage.w * dpr)
     c.height = Math.round(stage.h * dpr)
     c.style.width = `${stage.w}px`
@@ -146,29 +148,33 @@ export function RallyGame({ kind, levels, mode, target, scoring, cpu = false, pa
         if (pkTimer.current <= 0) setPkFace('think')
       }
       pikuru?.update(engine, dt)
-      if (kind === 'versus' && !cpu) {
-        const waiting = engine.phase === 'serve' && !engine.fingers[engine.server].active
-        serveIdle.current = waiting ? serveIdle.current + dt : 0
-        const show = serveIdle.current > LONELY_WAIT
-        if (show !== lonely) setLonely(show)
-      }
-      for (const ev of engine.step(dt)) {
-        switch (ev.type) {
-          case 'countdown':
-            sfx.tick()
-            flash({ title: String(ev.n), big: true }, 0.9)
-            break
-          case 'serve':
-            setRallyBoth(0)
-            setServer(ev.server)
-            setCall(engine.sideout() ? engine.scoreCall() : '')
-            if (kind === 'versus') sfx.go()
-            break
-          case 'feed':
-            setShots((s) => ({ ...s, index: ev.index, label: ev.zone.label }))
-            break
-          case 'hit':
-            sfx.hit(ev.power)
+      if (hitStopRef.current > 0) {
+        hitStopRef.current -= dt
+      } else {
+        if (kind === 'versus' && !cpu) {
+          const waiting = engine.phase === 'serve' && !engine.fingers[engine.server].active
+          serveIdle.current = waiting ? serveIdle.current + dt : 0
+          const show = serveIdle.current > LONELY_WAIT
+          if (show !== lonely) setLonely(show)
+        }
+        for (const ev of engine.step(dt)) {
+          switch (ev.type) {
+            case 'countdown':
+              sfx.tick()
+              flash({ title: String(ev.n), big: true }, 0.9)
+              break
+            case 'serve':
+              setRallyBoth(0)
+              setServer(ev.server)
+              setCall(engine.sideout() ? engine.scoreCall() : '')
+              if (kind === 'versus') sfx.go()
+              break
+            case 'feed':
+              setShots((s) => ({ ...s, index: ev.index, label: ev.zone.label }))
+              break
+            case 'hit':
+              sfx.hit(ev.power)
+              if (!reduceMotion && ev.power > 0.3) hitStopRef.current = ev.power > 0.85 ? 0.058 : 0.032
             if (meter && ev.side === 0 && ev.swing > 0) setSwings((r) => [{ px: ev.swing * view.scale, ms: ev.swing, power: ev.power, serve: engine.state.shot === 0 }, ...r].slice(0, 8))
             if (kind === 'versus') {
               const n = rallyRef.current.now + 1
@@ -264,6 +270,7 @@ export function RallyGame({ kind, levels, mode, target, scoring, cpu = false, pa
         }
       }
       if (engine.phase !== phase) setPhase(engine.phase)
+      }
     }
     const ctx = canvasRef.current?.getContext('2d')
     if (ctx) drawRally(ctx, stage.w, stage.h, view, engine, { showLanding, realRules: mode === 'real' && kind === 'versus', solo, pikuruFace: pkFace, paddles: play.paddles })

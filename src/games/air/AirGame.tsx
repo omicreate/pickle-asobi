@@ -50,6 +50,8 @@ export function AirGame({ levels, paused, onRestart }: Props) {
   const owner = useRef<[number | null, number | null]>([null, null])
   const noticeTimer = useRef(0)
   const countRef = useRef(3)
+  const hitStopRef = useRef(0)
+  const reduceMotion = useMemo(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const fx = useRef<AirFx>({ trail: [], impact: null })
   const [score, setScore] = useState<[number, number]>([0, 0])
   const [notice, setNotice] = useState<NoticeData | null>({ title: '3', big: true })
@@ -68,7 +70,7 @@ export function AirGame({ levels, paused, onRestart }: Props) {
   useEffect(() => {
     const c = canvasRef.current
     if (!c) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     c.width = Math.round(stage.w * dpr)
     c.height = Math.round(stage.h * dpr)
     c.style.width = `${stage.w}px`
@@ -91,22 +93,26 @@ export function AirGame({ levels, paused, onRestart }: Props) {
           setNotice({ title: String(n), big: true })
         }
       }
-      for (const ev of stepAir(game, dt)) {
-        switch (ev.type) {
-          case 'go':
-            sfx.whistle()
-            setNotice(null)
-            setFace('eh')
-            break
-          case 'hit': {
-            // 強く打つほど高く鋭い音・大きな光
-            const power = airPower(game, ev.speed)
-            sfx.hit(power)
-            sfx.haptic(10)
-            fx.current.impact = { x: game.ball.x, y: game.ball.y, power, t: IMPACT_TIME }
-            fx.current.trail = []
-            break
-          }
+      if (hitStopRef.current > 0) {
+        hitStopRef.current -= dt
+      } else {
+        for (const ev of stepAir(game, dt)) {
+          switch (ev.type) {
+            case 'go':
+              sfx.whistle()
+              setNotice(null)
+              setFace('eh')
+              break
+            case 'hit': {
+              // 強く打つほど高く鋭い音・大きな光・一瞬のヒットストップ
+              const power = airPower(game, ev.speed)
+              sfx.hit(power)
+              sfx.haptic(10)
+              if (!reduceMotion && power > 0.35) hitStopRef.current = power > 0.85 ? 0.055 : 0.03
+              fx.current.impact = { x: game.ball.x, y: game.ball.y, power, t: IMPACT_TIME }
+              fx.current.trail = []
+              break
+            }
           case 'wall':
             sfx.bounce()
             break
@@ -127,6 +133,7 @@ export function AirGame({ levels, paused, onRestart }: Props) {
             setOver(ev.winner)
             break
         }
+      }
       }
     }
     if (!paused) {
@@ -212,16 +219,16 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: A
   const k = v.scale
   const X = (x: number) => v.ox + x * k
   const Y = (y: number) => v.oy + y * k
-  ctx.fillStyle = '#f2efe8'
+  ctx.fillStyle = '#f5f7fb'
   ctx.fillRect(0, 0, w, h)
 
-  // 場（コートの色）とキッチン、まんなかのネット
+  // 場（2027 PLAY LAB コート色）とキッチン、まんなかのネット
   ctx.beginPath()
   ctx.roundRect(X(0), Y(0), FIELD_W * k, FIELD_H * k, 14)
-  ctx.fillStyle = '#2f6fe4'
+  ctx.fillStyle = '#1f4fff'
   ctx.fill()
   const kz = FIELD_H * 0.16
-  ctx.fillStyle = '#ff7eb6'
+  ctx.fillStyle = '#5b8def'
   ctx.fillRect(X(0), Y(FIELD_H / 2 - kz), FIELD_W * k, kz * 2 * k)
   ctx.strokeStyle = '#ffffff'
   ctx.lineWidth = 2
@@ -265,7 +272,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: A
   const r = BALL_R * k
   ctx.beginPath()
   ctx.arc(X(b.x), Y(b.y), r, 0, Math.PI * 2)
-  ctx.fillStyle = '#d4f03c'
+  ctx.fillStyle = '#d8ff2e'
   ctx.fill()
   ctx.lineWidth = Math.max(1.5, r * 0.14)
   ctx.strokeStyle = '#2e5a1c'

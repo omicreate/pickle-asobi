@@ -2,7 +2,6 @@
  * ElevenLabs で前もって音声にしておくセリフの一覧（scripts/build-voice.mjs が読む）。
  * ここにない文は、端末の読み上げ（speechSynthesis）で読む。
  */
-import { I_QUESTIONS } from '../games/ishin/questions'
 import { QUESTIONS } from '../games/quiz/questions'
 import { GAMES } from '../shell/games'
 import { howtoSpeech } from '../shell/howto'
@@ -86,8 +85,6 @@ export function allVoiceLines(): string[] {
     lines.add(q.explain)
   }
   for (const p of Object.values(PHRASES)) lines.add(p)
-  // いしんでんしん：しつもんは みんなに聞こえてよいので読み上げる（答えは読まない）
-  for (const q of I_QUESTIONS) lines.add(q.prompt)
   for (const m of ALL_MISSIONS) lines.add(m.text)
   for (const i of ITEMS) lines.add(i.label)
   for (const c of PARTY_COLORS) {

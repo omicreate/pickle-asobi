@@ -22,23 +22,23 @@ await page.waitForTimeout(500)
 const count = await page.evaluate(() => new Set([...document.querySelectorAll('.game-card[data-game]')].map((a) => a.dataset.game).filter((id) => id !== 'party')).size)
 if (!count) throw new Error('ゲームのカードが 見つからない')
 await page.evaluate((count) => {
-  const pick = ['rally', 'tug', 'quiz', 'jump', 'curling', 'serveread']
+  const pick = ['rally', 'pikuru', 'sagasu', 'jump', 'tenbin', 'abekobe']
   const icons = pick.map((id) => {
     const svg = document.querySelector(`.game-card[data-game=${id}] .game-icon`).cloneNode(true)
     svg.setAttribute('width', '92'); svg.setAttribute('height', '92')
     return svg.outerHTML
   }).join('')
   const box = document.createElement('div')
-  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#ffe7b8;display:flex;align-items:center;gap:24px;padding:0 48px;font-family:"Zen Maru Gothic",sans-serif;color:#12302b'
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f5f7fb;background-image:radial-gradient(rgba(27,27,58,0.09) 2px,transparent 2.5px);background-size:28px 28px;display:flex;align-items:center;gap:28px;padding:0 52px;font-family:"Zen Maru Gothic",sans-serif;color:#1b1b3a'
   box.innerHTML = `
-    <div style="position:absolute;inset:0;background:radial-gradient(circle at 18% 50%, #fff6e3 0, #ffe7b8 60%)"></div>
-    <img src="/pickle-asobi/pikuru/cut-full.png" style="position:relative;height:470px;flex:none">
+    <div style="position:absolute;top:0;left:0;right:0;height:14px;background:linear-gradient(90deg,#1b1b3a 0 40%,#1f4fff 40% 80%,#d8ff2e 80% 100%)"></div>
+    <img src="/pickle-asobi/pikuru/cut-full.png" style="position:relative;height:460px;flex:none">
     <div style="position:relative;display:flex;flex-direction:column;gap:18px">
-      <div style="font-size:30px;font-weight:900;color:#c4570f">親子・なかまで 1台を かこんで</div>
-      <div style="font-size:76px;font-weight:900;line-height:1.05;color:#2e5a1c;white-space:nowrap">ピクルくんとあそぼ</div>
-      <div style="font-size:30px;font-weight:900">ピックルボールの ミニゲーム ${count}本</div>
+      <div style="align-self:flex-start;font-size:26px;font-weight:900;background:#1b1b3a;color:#d8ff2e;padding:4px 16px;border-radius:999px">親子・なかまで 1台を かこんで</div>
+      <div style="font-size:74px;font-weight:900;line-height:1.05;color:#1b1b3a;text-shadow:4px 4px 0 #d8ff2e;white-space:nowrap">ピクルくんとあそぼ</div>
+      <div style="font-size:30px;font-weight:900;color:#1f4fff">知育・対戦ミニゲーム 厳選${count}本</div>
       <div style="display:flex;gap:14px;margin-top:6px">${icons}</div>
-      <div style="font-size:22px;font-weight:700;color:#4f6a5f">むりょう・インストール いらず・ひとりでも みんなでも</div>
+      <div style="font-size:22px;font-weight:700;color:#5a5a75">無料・登録不要・オフラインOK・英語対応</div>
     </div>`
   document.body.appendChild(box)
 }, count)

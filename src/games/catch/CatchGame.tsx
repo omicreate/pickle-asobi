@@ -71,7 +71,7 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
   useEffect(() => {
     const c = canvasRef.current
     if (!c) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     c.width = Math.round(stage.w * dpr)
     c.height = Math.round(stage.h * dpr)
     c.style.width = `${stage.w}px`

@@ -8,11 +8,11 @@ import { getSettings, setSettings, useSettings } from '../core/settings'
 import { sfx, unlockAudio } from '../core/sound'
 import { speak } from '../core/speak'
 import { Half, Stage } from '../core/Stage'
-import { PICK_TIMES } from '../games/serveread/serveread'
 import { HowToSheet } from '../ui/HowToSheet'
 import { PaddleIcon, PaddlePicker } from '../ui/PaddleIcon'
 import type { PaddleLook } from '../ui/paddleArt'
 import { Pikuru } from '../ui/Pikuru'
+import { LevelIcon } from '../ui/UiIcons'
 import type { GameId, GameInfo } from './games'
 import { href } from './route'
 import './setup.css'
@@ -21,15 +21,12 @@ import { t as tr } from '../i18n'
 /** 何点先取か（ラリーポイント制） */
 const TARGETS = [5, 7, 11]
 /** パドルを使うゲーム（パドルをえらぶボタンを出す） */
-const PADDLE_GAMES: GameId[] = ['rally', 'dink', 'breakout2', 'air']
+const PADDLE_GAMES: GameId[] = ['rally', 'dink', 'air']
 /** まんなかの帯の ひとこと */
 const MID_NOTE: Partial<Record<GameId, string>> = {
   dink: tr('ふたりで きょうりょく！'),
-  breakout2: tr('じかんは 90びょう'),
-  air: tr('さきに 5てん とったら かち'),
+  air: tr('さきに 3てん とったら かち'),
   linestop: tr('ラインに ちかい ほうが かち'),
-  curling: tr('ひとり 4きゅう × 3エンド'),
-  serveread: tr('3かい しょうぶ。ラストは 2ばい'),
   sagasu2: tr('さきに 3かい みつけたら かち'),
   abekobe: tr('さきに 5てん とったら かち'),
 }
@@ -86,7 +83,7 @@ export function Setup({ game }: { game: GameInfo }) {
   return (
     <Stage>
       {([1, 0] as Side[]).map((side) => (
-        <Half key={side} side={side} className={`setup-half setup-side-${side} ${game.id === 'rally' || game.id === 'serveread' ? 'setup-half-wide' : ''}`}>
+        <Half key={side} side={side} className={`setup-half setup-side-${side} ${game.id === 'rally' ? 'setup-half-wide' : ''}`}>
           <div className="setup-inner">
             <div className="setup-head">
               <span className={`side-chip side-chip-${side}`}>{SIDE_NAME[side]}</span>
@@ -97,16 +94,6 @@ export function Setup({ game }: { game: GameInfo }) {
                 </button>
               )}
             </div>
-            {game.id === 'serveread' ? (
-              <div className="setup-nolevel">
-                <Pikuru face="think" size={56} />
-                <p>
-                  {tr('レベルの ちがいは ないよ。')}
-                  <br />
-                  {settings.srStyle === 'pass' ? tr('てわたし：ひとりずつ がめんを みて えらぶよ。あいてには みせないでね。') : tr('むかいあう：あいてが えらぶ あいだは めを とじてね。')}
-                </p>
-              </div>
-            ) : (
             <div className="level-grid" role="radiogroup" aria-label={tr('レベル')}>
               {LEVELS.map((lv) => (
                 <button
@@ -117,15 +104,14 @@ export function Setup({ game }: { game: GameInfo }) {
                   data-level={lv}
                   onClick={() => pick(side, lv)}
                 >
-                  <span className="level-mark" aria-hidden>
-                    {LEVEL_INFO[lv].mark}
+                  <span className="level-mark" aria-hidden="true">
+                    <LevelIcon level={lv} size={28} />
                   </span>
                   <span className="level-label">{LEVEL_INFO[lv].label}</span>
                   <span className="level-hint">{LEVEL_INFO[lv].hint}</span>
                 </button>
               ))}
             </div>
-            )}
             <button className={`btn ready-btn ${ready[side] ? 'is-ready' : 'btn-go'}`} aria-pressed={ready[side]} data-testid={`ready-${side}`} onClick={() => toggleReady(side)}>
               {ready[side] ? tr('まってるよ…') : tr('じゅんび OK！')}
             </button>
@@ -164,23 +150,6 @@ export function Setup({ game }: { game: GameInfo }) {
               >
                 {tr('{0}てん', [settings.rallyTarget])}
               </button>
-            </div>
-          </div>
-        ) : game.id === 'serveread' ? (
-          <div className="setup-rows">
-            <div className="seg" role="radiogroup" aria-label={tr('あそびかた')}>
-              {(['face', 'pass'] as const).map((m) => (
-                <button key={m} role="radio" aria-checked={settings.srStyle === m} onClick={() => setSettings({ srStyle: m })} data-testid={`sr-style-${m}`}>
-                  {m === 'face' ? tr('むかいあう') : tr('てわたし')}
-                </button>
-              ))}
-            </div>
-            <div className="seg" role="radiogroup" aria-label={tr('えらぶ じかん')}>
-              {PICK_TIMES.map((t) => (
-                <button key={t} role="radio" aria-checked={settings.srTime === t} onClick={() => setSettings({ srTime: t })}>
-                  {tr('{0}びょう', [t])}
-                </button>
-              ))}
             </div>
           </div>
         ) : game.id === 'tug' ? (

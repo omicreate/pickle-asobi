@@ -21,7 +21,7 @@ import { RewardList } from '../../ui/GameUI'
 import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { PikuruCut } from '../../ui/pikuruArt'
-import { CameraIcon, ChatBubbleIcon, SpeakIcon } from '../../ui/UiIcons'
+import { CameraIcon, ChatBubbleIcon, EyeIcon, PointHandIcon, SpeakIcon, StarIcon } from '../../ui/UiIcons'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { dealRound, judgeOutcome, majorityWord, MIN_PLAYERS, pairOf, starsFor, tally, TALK_HINTS, TALK_TIMES, TIE_TIME, VOTE_MODES, wolfWord, wordFor } from './nise'
 import type { NiseRound, Outcome, VoteMode } from './nise'
@@ -393,7 +393,7 @@ export function NiseGame() {
               {paused ? tr('▶ つづける') : tr('⏸ とめる')}
             </button>
             <button className="btn" onClick={() => setPicking(true)} data-testid="nise-recheck">
-              {tr('👀 おだいを みなおす')}
+              <EyeIcon size={18} /> {tr('👀 おだいを みなおす').replace('👀 ', '')}
             </button>
             <button className="btn btn-go" onClick={toCount} data-testid="nise-to-point">
               {tr('ゆびさしへ')}
@@ -442,7 +442,7 @@ export function NiseGame() {
             }}
             data-testid="nise-seno"
           >
-            {tr('👉 せーの！')}
+            <PointHandIcon size={20} /> {tr('👉 せーの！').replace('👉 ', '')}
           </button>
         </section>
       )}
@@ -613,7 +613,7 @@ export function NiseGame() {
                 </span>
                 {i === round.wolf && <span className="nise-mark">{tr('にせ')}</span>}
                 <b>
-                  ⭐ {stars[i] ?? 0}
+                  <StarIcon size={15} /> {stars[i] ?? 0}
                   {gained[i] ? <small> +{gained[i]}</small> : null}
                 </b>
               </li>

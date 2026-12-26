@@ -20,7 +20,6 @@ export const MEDAL_RULES: Partial<Record<GameId, MedalRule>> = {
   jump: { need: [50, 150, 300] },
   lift: { need: [5, 15, 30] },
   catch: { need: [10, 20, 30] },
-  breakout: { need: [20, 50, 100] },
   target: { need: [3, 6, 9] },
   /** ピクルくんに かった レベル（1 ちびっこ・2 キッズ・3 おとな・4 せんしゅ） */
   pikuru: { need: [1, 3, 4] },

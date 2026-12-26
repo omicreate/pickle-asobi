@@ -5,7 +5,7 @@
  * 声は ことばごとに用意する（日本語は public/voice/、英語は public/voice/en/）。無いときは端末の読み上げ（そのことばの声）。
  */
 import { getSettings } from './settings'
-import { audioContext } from './sound'
+import { audioContext, setVoiceDucking } from './sound'
 import { voiceKey } from './voiceKey'
 import { isEn } from '../i18n'
 
@@ -57,8 +57,11 @@ function playBuffer(buf: AudioBuffer): Promise<void> {
   })
 }
 
-function synth(text: string): void {
-  if (typeof speechSynthesis === 'undefined') return
+function synth(text: string, my?: number): void {
+  if (typeof speechSynthesis === 'undefined') {
+    if (my === undefined || my === token) setVoiceDucking(false)
+    return
+  }
   try {
     const u = new SpeechSynthesisUtterance(text)
     u.lang = isEn ? 'en-US' : 'ja-JP'
@@ -66,8 +69,15 @@ function synth(text: string): void {
     u.pitch = 1.1
     const voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith(isEn ? 'en' : 'ja'))
     if (voice) u.voice = voice
+    const release = () => {
+      if (my === undefined || my === token) setVoiceDucking(false)
+    }
+    u.onend = release
+    u.onerror = release
+    setVoiceDucking(true)
     speechSynthesis.speak(u)
   } catch {
+    if (my === undefined || my === token) setVoiceDucking(false)
     // 読み上げできなくても続ける
   }
 }
@@ -78,28 +88,36 @@ export function speak(text: string | string[]): void {
   const parts = Array.isArray(text) ? text : [text]
   const joined = parts.join(isEn ? '. ' : '。')
   const keys = parts.map(voiceKey)
+  const my = ++token
   if (!available || !keys.every((k) => available!.has(k))) {
-    synth(joined)
+    synth(joined, my)
     return
   }
-  const my = ++token
+  setVoiceDucking(true)
   void (async () => {
-    for (const k of keys) {
-      const buf = await buffer(k)
-      if (my !== token) return
-      if (!buf) {
-        synth(joined)
-        return
+    let delegatedToSynth = false
+    try {
+      for (const k of keys) {
+        const buf = await buffer(k)
+        if (my !== token) return
+        if (!buf) {
+          delegatedToSynth = true
+          synth(joined, my)
+          return
+        }
+        await playBuffer(buf)
+        if (my !== token) return
+        await new Promise((r) => setTimeout(r, 180))
       }
-      await playBuffer(buf)
-      if (my !== token) return
-      await new Promise((r) => setTimeout(r, 180))
+    } finally {
+      if (!delegatedToSynth && my === token) setVoiceDucking(false)
     }
   })()
 }
 
 export function stopSpeaking(): void {
   token++
+  setVoiceDucking(false)
   try {
     current?.stop()
   } catch {

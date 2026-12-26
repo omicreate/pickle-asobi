@@ -10,10 +10,10 @@ import type { Level, Side } from '../../core/players'
 /** 1回のタップの強さ（ふつう＝1） */
 export const TUG_POWER: Record<Level, number> = { chibi: 1.8, kids: 1.35, otona: 1, senshu: 0.8 }
 /** 強さ1のタップで進む量（まんなか0から ゴール1まで） */
-export const STEP = 1 / 34
+export const STEP = 1 / 24
 /** 1秒に数えるタップの上限 */
 export const MAX_RATE = 14
-export const ROUND_TIME = 15
+export const ROUND_TIME = 12
 export const WINS = 2
 /** はじめの「3・2・1」 */
 export const COUNTDOWN = 3

@@ -101,8 +101,8 @@ function ParentsBody() {
       </section>
 
       <section className="par-card" aria-labelledby="par-lang">
-        <h2 id="par-lang">ことば / Language</h2>
-        <div className="seg par-seg" role="radiogroup" aria-label="ことば / Language">
+        <h2 id="par-lang">{t('ことば')}</h2>
+        <div className="seg par-seg" role="radiogroup" aria-label={t('ことば')}>
           {(['ja', 'en'] as const).map((l) => (
             <button key={l} role="radio" aria-checked={LANG === l} onClick={() => LANG !== l && setLang(l)} data-testid={`lang-${l}`}>
               {l === 'ja' ? '日本語' : 'English'}
@@ -216,7 +216,7 @@ function ParentsBody() {
         ) : (
           <p>{t('公開版（{0}）で開くと、ここからURLを送れます。', [PUBLIC_URL])}</p>
         )}
-        <p className="par-note">{t('ゲームの結果画面の 📸 からは、名前の入らない「きねんカード」の画像を作れます（作る前にこの確認が出ます）。')}</p>
+        <p className="par-note">{t('ゲームの結果画面の 📸 からは、名前の入らない「きねんカード」の画像を作れます（作る前にこの確認が出ます）。').replace('📸 ', '')}</p>
       </section>
 
       <section className="par-card" aria-labelledby="par-reset">

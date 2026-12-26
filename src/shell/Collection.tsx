@@ -14,6 +14,7 @@ import type { AccessoryId } from '../ui/accessories'
 import { PaddleIcon } from '../ui/PaddleIcon'
 import type { DesignId, PaddleShape } from '../ui/paddleArt'
 import { PikuruCut } from '../ui/pikuruArt'
+import { LockIcon, StarIcon } from '../ui/UiIcons'
 import './setup.css'
 import './collection.css'
 import { t } from '../i18n'
@@ -71,12 +72,12 @@ export function Collection() {
         </a>
         <h1 className="col-title">{t('きせかえ')}</h1>
         <span className="star-pill" aria-label={t('ほし {0}こ', [progress.stars])} data-testid="stars">
-          ⭐ {progress.stars}
+          <StarIcon size={18} /> {progress.stars}
         </span>
       </header>
 
       <section className="col-preview" aria-label={t('いまの すがた')}>
-        <PikuruCut art="full" height={170} />
+        <PikuruCut art="full" height={170} className="pikuru-alive" />
         <div className="col-preview-paddle">
           <PaddleIcon look={mine} size={96} />
           <span>{t('じぶんの パドル')}</span>
@@ -109,7 +110,7 @@ export function Collection() {
                 <ItemArt item={item} mine={mine} />
                 <span className="col-label">{item.label}</span>
                 <span className="col-status">
-                  {have ? (on ? (item.kind === 'wear' ? t('つけてる ✓') : t('つかってる ✓')) : item.kind === 'wear' ? t('つける') : t('つかう')) : item.special ? `🔒 ${SPECIAL_TEXT[item.special]}` : `⭐ ${item.price}`}
+                  {have ? (on ? (item.kind === 'wear' ? t('つけてる ✓') : t('つかってる ✓')) : item.kind === 'wear' ? t('つける') : t('つかう')) : item.special ? <><LockIcon size={13} /> {SPECIAL_TEXT[item.special]}</> : <><StarIcon size={13} /> {item.price}</>}
                 </span>
                 {!have && item.special && specialMet(item.special, progress) && <span className="col-status">{t('もうすぐ！')}</span>}
               </button>
@@ -130,7 +131,7 @@ export function Collection() {
           <div className="col-ask" role="dialog" aria-label={t('こうかん')} onClick={(e) => e.stopPropagation()}>
             <ItemArt item={ask} mine={mine} big />
             <p className="col-ask-text">
-              {t('⭐{0} と「{1}」を こうかんする？', [ask.price, ask.label])}
+              <StarIcon size={15} /> {t('⭐{0} と「{1}」を こうかんする？', [ask.price, ask.label]).replace('⭐', '')}
             </p>
             {progress.stars < ask.price ? (
               <p className="col-ask-short">{t('ほしが あと {0}こ たりないよ', [ask.price - progress.stars])}</p>

@@ -5,24 +5,24 @@
  * 元は Design キャンバス「ピックルボールIQ アメリカンポップ」。
  */
 :root {
-  /* ピクルくん */
+  /* ピクルくん（2027 PLAY LAB ファミリー配色：明快なコート紙 × コートブルー × オプティックライム） */
   --pk-body: #6bb33f;
   --pk-line: #1b1b3a; /* 縁どり（ボタン・カードの太い縁）。ピクルくんの絵の線は絵の中で別に持つ */
-  --lime: #d4f03c;
+  --lime: #d8ff2e;
   --ink: #1b1b3a;
   --orange: #ff8a3d;
-  --cream: #f2efe8; /* クラウドホワイト */
-  --pink: #ff7eb6;
-  --pink-dot: #ffd3e6;
-  --cherry: #e8433a;
+  --cream: #f5f7fb; /* クールコートペーパー */
+  --pink: #5b8def; /* 互換エイリアス：スカイキッチン */
+  --pink-dot: rgba(27, 27, 58, 0.08);
+  --cherry: #e5402a;
   --sunny: #ffd23f;
-  --pool: #2f6fe4;
+  --pool: #1f4fff;
 
   /* 地と面 */
   --bg: var(--cream);
-  --surface: #fffdf8;
+  --surface: #ffffff;
   --surface-2: #ffffff;
-  --mute: #5a5a75;
+  --mute: #525d70;
   --line: rgba(27, 27, 58, 0.14);
 
   /* 2人の色（下＝オレンジ、上＝あお） */
@@ -32,14 +32,14 @@
   --p1-deep: #1764a8;
   /* 2人の半分の地の色（上の人の青は、クリームに重ねると灰色にくすむので、水色を直接決める） */
   --p0-tint: #ffdcb8;
-  --p1-tint: #d3e7f8;
+  --p1-tint: #dce9ff;
 
   /* コート */
-  --court-out: #1f4fb0;
-  --court: #2f6fe4;
-  --kitchen: #ff7eb6;
+  --court-out: #17398a;
+  --court: #1f4fff;
+  --kitchen: #5b8def;
   --court-line: #ffffff;
-  --ball: #d4f03c;
+  --ball: #d8ff2e;
 
   /* 意味のある色 */
   --ok: #3dbe6b;

@@ -7,18 +7,18 @@ import type { ReactNode } from 'react'
 import type { GameId } from '../shell/games'
 
 const C = {
-  navy: '#1f4fb0',
-  court: '#2f6fe4',
-  kitchen: '#ff7eb6',
+  navy: '#17398a',
+  court: '#1f4fff',
+  kitchen: '#5b8def',
   line: '#ffffff',
-  ball: '#d4f03c',
+  ball: '#d8ff2e',
   dark: '#2e5a1c',
   ink: '#1b1b3a',
   body: '#6bb33f',
   orange: '#ff8a3d',
   blue: '#3d9be9',
-  cream: '#f2efe8',
-  paper: '#fff6e3',
+  cream: '#f5f7fb',
+  paper: '#ffffff',
   p0tint: '#ffdcb8',
   p1tint: '#d3e7f8',
 }
@@ -164,18 +164,6 @@ const ICONS: Record<GameId, () => ReactNode> = {
       <path d="M62 34 q4 -4 8 0 q4 4 8 0" fill="none" stroke={C.blue} strokeWidth={2.4} strokeLinecap="round" />
     </>
   ),
-  hayatouch: () => (
-    <>
-      <Bg fill={C.paper} />
-      {Array.from({ length: 10 }, (_, i) => {
-        const a = (i / 10) * Math.PI * 2
-        return <line key={i} x1={48 + Math.cos(a) * 27} y1={42 + Math.sin(a) * 27} x2={48 + Math.cos(a) * 35} y2={42 + Math.sin(a) * 35} stroke={C.body} strokeWidth={3.4} strokeLinecap="round" />
-      })}
-      <circle cx={48} cy={42} r={23} fill="rgba(107,179,63,0.25)" />
-      <Ball x={48} y={42} r={18} />
-      <Tap x={70} y={78} color={C.orange} />
-    </>
-  ),
   quiz: () => (
     <>
       <Bg fill={C.ball} />
@@ -186,21 +174,6 @@ const ICONS: Record<GameId, () => ReactNode> = {
       <rect x={12} y={74} width={22} height={12} rx={6} fill={C.orange} stroke={C.dark} strokeWidth={1.6} />
       <rect x={37} y={74} width={22} height={12} rx={6} fill="#fff" stroke={C.dark} strokeWidth={1.6} />
       <rect x={62} y={74} width={22} height={12} rx={6} fill={C.blue} stroke={C.dark} strokeWidth={1.6} />
-    </>
-  ),
-  breakout2: () => (
-    <>
-      <Bg fill={C.court} />
-      {[0, 1].map((row) =>
-        [0, 1, 2, 3, 4].map((i) => {
-          const pickle = (row === 0 && i === 3) || (row === 1 && i === 1)
-          return <rect key={`${row}-${i}`} x={9 + i * 16} y={40 + row * 10} width={14} height={8} rx={3} fill={pickle ? C.body : C.paper} stroke={C.dark} strokeWidth={1} />
-        }),
-      )}
-      <Paddle x={46} y={83} len={15} deg={90} color={C.orange} />
-      <Paddle x={50} y={13} len={15} deg={-90} color={C.blue} />
-      <Ball x={30} y={70} r={4.5} ring={C.orange} />
-      <Ball x={66} y={26} r={4.5} ring={C.blue} />
     </>
   ),
   jump: () => (
@@ -241,20 +214,6 @@ const ICONS: Record<GameId, () => ReactNode> = {
       <path d="M42 44 v8 M38 49 l4 4 l4 -4" fill="none" stroke={C.body} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
-  breakout: () => (
-    <>
-      <Bg fill={C.court} />
-      {[0, 1, 2].map((row) =>
-        [0, 1, 2, 3, 4].map((i) => {
-          const pickle = (row === 0 && i === 2) || (row === 2 && i === 4) || (row === 1 && i === 0)
-          return <rect key={`${row}-${i}`} x={9 + i * 16} y={12 + row * 10} width={14} height={8} rx={3} fill={pickle ? C.body : C.paper} stroke={C.dark} strokeWidth={1} />
-        }),
-      )}
-      <Trail d="M46 76 L62 46" />
-      <Ball x={64} y={44} r={5} />
-      <Paddle x={46} y={83} len={16} deg={90} color={C.orange} />
-    </>
-  ),
   target: () => (
     <>
       <Bg fill={C.navy} />
@@ -289,39 +248,6 @@ const ICONS: Record<GameId, () => ReactNode> = {
       <Ball x={42} y={47} r={8} />
       <circle cx={42} cy={51.5} r={2.2} fill="#ff3b3b" />
       <path d="M20 18 v12 M14 24 l6 6 l6 -6" fill="none" stroke={C.ball} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  ),
-  curling: () => (
-    <>
-      <Bg fill={C.kitchen} />
-      <circle cx={48} cy={42} r={28} fill={C.ball} stroke={C.dark} strokeWidth={2} />
-      <circle cx={48} cy={42} r={18} fill="#fff" stroke={C.dark} strokeWidth={1.4} />
-      <circle cx={48} cy={42} r={8} fill={C.orange} stroke={C.dark} strokeWidth={1.4} />
-      <Ball x={58} y={36} r={5} ring={C.blue} />
-      <path d="M34 80 L20 90 M40 82 L30 92" stroke="rgba(255,255,255,0.7)" strokeWidth={2.4} strokeLinecap="round" />
-      <Ball x={42} y={76} r={5} ring={C.orange} />
-    </>
-  ),
-  serveread: () => (
-    <>
-      <SplitBg />
-      {[
-        [8, '3'],
-        [37, '2'],
-        [66, '1'],
-      ].map(([x, n]) => (
-        <g key={n}>
-          <rect x={Number(x)} y={40} width={22} height={30} rx={5} fill="#fff" stroke={C.dark} strokeWidth={2} />
-          <text x={Number(x) + 11} y={62} textAnchor="middle" fontSize={17} fontWeight={900} fill={C.orange} fontFamily="'Zen Maru Gothic', sans-serif">
-            {n}
-          </text>
-        </g>
-      ))}
-      <path d="M30 10 H66 A6 6 0 0 1 72 16 V28 A6 6 0 0 1 66 34 H52 L46 39 L44 34 H30 A6 6 0 0 1 24 28 V16 A6 6 0 0 1 30 10 Z" fill="#fff" stroke={C.dark} strokeWidth={2} />
-      <text x={48} y={30} textAnchor="middle" fontSize={18} fontWeight={900} fill={C.dark} fontFamily="'Zen Maru Gothic', sans-serif">
-        ？
-      </text>
-      <path d="M32 82 q4 4 8 0 M56 82 q4 4 8 0" fill="none" stroke={C.ink} strokeWidth={2.4} strokeLinecap="round" />
     </>
   ),
   reaction: () => (
@@ -363,45 +289,6 @@ const ICONS: Record<GameId, () => ReactNode> = {
       <text x={48} y={28} textAnchor="middle" fontSize={20} fontWeight={900} fill="#9b6bff" fontFamily="'Zen Maru Gothic', sans-serif">
         ？
       </text>
-    </>
-  ),
-  gesture: () => (
-    <>
-      <Bg fill={C.p0tint} />
-      {/* りょうてを ひろげて まねっこ（パドルは もたない）。うでは からだの よこから */}
-      <g stroke={C.dark} strokeWidth={4} strokeLinecap="round" fill="none">
-        <path d="M26 66 Q18 60 13 47" />
-        <path d="M52 66 Q60 60 64 47" />
-      </g>
-      <circle cx={13} cy={45} r={4.2} fill={C.body} stroke={C.dark} strokeWidth={2} />
-      <circle cx={64} cy={45} r={4.2} fill={C.body} stroke={C.dark} strokeWidth={2} />
-      <path d="M5 38 q3 -6 9 -8 M70 30 q6 2 8 8" fill="none" stroke={C.orange} strokeWidth={2.6} strokeLinecap="round" />
-      <MiniPikuru x={39} y={68} h={40} />
-      {/* こえは ださない（「…」の ふきだし） */}
-      <path d="M24 10 H50 A5 5 0 0 1 55 15 V25 A5 5 0 0 1 50 30 H42 L38 35 L36 30 H24 A5 5 0 0 1 19 25 V15 A5 5 0 0 1 24 10 Z" fill="#fff" stroke={C.dark} strokeWidth={2} />
-      {[30, 37, 44].map((x) => (
-        <circle key={x} cx={x} cy={20} r={2.4} fill={C.dark} />
-      ))}
-      <path d="M68 52 H86 A5 5 0 0 1 91 57 V69 A5 5 0 0 1 86 74 H80 L74 80 L74 74 H68 A5 5 0 0 1 63 69 V57 A5 5 0 0 1 68 52 Z" fill="#fff" stroke={C.dark} strokeWidth={2} />
-      <text x={77} y={69} textAnchor="middle" fontSize={14} fontWeight={900} fill={C.orange} fontFamily="'Zen Maru Gothic', sans-serif">
-        ！？
-      </text>
-    </>
-  ),
-  ishin: () => (
-    <>
-      <Bg fill="#ffe3ef" />
-      {/* ふたりの おもいが おなじ（ふきだしに おなじ ボール） */}
-      {[26, 70].map((x) => (
-        <g key={x}>
-          <circle cx={x} cy={22} r={13} fill="#fff" stroke={C.dark} strokeWidth={2} />
-          <circle cx={x + (x < 48 ? 6 : -6)} cy={38} r={2.6} fill="#fff" stroke={C.dark} strokeWidth={1.6} />
-          <Ball x={x} y={22} r={7} />
-        </g>
-      ))}
-      <path d="M48 52 c-3 -5 -10 -3 -8 3 c1 3 8 8 8 8 c0 0 7 -5 8 -8 c2 -6 -5 -8 -8 -3 Z" fill="#ff6fae" stroke="#c2185b" strokeWidth={1.4} />
-      <MiniPikuru x={26} y={70} h={34} tilt={6} />
-      <MiniPikuru x={70} y={70} h={34} tilt={-6} />
     </>
   ),
   sagasu: () => (

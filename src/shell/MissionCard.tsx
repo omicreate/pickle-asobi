@@ -7,7 +7,7 @@ import { speak } from '../core/speak'
 import { GameIcon } from '../ui/GameIcon'
 import { Pikuru } from '../ui/Pikuru'
 import { PHRASES } from '../core/voiceLines'
-import { SpeakIcon } from '../ui/UiIcons'
+import { SpeakIcon, StarIcon } from '../ui/UiIcons'
 import { isEn, t } from '../i18n'
 
 const WEEK = isEn ? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] : ['にち', 'げつ', 'か', 'すい', 'もく', 'きん', 'ど']
@@ -42,7 +42,7 @@ export function MissionCard() {
           <SpeakIcon size={18} />
         </button>
         <a className="star-pill" href="#/collection" aria-label={t('ほし {0}こ（きせかえへ）', [p.stars])} data-testid="home-stars">
-          ⭐ {p.stars}
+          <StarIcon size={18} /> {p.stars}
         </a>
       </div>
       <ul className="mission-list">
@@ -66,12 +66,15 @@ export function MissionCard() {
                   </small>
                 )}
               </span>
-              <span className="mission-prog">{done ? '⭐+1' : d.need > 1 ? `${v}/${d.need}` : ''}</span>
+              <span className="mission-prog">{done ? <><StarIcon size={15} />+1</> : d.need > 1 ? `${v}/${d.need}` : ''}</span>
             </li>
           )
         })}
       </ul>
-      <p className="mission-bonus">{state.bonus ? t('ぜんぶ クリア！ ⭐+{0} もらったよ', [BONUS_STARS]) : t('3つ ぜんぶ クリアで ⭐+{0}', [BONUS_STARS])}</p>
+      <p className="mission-bonus" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+        <StarIcon size={14} />
+        {(state.bonus ? t('ぜんぶ クリア！ ⭐+{0} もらったよ', [BONUS_STARS]) : t('3つ ぜんぶ クリアで ⭐+{0}', [BONUS_STARS])).replace('⭐', '')}
+      </p>
       <div className="stamps" aria-label={t('スタンプ {0}こ', [p.days.length])}>
         {week.map((w) => (
           <span

@@ -32,7 +32,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-weight: 400;
-  text-shadow: 3px 3px 0 var(--pink);
+  text-shadow: 3px 3px 0 var(--lime);
 }
 .home-lead {
   margin-top: 6px;
@@ -259,13 +259,13 @@
 .game-list li .game-card:active {
   box-shadow: none;
 }
-/* 上の市松の帯 */
+/* 上のコートカラー帯（PLAY LAB ファミリー統一アクセント） */
 .home::before {
   content: '';
   display: block;
-  height: 14px;
+  height: 10px;
   margin: 0 -16px;
-  background: repeating-linear-gradient(90deg, var(--ink) 0 14px, var(--cream) 14px 28px);
+  background: linear-gradient(90deg, var(--ink) 0 40%, var(--pool) 40% 80%, var(--lime) 80% 100%);
 }
 
 .home-dress {

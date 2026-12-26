@@ -3,6 +3,7 @@
  * 端末の中（localStorage）だけに保存する。外には送らない（回数の集計は counter.ts が別に、匿名で送る）。
  */
 import { useSyncExternalStore } from 'react'
+import { gameById, LEGACY_GAME_REDIRECT } from '../shell/games'
 import type { GameId } from '../shell/games'
 import type { AccessoryId, Wear } from '../ui/accessories'
 import { ACCESSORIES } from '../ui/accessories'
@@ -10,7 +11,7 @@ import { itemById, ITEMS, STARTER_ITEMS, WELCOME_STARS } from './items'
 import type { Item, Special } from './items'
 import { advance, BONUS_STARS, dayKey, missionsFor } from './missions'
 import type { MissionDef, PlayEvent } from './missions'
-import { isBetter, MEDAL_RULES, MEDAL_STARS, medalFor } from './records'
+import { isBetter, MEDAL_GAMES, MEDAL_RULES, MEDAL_STARS, medalFor } from './records'
 import type { MedalLevel } from './records'
 import { load, save } from './storage'
 
@@ -63,7 +64,9 @@ function restore(): { p: Progress; isNew: boolean } {
   const saved = load<Partial<Progress> | null>(KEY, null)
   if (!saved) return { p: initial(), isNew: true }
   const base = initial()
-  const p: Progress = { ...base, ...saved, mission: saved.mission ?? base.mission, best: saved.best ?? {}, medals: saved.medals ?? {}, recent: saved.recent ?? [] }
+  const rawRecent = (saved.recent ?? []).map((id) => LEGACY_GAME_REDIRECT[id] ?? id).filter((id): id is GameId => !!gameById(id))
+  const recent = [...new Set(rawRecent)].slice(0, 3)
+  const p: Progress = { ...base, ...saved, mission: saved.mission ?? base.mission, best: saved.best ?? {}, medals: saved.medals ?? {}, recent }
   // はじめから持っている物は いつも持っている（あとで増えたときも）
   p.owned = [...new Set([...STARTER_ITEMS, ...(saved.owned ?? [])])]
   return { p, isNew: false }
@@ -194,9 +197,9 @@ export function specialMet(s: Special, p: Progress): boolean {
   }
 }
 
-/** とった メダルの数（どう1・ぎん2・きん3 として足す） */
+/** とった メダルの数（現役ゲームの どう1・ぎん2・きん3 として足す） */
 export function medalCount(p: Progress = current): number {
-  return Object.values(p.medals).reduce<number>((a, m) => a + (m ?? 0), 0)
+  return MEDAL_GAMES.reduce<number>((a, id) => a + (p.medals[id] ?? 0), 0)
 }
 
 function grantSpecials(p: Progress): { p: Progress; list: Reward[] } {

@@ -10,7 +10,7 @@ import type { Level, Side } from '../../core/players'
 export const FIELD_W = 100
 export const FIELD_H = 170
 export const BALL_R = 3.4
-export const TARGET = 5
+export const TARGET = 3
 
 export interface AirLevel {
   /** パドルの面の長さ */

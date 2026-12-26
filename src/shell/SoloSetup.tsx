@@ -10,7 +10,7 @@ import { speak } from '../core/speak'
 import { HowToSheet } from '../ui/HowToSheet'
 import { PaddleIcon, PaddlePicker } from '../ui/PaddleIcon'
 import { Pikuru } from '../ui/Pikuru'
-import { SpeakIcon } from '../ui/UiIcons'
+import { LevelIcon, PeopleIcon, SpeakIcon } from '../ui/UiIcons'
 import type { GameInfo } from './games'
 import { href } from './route'
 import { STAGE_MAX_KEY, stageLimit } from '../games/sagasu/SagasuGame'
@@ -32,7 +32,7 @@ export function SoloSetup({ game }: { game: GameInfo }) {
   const limit = stageLimit()
   const cleared = load<number>(STAGE_MAX_KEY, 0)
   const stageStart = Math.max(1, Math.min(limit, settings.sagasuStage || 1))
-  const usesPaddle = (['lift', 'breakout', 'target', 'pikuru', 'bank'] as string[]).includes(game.id)
+  const usesPaddle = (['lift', 'target', 'pikuru', 'bank'] as string[]).includes(game.id)
 
   useEffect(() => {
     speak(game.howto)
@@ -49,7 +49,7 @@ export function SoloSetup({ game }: { game: GameInfo }) {
       </header>
 
       <div className="solo-intro">
-        <Pikuru face={game.face} size={88} />
+        <Pikuru face={game.face} size={88} className="pikuru-alive" />
         <p>{game.howto}</p>
         <button className="btn btn-small" aria-label={t('せつめいを よみあげる')} onClick={() => speak(game.howto)}>
           <SpeakIcon size={18} />
@@ -73,8 +73,8 @@ export function SoloSetup({ game }: { game: GameInfo }) {
               setSettings({ soloLevel: lv })
             }}
           >
-            <span className="level-mark" aria-hidden>
-              {LEVEL_INFO[lv].mark}
+            <span className="level-mark" aria-hidden="true">
+              <LevelIcon level={lv} size={28} />
             </span>
             <span className="level-label">{LEVEL_INFO[lv].label}</span>
             <span className="level-hint">{LEVEL_INFO[lv].hint}</span>
@@ -152,7 +152,7 @@ export function SoloSetup({ game }: { game: GameInfo }) {
       </a>
       {game.party && (
         <a className="btn solo-party" href={href('party', game.id)} data-testid="solo-party" onClick={unlockAudio}>
-          {t('👥 みんなで じゅんばんに しょうぶ')}
+          <span><PeopleIcon size={18} /> {t('みんなで じゅんばんに しょうぶ')}</span>
           <small>{t('1だいを まわして、この ゲームの きろくで くらべる')}</small>
         </a>
       )}

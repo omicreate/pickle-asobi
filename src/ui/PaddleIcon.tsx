@@ -4,6 +4,7 @@ import { owns, useProgress } from '../core/progress'
 import { sfx } from '../core/sound'
 import { DESIGNS, drawPaddleArt, SHAPES } from './paddleArt'
 import type { DesignId, PaddleLook, PaddleShape } from './paddleArt'
+import { StarIcon } from './UiIcons'
 import './picker.css'
 import { t } from '../i18n'
 
@@ -14,7 +15,7 @@ export function PaddleIcon({ look, size = 64, className }: { look: PaddleLook; s
     const c = ref.current
     const ctx = c?.getContext('2d')
     if (!c || !ctx) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     c.width = Math.round(size * dpr)
     c.height = Math.round(size * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -66,7 +67,7 @@ export function PaddlePicker({ value, onChange, onClose }: { value: PaddleLook; 
         </div>
       )}
       <a className="picker-more" href="#/collection">
-        {t('⭐ ほしで あたらしい パドルと こうかん →')}
+        <StarIcon size={14} /> {t('⭐ ほしで あたらしい パドルと こうかん →').replace('⭐ ', '')}
       </a>
     </div>
   )

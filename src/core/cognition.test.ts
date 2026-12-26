@@ -10,7 +10,7 @@ describe('知育5領域マッピング', () => {
   })
 
   it('ローカル集計が領域ごとの回数と比率を正しく返す', () => {
-    const res = summarizePillars({ tenbin: 4, bank: 2, melody: 1, abekobe: 2, ishin: 1, unknown: 99 })
+    const res = summarizePillars({ tenbin: 4, bank: 2, melody: 1, abekobe: 2, nise: 1, unknown: 99 })
     const map = Object.fromEntries(res.map((r) => [r.id, r]))
     expect(map.number.count).toBe(4)
     expect(map.number.ratio).toBe(1)

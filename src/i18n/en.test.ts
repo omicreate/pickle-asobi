@@ -21,7 +21,7 @@ const used = [...new Set(sources(SRC).flatMap((f) => keysIn(readFileSync(f, 'utf
 
 describe('英語の表', () => {
   it('画面の t() の文は、ぜんぶ英語がある', () => {
-    expect(used.length).toBeGreaterThan(1000)
+    expect(used.length).toBeGreaterThan(700)
     expect(used.filter((k) => !hasEn(k))).toEqual([])
   })
 

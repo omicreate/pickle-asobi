@@ -51,7 +51,7 @@ function WornCut({ art, height, className, wear }: { art: CutArt; height: number
       const img = pikuruImage(art)
       const ctx = c.getContext('2d')
       if (!img || !ctx) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       c.width = Math.round(width * dpr)
       c.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)

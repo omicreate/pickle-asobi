@@ -56,8 +56,8 @@ const paddles = (page: Page) => page.evaluate(() => (window as unknown as { __ra
 
 test('ホームから2人そろって「じゅんびOK」でラリーが始まる', async ({ page }) => {
   await open(page, './')
-  // ちいく・ひらめき4つ・ふたりで8つ・ひとりで7つ・おとなも むちゅう5つ・みんなで3つ・じゅんばんモード
-  await expect(page.locator('.game-card')).toHaveCount(28)
+  // ちいく・ひらめき4つ・ふたりで6つ・ひとりで6つ・おとなも むちゅう3つ・みんなで1つ・じゅんばんモード = 21カード
+  await expect(page.locator('.game-card')).toHaveCount(21)
   await page.locator('[data-game=rally]').click()
   await expect(page).toHaveURL(/#\/setup\/rally/)
   await page.getByTestId('ready-1').click()
@@ -119,21 +119,11 @@ test('横向きの画面では回して表示し、指の持ち主も正しく�
   expect(p1.x).toBeGreaterThan(3.05)
 })
 
-test('はやタッチ：みどりに光ったら押した子に1点', async ({ page }) => {
-  await open(page, './#/play/hayatouch', ['kids', 'otona'])
-  await expect(page.locator('.half-bottom .flash-pad')).toBeVisible()
-  await expect(page.locator('.half-top .line-pad')).toBeVisible()
-  await expect(page.locator('.half-bottom .flash-pad[data-state=go]')).toBeVisible({ timeout: 10_000 })
-  await page.locator('.half-bottom .flash-pad').dispatchEvent('pointerdown')
-  await expect(page.locator('.half-bottom .score-pill')).toHaveText('1')
-})
-
-test('はやタッチ：光る前に押すとお手つき', async ({ page }) => {
-  await open(page, './#/play/hayatouch', ['chibi', 'otona'])
-  // 「よーい」が終わって、合図を待っているあいだに押す
-  await expect(page.locator('.haya[data-phase=wait]')).toBeVisible({ timeout: 5_000 })
-  await page.locator('.half-bottom .flash-pad').dispatchEvent('pointerdown')
-  await expect(page.locator('.half-bottom .flash-pad[data-state=locked]')).toBeVisible()
+test('旧URLリダイレクト：統合したゲームのURLは現役ゲームへ自動転送する', async ({ page }) => {
+  await open(page, './#/play/curling')
+  await expect(page).toHaveURL(/#\/play\/linestop/, { timeout: 5_000 })
+  await page.evaluate(() => (location.hash = '#/play/hayatouch'))
+  await expect(page).toHaveURL(/#\/play\/abekobe/, { timeout: 5_000 })
 })
 
 test('クイズ：こどもには絵の選択肢、おとなには文字の選択肢。答えると説明が出る', async ({ page }) => {
@@ -223,21 +213,6 @@ test('ひとりで：ピクルくんジャンプは、タップで3段まで跳�
   expect(s.y).toBeGreaterThan(0)
   expect(s.jumps).toBe(3)
   await expect(page.locator('.jump-dots i[data-used]')).toHaveCount(3)
-})
-
-test('ふたりで：ピクルくずし たいせんは、上と下のパドルが別々に動く', async ({ page }) => {
-  await open(page, './#/play/breakout2')
-  const canvas = page.getByTestId('breakout-canvas')
-  await expect(canvas).toBeVisible()
-  const vp = page.viewportSize()!
-  const fire = (type: string, id: number, x: number, y: number) =>
-    canvas.evaluate((el, a) => el.dispatchEvent(new PointerEvent(a.type, { pointerId: a.id, clientX: a.x, clientY: a.y, bubbles: true, pointerType: 'touch' })), { type, id, x, y })
-  await fire('pointerdown', 1, vp.width * 0.2, vp.height * 0.9)
-  await fire('pointerdown', 2, vp.width * 0.8, vp.height * 0.1)
-  await page.waitForTimeout(100)
-  const xs = await page.evaluate(() => (window as unknown as { __breakout: { paddles: { x: number }[] } }).__breakout.paddles.map((p) => p.x))
-  expect(xs[0]).toBeLessThan(50)
-  expect(xs[1]).toBeGreaterThan(50)
 })
 
 test('「？」で、あそびかた・ルールのページが開き、ゲームが止まる。とじると続きから', async ({ page }) => {
@@ -421,10 +396,10 @@ test('おうちの方へ：かけ算の確認のあとに、記録と集計の�
   await expect(page.getByTestId('counter-status')).toContainText('送っていません')
 })
 
-test('おとなも むちゅう：5つのゲームがホームにある', async ({ page }) => {
+test('おとなも むちゅう：3つのゲームがホームにある', async ({ page }) => {
   await open(page, './')
   const adult = page.locator('#games-adult').locator('..')
-  for (const id of ['linestop', 'curling', 'serveread', 'reaction', 'stop10']) await expect(adult.locator(`[data-game=${id}]`)).toBeVisible()
+  for (const id of ['linestop', 'reaction', 'stop10']) await expect(adult.locator(`[data-game=${id}]`)).toBeVisible()
 })
 
 test('ラインぎわ ストップ：タップで自分のボールだけが止まる', async ({ page }) => {
@@ -436,40 +411,6 @@ test('ラインぎわ ストップ：タップで自分のボールだけが止�
   const lanes = await dev<{ stopped: boolean; byTap: boolean }[]>(page, '__ls', 's.lanes.map((l) => ({ stopped: l.stopped, byTap: l.byTap }))')
   expect(lanes[0]).toEqual({ stopped: true, byTap: true })
   expect(lanes[1].byTap).toBe(false)
-})
-
-test('キッチン カーリング：自分の番に、引いて はなすと投げる', async ({ page }) => {
-  await open(page, './#/play/curling')
-  await expect(page.getByTestId('curling-canvas')).toBeVisible()
-  const vp = page.viewportSize()!
-  // 上の人は番ではないので投げられない
-  await touch(page, 'curling-canvas', 'pointerdown', 2, vp.width / 2, vp.height * 0.3)
-  await touch(page, 'curling-canvas', 'pointermove', 2, vp.width / 2, vp.height * 0.1)
-  await touch(page, 'curling-canvas', 'pointerup', 2, vp.width / 2, vp.height * 0.1)
-  expect(await dev<number>(page, '__curling', 's.stones.length')).toBe(0)
-  // 下の人：下へ引いて はなす
-  await touch(page, 'curling-canvas', 'pointerdown', 1, vp.width / 2, vp.height * 0.7)
-  await touch(page, 'curling-canvas', 'pointermove', 1, vp.width / 2, vp.height * 0.7 + 110)
-  await touch(page, 'curling-canvas', 'pointerup', 1, vp.width / 2, vp.height * 0.7 + 110)
-  expect(await dev<number>(page, '__curling', 's.stones.length')).toBe(1)
-  await page.waitForFunction(() => (window as unknown as { __curling: { turn: number; phase: string } }).__curling.turn === 1, undefined, { timeout: 8_000 })
-})
-
-test('よみあい サーブ：1人ずつ こっそり選ぶ。番でない人の半分は「めを とじてね」', async ({ page }) => {
-  await open(page, './#/play/serveread')
-  await expect(page.getByTestId('sr-pick-0')).toBeVisible({ timeout: 6_000 })
-  await expect(page.locator('.sr-half[data-side="1"]')).toContainText('めを とじて')
-  await page.getByTestId('sr-0-wide').dispatchEvent('pointerdown')
-  await page.getByTestId('sr-done-0').dispatchEvent('pointerdown')
-  await expect(page.getByTestId('sr-pick-1')).toBeVisible()
-  await page.getByTestId('sr-1-body').dispatchEvent('pointerdown')
-  await page.getByTestId('sr-done-1').dispatchEvent('pointerdown')
-  // さいごの かけひき：そのまま
-  await page.getByTestId('sr-done-0').dispatchEvent('pointerdown')
-  await page.getByTestId('sr-done-1').dispatchEvent('pointerdown')
-  await expect(page.getByTestId('sr-reveal-0')).toBeVisible()
-  await expect(page.getByTestId('sr-reveal-0')).toContainText('サービスエース', { timeout: 4_000 })
-  expect(await dev<number[]>(page, '__sr', 's.score')).toEqual([3, 0])
 })
 
 test('リアクション ボレー：早く押すとフライング。球が出てから押すと時間がのこる', async ({ page }) => {
@@ -526,7 +467,7 @@ test('れんだ つなひき：準備画面で 2たい2 を選べる', async ({ 
 
 test('ホーム：どのカードにも ゲームの絵。ひとりで記録を出すと メダルと「また あそぶ」に出る', async ({ page }) => {
   await open(page, './')
-  await expect(page.locator('.game-card .game-icon')).toHaveCount(27)
+  await expect(page.locator('.game-card .game-icon')).toHaveCount(20)
   await page.goto('./#/play/lift')
   await expect(page.getByTestId('lift-canvas')).toBeVisible()
   // 6かい つづいた ことにして、パドルを遠くへ（どうメダルは 5かい）
@@ -564,19 +505,9 @@ test('遊びすぎの声かけ：決めた時間をこえると、結果のと�
   await expect(page.getByTestId('break-sheet')).toBeHidden()
 })
 
-test('よみあい サーブの準備：レベルは えらばず、えらぶ時間だけ', async ({ page }) => {
-  await open(page, './#/setup/serveread')
-  await expect(page.locator('.setup-nolevel')).toHaveCount(2)
-  await expect(page.locator('.level-grid')).toHaveCount(0)
-  await page.getByTestId('ready-0').click()
-  await page.getByTestId('ready-1').click()
-  await expect(page.getByTestId('sr-pick-0')).toBeVisible({ timeout: 6_000 })
-})
-
 test('にせピクルくん：1人ずつ お題を見る（1人だけ ちがう）→ ゆびさし → ぎゃくてん チャンス → 結果', async ({ page }) => {
   await open(page, './#/')
   await expect(page.locator('[data-game=nise]')).toBeVisible()
-  await expect(page.locator('[data-game=gesture]')).toBeVisible()
   await page.locator('[data-game=nise]').click()
   await page.getByTestId('nise-count-3').click()
   await page.getByTestId('nise-deck-e').click()
@@ -612,41 +543,6 @@ test('にせピクルくん：1人ずつ お題を見る（1人だけ ちがう�
   await expect(page.getByTestId('nise-go')).toContainText('オレンジ')
 })
 
-test('ジェスチャー ピックル：あたり・パスを数えて、みんなの合計を出す', async ({ page }) => {
-  await open(page, './#/setup/gesture')
-  await page.getByTestId('gesture-count-2').click()
-  await page.getByTestId('gesture-start').click()
-  for (const hits of [2, 1]) {
-    await page.getByTestId('gesture-go').click()
-    await expect(page.getByTestId('gesture-act')).toBeVisible({ timeout: 6_000 })
-    for (let i = 0; i < hits; i++) await page.getByTestId('gesture-hit').click()
-    await page.getByTestId('gesture-pass').click()
-    await page.evaluate(() => (window as unknown as { __gestureEnd: () => void }).__gestureEnd())
-    await expect(page.getByTestId('gesture-turn')).toContainText(`${hits}`)
-    await page.getByTestId('gesture-next').click()
-  }
-  await expect(page.getByTestId('gesture-total')).toContainText('3')
-})
-
-test('よみあい サーブ「てわたし」：選ぶ人だけが画面を見る。幕の間は選べない', async ({ page }) => {
-  await open(page, './#/setup/serveread')
-  await page.getByTestId('sr-style-pass').click()
-  await page.getByTestId('ready-0').click()
-  await page.getByTestId('ready-1').click()
-  await expect(page.getByTestId('sr-pass-go')).toContainText('オレンジ', { timeout: 6_000 })
-  await expect(page.locator('[data-testid^=sr-pick-]')).toHaveCount(0)
-  await page.getByTestId('sr-pass-go').click()
-  await page.getByTestId('sr-0-wide').dispatchEvent('pointerdown')
-  await page.getByTestId('sr-done-0').dispatchEvent('pointerdown')
-  await expect(page.getByTestId('sr-pass-go')).toContainText('あお')
-  await page.getByTestId('sr-pass-go').click()
-  await page.getByTestId('sr-1-body').dispatchEvent('pointerdown')
-  await page.getByTestId('sr-done-1').dispatchEvent('pointerdown')
-  // さいごの かけひきは なく、すぐ発表
-  await expect(page.getByTestId('sr-reveal-0')).toContainText('サービスエース', { timeout: 4_000 })
-  expect(await dev<number[]>(page, '__sr', 's.score')).toEqual([3, 0])
-})
-
 test('ひとりのゲームを「みんなで じゅんばん」：そのゲームだけで勝負する', async ({ page }) => {
   await open(page, './#/setup/jump')
   await page.getByTestId('solo-party').click()
@@ -680,50 +576,6 @@ test('にせピクルくん「こっそり とうひょう」：1台を回して
   }
   await expect(page.getByTestId('nise-reveal')).toContainText('にせピクルくん だった', { timeout: 4_000 })
   await expect(page.locator('.nise-votes')).toContainText('2ひょう')
-})
-
-test('いしんでんしん「むかいあう」：上下で同時に選ぶ。同じなら いしんでんしん', async ({ page }) => {
-  await open(page, './#/setup/ishin')
-  await page.getByTestId('ishin-size-2').click()
-  await page.getByTestId('ishin-style-face').click()
-  await page.getByTestId('ishin-n-5').click()
-  await page.getByTestId('ishin-start').click()
-  // 1もんめ：同じもの → いしんでんしん
-  await page.getByTestId('ishin-face-0-0').click()
-  await expect(page.getByText('えらんだ！ あいてを まってね')).toBeVisible()
-  await page.getByTestId('ishin-face-1-0').click()
-  await expect(page.getByTestId('ishin-verdict').first()).toContainText('いしんでんしん', { timeout: 3_000 })
-  await page.getByTestId('ishin-next').first().click()
-  // のこり4もん：ちがうもの
-  for (let i = 0; i < 4; i++) {
-    await page.getByTestId('ishin-face-0-0').click()
-    await page.getByTestId('ishin-face-1-1').click()
-    await expect(page.getByTestId('ishin-verdict').first()).toContainText('おしい', { timeout: 3_000 })
-    await page.getByTestId('ishin-next').first().click()
-  }
-  await expect(page.getByTestId('ishin-score')).toContainText('1')
-})
-
-test('いしんでんしん 4人：てわたしで2ペアたいせん。そろった数で勝ち負け', async ({ page }) => {
-  await open(page, './#/setup/ishin')
-  await page.getByTestId('ishin-size-4').click()
-  await page.getByTestId('ishin-n-5').click()
-  await page.getByTestId('ishin-start').click()
-  for (let k = 0; k < 5; k++) {
-    await page.getByTestId('ishin-go-pick').click()
-    // じゅんばんは オレンジ → ピンク → あお → みどり（ペアが続かない）
-    for (const [j, name] of ['オレンジ', 'ピンク', 'あお', 'みどり'].entries()) {
-      await expect(page.getByTestId('ishin-pass-go')).toContainText(name)
-      await page.getByTestId('ishin-pass-go').click()
-      // ピクルス（オレンジ・あお）は いつも そろう、パドル（ピンク・みどり）は そろわない
-      const choice = j === 0 || j === 2 ? 0 : j === 1 ? 0 : 1
-      await page.getByTestId(`ishin-choice-${choice}`).click()
-      await page.getByTestId('ishin-decide').click()
-    }
-    await expect(page.getByTestId('ishin-reveal')).toBeVisible()
-    await page.getByTestId('ishin-next').click()
-  }
-  await expect(page.getByTestId('ishin-winner')).toContainText('ピクルス')
 })
 
 test('ピクルくん さがし：ちがう人では進まず、ほんものを押すと場所の名前が出て次へ', async ({ page }) => {

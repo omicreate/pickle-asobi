@@ -1,5 +1,21 @@
 // 英語の表（ちいく・ひらめき 4ゲーム＋知育5領域＋おやこトーク）
 export default {
+  // 追加の日本語・更新キー（2027 厳選20本ブラッシュアップ）
+  ことば: 'Language',
+  ピクルくん: 'Pikuru',
+  'みんなで じゅんばんに しょうぶ': 'Take turns with everyone',
+  'おやこトーク：「ほんものの ピクルくんを みつける コツは どこだった？」': 'Family chat: "What clue helped you spot the real Pikuru fastest?"',
+  'おやこトーク：「つづいた とき、ふたりで どんな タイミングで うちあった？」': 'Family chat: "What rhythm helped you two keep the dink rally going?"',
+  'おやこトーク：「きょうの クイズで いちばん おどろいた ルールは どれ？」': 'Family chat: "Which pickleball rule surprised you the most today?"',
+  'おやこトーク：「ピックルボールを みわける とき、どこを いちばん 見ていた？」': 'Family chat: "What did you look for first to spot the real pickleball?"',
+  'さきに 3てん とったら かち': 'First to 3 points wins',
+  'ゆびで パドルを うごかして、ボールを うとう。あいての ゴールに いれたら 1てん。さきに 3てん とったら かち。': 'Slide your paddle to hit the ball. Score in the other goal for 1 point. First to 3 wins.',
+  'さきに 3てん とったら かち。': 'First to 3 points wins.',
+  '手加減：押した時刻に、レベルごとの遅れ（ちびっこ0・キッズ0.1・おとな0.25・せんしゅ0.4秒）を足して比べます。': 'Handicap: Each level adds a delay to tap times (Tiny 0s, Kids 0.1s, Adult 0.25s, Player 0.4s) before comparing.',
+  'そっと あてると、あいての キッチン（ネットの まえの みずいろ）に おちるよ。': 'A gentle touch drops it into the kitchen (the sky-blue zone in front of the net).',
+  'じゅんばんモードでは、おとなほど じかんを たして ハンデで くらべるよ。': 'In Pass & Play, grown-ups get extra time added so everyone competes fairly.',
+  'ハンデ：ちびっこ0秒・キッズ0.1秒・おとな0.25秒・せんしゅ0.4秒を足して比べます。': 'Handicap: Adds 0s (Tiny), 0.1s (Kids), 0.25s (Adult), or 0.4s (Player) before comparing.',
+
   // 知育5領域
   'かず・つりあい': 'Numbers & Balance',
   'ぱっと みる かずや、重さの つりあいを ためす 力': 'Intuitive counting, grouping, and weight balance.',

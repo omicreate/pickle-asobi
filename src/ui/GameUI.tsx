@@ -9,7 +9,7 @@ import type { Side } from '../core/players'
 import { usePlay } from '../shell/playContext'
 import type { Face } from './Pikuru'
 import { PikuruCut } from './pikuruArt'
-import { CameraIcon } from './UiIcons'
+import { CameraIcon, GiftIcon, MedalBadgeIcon, StarIcon } from './UiIcons'
 import { t } from '../i18n'
 
 export interface NoticeData {
@@ -89,7 +89,16 @@ export function RewardList({ rewards }: { rewards: Reward[] }) {
   return (
     <ul className="rewards" data-testid="rewards">
       {rewards.map((r, i) => (
-        <li key={i}>{rewardText(r)}</li>
+        <li key={i}>
+          {r.type === 'item' || r.type === 'welcome' ? (
+            <GiftIcon size={16} />
+          ) : r.type === 'medal' ? (
+            <MedalBadgeIcon rank={r.medal as 0 | 1 | 2 | 3} size={16} />
+          ) : (
+            <StarIcon size={15} />
+          )}{' '}
+          {rewardText(r).replace(/[⭐🎁🥉🥈🥇]/g, '').replace(/\s{2,}/g, ' ').trim()}
+        </li>
       ))}
     </ul>
   )
@@ -136,7 +145,7 @@ export function Result({
   if (single) {
     return (
       <div className="result result-single">
-        <PikuruCut art={face(0)} height={150} />
+        <PikuruCut art={face(0)} height={150} className="pikuru-cheer" />
         <div className="result-title">{title(0)}</div>
         {sub && <div className="result-sub">{sub(0)}</div>}
         {extra}
@@ -158,7 +167,7 @@ export function Result({
     <Both interactive>
       {(side) => (
         <div className="result">
-          <PikuruCut art={face(side)} height={play.rewards.length || extra ? 72 : 120} />
+          <PikuruCut art={face(side)} height={play.rewards.length || extra ? 72 : 120} className="pikuru-cheer" />
           <div className="result-title">{title(side)}</div>
           {sub && <div className="result-sub">{sub(side)}</div>}
           {extra}

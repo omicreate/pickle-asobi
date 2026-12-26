@@ -6,29 +6,33 @@ export type GameId =
   | 'tug'
   | 'air'
   | 'dink'
-  | 'hayatouch'
   | 'quiz'
-  | 'breakout2'
+  | 'sagasu2'
   | 'jump'
   | 'lift'
   | 'catch'
-  | 'breakout'
   | 'target'
   | 'pikuru'
   | 'linestop'
-  | 'curling'
-  | 'serveread'
   | 'reaction'
   | 'stop10'
   | 'nise'
-  | 'gesture'
-  | 'ishin'
   | 'sagasu'
-  | 'sagasu2'
   | 'tenbin'
   | 'melody'
   | 'bank'
   | 'abekobe'
+
+/** 整理で統合した旧URLの転送先（ブックマークやSNSリンク切れゼロ） */
+export const LEGACY_GAME_REDIRECT: Record<string, GameId> = {
+  breakout2: 'air',
+  breakout: 'bank',
+  hayatouch: 'abekobe',
+  curling: 'linestop',
+  serveread: 'rally',
+  gesture: 'nise',
+  ishin: 'nise',
+}
 
 export interface GameInfo {
   id: GameId
@@ -104,7 +108,7 @@ export const GAMES: GameInfo[] = [
     tag: t('たいせん'),
     desc: t('パドルで うって ゴールを ねらおう'),
     face: 'ok',
-    howto: t('ゆびで パドルを うごかして、ボールを うとう。あいての ゴールに いれたら 1てん。さきに 5てん とったら かち。'),
+    howto: t('ゆびで パドルを うごかして、ボールを うとう。あいての ゴールに いれたら 1てん。さきに 3てん とったら かち。'),
     players: 2,
   },
   {
@@ -116,15 +120,6 @@ export const GAMES: GameInfo[] = [
     howto: t('ふたりで きょうりょく。ネットの まえの キッチンに、そっと ボールを おとして、なんかい つづくか ちょうせんしよう。'),
     players: 2,
     coop: true,
-  },
-  {
-    id: 'hayatouch',
-    title: t('はやタッチ'),
-    tag: t('はやおし'),
-    desc: t('ひかったら タッチ！ インかな アウトかな'),
-    face: 'eh',
-    howto: t('ボールが みどりに ひかったら、すぐに タッチ。オレンジの ときは さわらないでね。'),
-    players: 2,
   },
   {
     id: 'quiz',
@@ -144,15 +139,6 @@ export const GAMES: GameInfo[] = [
     desc: t('さきに ほんものを みつけた ほうが かち'),
     face: 'eh',
     howto: t('うえと したに、にせものの ピクルくんが いっぱい。さきに ほんものを みつけて タッチした ほうが 1てん。さきに 3てん とったら かち。'),
-    players: 2,
-  },
-  {
-    id: 'breakout2',
-    title: t('ピクルくずし たいせん'),
-    tag: t('たいせん'),
-    desc: t('まんなかの ブロックを さきに くずそう'),
-    face: 'eh',
-    howto: t('うえと したで、まんなかの ブロックを くずしあうよ。じぶんの いろの ボールで くずすと てんに なる。'),
     players: 2,
   },
   {
@@ -185,17 +171,6 @@ export const GAMES: GameInfo[] = [
     desc: t('あなの あいた ボールだけ とろう'),
     face: 'eh',
     howto: t('かごを うごかして、そらから おちてくる ピックルボールを とろう。あなが あいているのが ピックルボール。ほかの ボールは とらないでね。'),
-    players: 1,
-    party: true,
-    unit: t('てん'),
-  },
-  {
-    id: 'breakout',
-    title: t('ピクルくずし'),
-    tag: t('ひとりで'),
-    desc: t('パドルで うちかえして ブロックを くずそう'),
-    face: 'ok',
-    howto: t('ゆびで パドルを うごかして、ボールを うちかえそう。ブロックを ぜんぶ くずしたら クリア。みどりの ピクルスは 2かい あてよう。'),
     players: 1,
     party: true,
     unit: t('てん'),
@@ -246,27 +221,6 @@ export const GAMES: GameInfo[] = [
     adult: true,
   },
   {
-    id: 'curling',
-    title: t('キッチン カーリング'),
-    tag: t('たいせん'),
-    desc: t('まとの まんなかに ちかづけよう'),
-    face: 'think',
-    howto: t('ゆびを うしろに ひいて はなすと、ボールを なげるよ。まとの まんなかに ちかい ほうが てんを とる。あいての ボールを はじいても いいよ。'),
-    players: 2,
-    adult: true,
-  },
-  {
-    id: 'serveread',
-    title: t('よみあい サーブ'),
-    tag: t('しんりせん'),
-    desc: t('こっそり えらんで、よみあい かけひき'),
-    face: 'think',
-    howto: t('じゅんばんに こっそり えらぼう。サーブは ねらう ところ、レシーブは まつ ところ。あいてが えらぶ あいだは めを とじて、はなしかけて ゆさぶろう。おなじなら レシーブの てん、ちがえば サーブの てん。'),
-    players: 2,
-    pass: true,
-    adult: true,
-  },
-  {
     id: 'reaction',
     title: t('リアクション ボレー'),
     tag: t('ハイスコア'),
@@ -304,29 +258,6 @@ export const GAMES: GameInfo[] = [
     howto: t('ひとりずつ こっそり おだいを みるよ。ひとりだけ ちがう おだいの、にせピクルくんが いる。おだいの ことを はなして、さいごに せーので ゆびさし！'),
     players: 'group',
     range: [3, 6],
-  },
-  {
-    id: 'gesture',
-    title: t('ジェスチャー ピックル'),
-    wrap: t('ジェスチャー|ピックル'),
-    tag: t('ジェスチャー'),
-    desc: t('こえを ださずに、からだで つたえよう'),
-    face: 'ok',
-    howto: t('やる ひとだけ がめんを みて、こえを ださずに からだで まねしよう。みんなは なにか あててね。あたったら、やる ひとが あたりを おすよ。'),
-    players: 'group',
-    range: [2, 6],
-  },
-  {
-    id: 'ishin',
-    title: t('いしんでんしん ダブルス'),
-    wrap: t('いしんでんしん|ダブルス'),
-    tag: t('きょうりょく'),
-    desc: t('パートナーと おなじ こたえを えらべるかな'),
-    face: 'ok',
-    howto: t('おなじ しつもんに、ペアの ふたりが こっそり こたえるよ。おなじ こたえなら いしんでんしん！ せいかいは ないよ。'),
-    players: 'group',
-    range: [2, 4],
-    sizes: [2, 4],
   },
   {
     id: 'tenbin',

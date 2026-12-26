@@ -21,7 +21,7 @@ import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { Pikuru } from '../../ui/Pikuru'
 import { PikuruCut } from '../../ui/pikuruArt'
-import { CameraIcon, SpeakIcon } from '../../ui/UiIcons'
+import { CameraIcon, LevelIcon, MedalBadgeIcon, SpeakIcon } from '../../ui/UiIcons'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { formatValue, gameById, GAMES } from '../games'
 import type { GameId } from '../games'
@@ -61,7 +61,6 @@ const POOL = GAMES.filter((g) => g.party).map((g) => g.id)
 const ROUND_CHOICES = [3, 5]
 /** そのゲームだけで遊ぶとき（同じゲームを何回するか） */
 const FIXED_ROUND_CHOICES = [1, 2, 3]
-const MEDAL = ['🥇', '🥈', '🥉']
 
 /** fixed：ひとりで遊ぶゲームの準備画面から来たとき、そのゲームだけで勝負する */
 export function Party({ fixed }: { fixed?: GameId }) {
@@ -283,7 +282,7 @@ export function Party({ fixed }: { fixed?: GameId }) {
                     })
                   }}
                 >
-                  <span aria-hidden>{LEVEL_INFO[p.level].mark}</span> {LEVEL_INFO[p.level].label}
+                  <span aria-hidden="true" style={{ display: 'inline-flex', verticalAlign: 'middle' }}><LevelIcon level={p.level} size={20} /></span> {LEVEL_INFO[p.level].label}
                 </button>
                 {teamMode && (
                   <button
@@ -495,7 +494,7 @@ function RoundResult({ run, round, onNext, last }: { run: Run; round: number; on
       <ol className="party-rank">
         {order.map(({ p, i, v, rank }) => (
           <li key={i}>
-            <span className="party-medal">{MEDAL[rank - 1] ?? tr('{0}い', [rank])}</span>
+            <span className="party-medal">{rank <= 3 ? <MedalBadgeIcon rank={(4 - rank) as 1 | 2 | 3} size={22} /> : tr('{0}い', [rank])}</span>
             <span className="party-chip" style={{ background: p.color }}>
               {p.name}
             </span>
@@ -546,7 +545,7 @@ function Final({ run, rewards, onAgain, onShare }: { run: Run; rewards: Reward[]
               {run.players[s.player].name}
             </span>
             <div className="podium-step">
-              <span>{MEDAL[s.rank - 1] ?? tr('{0}い', [s.rank])}</span>
+              <span>{s.rank <= 3 ? <MedalBadgeIcon rank={(4 - s.rank) as 1 | 2 | 3} size={22} /> : tr('{0}い', [s.rank])}</span>
               <b>{tr('{0}てん', [s.total])}</b>
             </div>
           </div>

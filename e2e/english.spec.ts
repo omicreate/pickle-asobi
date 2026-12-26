@@ -50,7 +50,7 @@ test('どのゲームも、準備と はじめの画面に 日本語が のこ�
   await seed(page)
   await page.goto('?lang=en#/')
   const ids = [...new Set(await page.locator('a[data-game]').evaluateAll((as) => as.map((a) => (a as HTMLElement).dataset.game!)))].filter((id) => id !== 'party')
-  expect(ids.length).toBeGreaterThan(20)
+  expect(ids.length).toBe(20)
   const found: Record<string, string[]> = {}
   for (const id of ids) {
     for (const hash of [`#/setup/${id}`, `#/play/${id}`]) {
