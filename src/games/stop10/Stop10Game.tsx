@@ -44,7 +44,8 @@ export function Stop10Game({ levels, paused, onRestart }: Props) {
     for (const ev of events) {
       if (ev.type === 'start') sfx.pop(0.6)
       else if (ev.type === 'stop') {
-        if (ev.diff <= 50) sfx.ok()
+        sfx.haptic(12)
+        if (ev.diff <= 100) sfx.chord()
         else if (ev.diff <= 300) sfx.pop(0.5)
         else sfx.bounce()
       } else if (ev.type === 'over') {

@@ -10,6 +10,7 @@ import { PHRASES } from '../core/voiceLines'
 import { Pikuru } from '../ui/Pikuru'
 import { GameIcon } from '../ui/GameIcon'
 import { PikuruCut } from '../ui/pikuruArt'
+import { GlobeIcon, SoundIcon, SpeakIcon } from '../ui/UiIcons'
 import { gameById, gameCategory, GAMES } from './games'
 import type { GameInfo } from './games'
 import { MissionCard } from './MissionCard'
@@ -266,13 +267,13 @@ export function Home() {
 
       <section className="home-toggles" aria-label={t('せってい')}>
         <button className="toggle" aria-pressed={settings.sound} onClick={() => setSettings({ sound: !settings.sound })}>
-          <span aria-hidden>{settings.sound ? '🔊' : '🔇'}</span>{' '}{t('おと')}{' '}{settings.sound ? t('あり') : t('なし')}
+          <SoundIcon off={!settings.sound} />{' '}{t('おと')}{' '}{settings.sound ? t('あり') : t('なし')}
         </button>
         <button className="toggle" aria-pressed={settings.speak} onClick={() => setSettings({ speak: !settings.speak })}>
-          <span aria-hidden>{settings.speak ? '🗣️' : '🤐'}</span>{' '}{t('よみあげ')}{' '}{settings.speak ? t('あり') : t('なし')}
+          <SpeakIcon off={!settings.speak} />{' '}{t('よみあげ')}{' '}{settings.speak ? t('あり') : t('なし')}
         </button>
         <button className="toggle" lang={isEn ? 'ja' : 'en'} onClick={() => setLang(isEn ? 'ja' : 'en')} data-testid="lang-toggle">
-          <span aria-hidden>🌐</span> {isEn ? 'にほんご' : 'English'}
+          <GlobeIcon /> {isEn ? 'にほんご' : 'English'}
         </button>
       </section>
 
@@ -296,7 +297,7 @@ export function Home() {
                   speak(PHRASES.welcome)
                 }}
               >
-                🗣️
+                <SpeakIcon size={20} />
               </button>
               <button className="btn btn-go" onClick={() => setWelcome(false)}>
                 {t('ありがとう！')}

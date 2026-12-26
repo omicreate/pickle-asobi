@@ -15,6 +15,7 @@ import { load, save } from '../../core/storage'
 import { PHRASES } from '../../core/voiceLines'
 import { usePlay } from '../../shell/playContext'
 import { Notice, Result } from '../../ui/GameUI'
+import { HeartRow } from '../../ui/UiIcons'
 import type { NoticeData } from '../../ui/GameUI'
 import { drawPaddleArt } from '../../ui/paddleArt'
 import type { PaddleLook } from '../../ui/paddleArt'
@@ -80,16 +81,19 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
       for (const ev of stepLift(game, dt, rand)) {
         if (ev.type === 'pon') {
           sfx.pop(0.4 + Math.min(0.5, ev.count / 60))
+          sfx.haptic(8)
+          if (ev.count % 2 === 0) sfx.note((ev.count - 1) % 8, 0.16)
           setCount(ev.count)
           if (ev.count === 1) setNotice(null)
           if (ev.count % 10 === 0) {
-            sfx.ok()
+            sfx.chord()
             setFace('ok')
             setNotice({ title: t('{0}かい！', [ev.count]), sub: t('すごい！'), face: 'ok', only: 0 })
             noticeTimer.current = 1.2
           } else if (ev.count % 10 === 2) setFace('think')
         } else if (ev.type === 'drop') {
-          sfx.ng()
+          if (game.lives > 0) sfx.poyon()
+          else sfx.ng()
           setFace('oops')
         } else if (ev.type === 'again') {
           setLives(ev.lives)
@@ -148,7 +152,7 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
         </span>
         {game.lives > 0 && LIFT_LEVEL[level].lives > 1 && !contest && (
           <span className="lift-lives" aria-label={t('のこり {0}かい', [lives])}>
-            {'❤️'.repeat(Math.max(0, lives))}
+            <HeartRow count={lives} />
           </span>
         )}
       </div>

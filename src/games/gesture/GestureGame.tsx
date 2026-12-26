@@ -21,6 +21,7 @@ import { RewardList } from '../../ui/GameUI'
 import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { PikuruCut } from '../../ui/pikuruArt'
+import { CameraIcon, MarkIcon, SpeakIcon } from '../../ui/UiIcons'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { ACT_TIMES, bestActors, COUNTDOWN, drawCard, G_DECK_INFO, G_DECKS, teamTotal, turnScore } from './gesture'
 import type { GCard, GDeck, TurnLog } from './gesture'
@@ -156,7 +157,7 @@ export function GestureGame() {
           <PikuruCut art="ok" height={92} />
           <p>{tr('やる ひとだけ がめんを みて、こえを ださずに からだで まねしよう。みんなで いくつ あてられるかな？')}</p>
           <button className="btn btn-small" aria-label={tr('せつめいを よみあげる')} onClick={() => speak(PHRASES.gestIntro)}>
-            🗣️
+            <SpeakIcon size={18} />
           </button>
         </div>
         <p className="gesture-safe">{tr('⚠️ パドルは もたずに、てで やろう。まわりに ぶつからない ひろい ところで。')}</p>
@@ -348,7 +349,7 @@ export function GestureGame() {
               {tr('おわる')}
             </a>
             <button className="btn result-share" aria-label={tr('きねんカード（おうちの人と いっしょに）')} onClick={() => setShare(true)} data-testid="share-btn">
-              📸
+              <CameraIcon size={22} />
             </button>
           </div>
         </section>
@@ -395,7 +396,7 @@ function CardList({ log }: { log: TurnLog[] }) {
     <ul className="gesture-list">
       {log.map((x, i) => (
         <li key={i} data-got={x.got || undefined}>
-          <span>{x.got ? '⭕' : '➖'}</span>
+          <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 4 }}><MarkIcon ok={x.got} size={16} /></span>
           {x.card.say}
         </li>
       ))}

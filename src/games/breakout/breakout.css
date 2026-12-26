@@ -22,8 +22,8 @@
   pointer-events: none;
 }
 .bo-lives {
-  font-size: 15px;
-  letter-spacing: -3px;
+  display: inline-flex;
+  align-items: center;
 }
 .bo-stage {
   font-size: 13px;
@@ -34,8 +34,13 @@
 }
 .bo-score {
   margin-left: auto;
-  font-size: 24px;
+  font-size: 22px;
   font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: var(--border-thin) solid var(--ink);
+  box-shadow: var(--shadow-1);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
 }
 .bo-timer {
   position: absolute;
@@ -46,12 +51,13 @@
   align-items: center;
   gap: 4px;
   background: var(--surface-2);
+  border: var(--border-thin) solid var(--ink);
   border-radius: var(--r-pill);
   padding: 2px 12px 2px 4px;
   font-size: 18px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-1);
   pointer-events: none;
   z-index: 12;
 }

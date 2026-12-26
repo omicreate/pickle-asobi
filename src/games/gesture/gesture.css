@@ -38,6 +38,7 @@
   flex: 1;
   height: 30px;
   background: var(--surface);
+  border: var(--border-thin) solid var(--ink);
   border-radius: var(--r-pill);
   overflow: hidden;
 }
@@ -129,6 +130,7 @@
 }
 .gesture-list li {
   background: var(--surface);
+  border: var(--border-thin) solid var(--ink);
   border-radius: var(--r-pill);
   padding: 4px 12px;
   font-size: 15px;

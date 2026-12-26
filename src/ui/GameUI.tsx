@@ -9,6 +9,7 @@ import type { Side } from '../core/players'
 import { usePlay } from '../shell/playContext'
 import type { Face } from './Pikuru'
 import { PikuruCut } from './pikuruArt'
+import { CameraIcon } from './UiIcons'
 import { t } from '../i18n'
 
 export interface NoticeData {
@@ -129,7 +130,7 @@ export function Result({
         data-testid="share-btn"
         onClick={() => play.share?.({ side, title: title(side), sub: sub?.(side), face: face(side) })}
       >
-        📸
+        <CameraIcon size={22} />
       </button>
     )
   if (single) {

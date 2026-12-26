@@ -10,6 +10,7 @@ import { speak } from '../core/speak'
 import { HowToSheet } from '../ui/HowToSheet'
 import { PaddleIcon, PaddlePicker } from '../ui/PaddleIcon'
 import { Pikuru } from '../ui/Pikuru'
+import { SpeakIcon } from '../ui/UiIcons'
 import type { GameInfo } from './games'
 import { href } from './route'
 import { STAGE_MAX_KEY, stageLimit } from '../games/sagasu/SagasuGame'
@@ -51,7 +52,7 @@ export function SoloSetup({ game }: { game: GameInfo }) {
         <Pikuru face={game.face} size={88} />
         <p>{game.howto}</p>
         <button className="btn btn-small" aria-label={t('せつめいを よみあげる')} onClick={() => speak(game.howto)}>
-          🗣️
+          <SpeakIcon size={18} />
         </button>
       </div>
 

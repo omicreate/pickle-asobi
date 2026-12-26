@@ -15,6 +15,7 @@ import { load, save } from '../../core/storage'
 import { PHRASES } from '../../core/voiceLines'
 import { usePlay } from '../../shell/playContext'
 import { Notice, Result } from '../../ui/GameUI'
+import { HeartRow, TimerIcon } from '../../ui/UiIcons'
 import type { NoticeData } from '../../ui/GameUI'
 import type { Face } from '../../ui/Pikuru'
 import { drawPikuruArt } from '../../ui/pikuruArt'
@@ -98,10 +99,14 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
         switch (ev.type) {
           case 'good':
             if (ev.kind === 'gold') {
-              sfx.ok()
+              sfx.chord()
+              sfx.haptic(16)
               setNotice({ title: t('きんの ボール！'), sub: t('+3てん'), face: 'ok', only: 0 })
               noticeTimer.current = 1
-            } else sfx.pop(0.6)
+            } else {
+              sfx.pop(0.6)
+              sfx.haptic(8)
+            }
             react('ok', 0.6)
             break
           case 'bad':
@@ -163,11 +168,11 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
         onContextMenu={(e) => e.preventDefault()}
       />
       <div className="catch-hud">
-        <span className="jump-lives" aria-label={t('ライフ {0}', [hud.lives])} style={{ fontSize: 18, letterSpacing: -2 }}>
-          {'❤️'.repeat(Math.max(0, hud.lives))}
+        <span className="jump-lives" aria-label={t('ライフ {0}', [hud.lives])} style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <HeartRow count={hud.lives} />
         </span>
         <span className="catch-time" aria-label={t('のこり {0}びょう', [hud.time])}>
-          ⏱ {hud.time}
+          <TimerIcon size={18} /> {hud.time}
         </span>
         <span className="catch-score" style={{ marginLeft: 'auto', fontSize: 32 }}>
           {hud.score}

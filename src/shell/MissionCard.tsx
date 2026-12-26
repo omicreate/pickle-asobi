@@ -7,6 +7,7 @@ import { speak } from '../core/speak'
 import { GameIcon } from '../ui/GameIcon'
 import { Pikuru } from '../ui/Pikuru'
 import { PHRASES } from '../core/voiceLines'
+import { SpeakIcon } from '../ui/UiIcons'
 import { isEn, t } from '../i18n'
 
 const WEEK = isEn ? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] : ['にち', 'げつ', 'か', 'すい', 'もく', 'きん', 'ど']
@@ -38,7 +39,7 @@ export function MissionCard() {
             speak([PHRASES.missions, ...defs.map((d) => d.text), ...(defs.some((d) => d.together && !state.done[defs.indexOf(d)]) ? [PHRASES.missionSolo] : [])])
           }}
         >
-          🗣️
+          <SpeakIcon size={18} />
         </button>
         <a className="star-pill" href="#/collection" aria-label={t('ほし {0}こ（きせかえへ）', [p.stars])} data-testid="home-stars">
           ⭐ {p.stars}

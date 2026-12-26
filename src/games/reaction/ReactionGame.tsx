@@ -49,6 +49,7 @@ export function ReactionGame({ levels, paused, onRestart }: Props) {
           break
         case 'hit':
           sfx.pop(0.8)
+          sfx.haptic(12)
           break
         case 'foul':
           sfx.ng()

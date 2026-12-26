@@ -14,6 +14,7 @@ import { useStage } from '../../core/Stage'
 import { load, save } from '../../core/storage'
 import { PHRASES } from '../../core/voiceLines'
 import { Notice, Result, Scores } from '../../ui/GameUI'
+import { HeartRow } from '../../ui/UiIcons'
 import type { NoticeData } from '../../ui/GameUI'
 import { BALL_R, createBreakout, FIELD_W, launch, movePaddle, stepBreakout, STAGES } from './breakout'
 import { drawPaddleArt } from '../../ui/paddleArt'
@@ -46,6 +47,7 @@ export function BreakoutGame({ two, levels, paused, onRestart }: Props) {
   const game = useMemo<BreakoutState>(() => createBreakout(levels, two, contest ? BREAKOUT_CONTEST_TIME : undefined), [levels, two, contest])
   const pointers = useRef(new Map<number, Side>())
   const noticeTimer = useRef(0)
+  const comboRef = useRef(0)
   const [hud, setHud] = useState({ score: [0, 0] as [number, number], lives: game.lives, stage: 0, time: Math.ceil(game.timeLeft) })
   const [notice, setNotice] = useState<NoticeData | null>(null)
   const [over, setOver] = useState<{ winner: Side | null; best: number } | null>(null)
@@ -97,18 +99,23 @@ export function BreakoutGame({ two, levels, paused, onRestart }: Props) {
       for (const ev of stepBreakout(game, dt)) {
         switch (ev.type) {
           case 'paddle':
+            comboRef.current = 0
             sfx.pop(0.5)
+            sfx.haptic(8)
             break
           case 'wall':
             sfx.bounce()
             break
           case 'brick':
             if (ev.broke) {
-              sfx.tick()
+              comboRef.current += 1
+              sfx.note(Math.min(7, comboRef.current - 1), 0.16)
+              sfx.haptic(10)
               react('ok', 0.6)
             } else sfx.bounce()
             break
           case 'miss':
+            comboRef.current = 0
             sfx.ng()
             react('oops', 1.2)
             if (!two && ev.livesLeft > 0) flash({ title: tr('おっと！'), sub: tr('のこり {0}', [ev.livesLeft]), face: 'oops' }, 1.2)
@@ -197,7 +204,7 @@ export function BreakoutGame({ two, levels, paused, onRestart }: Props) {
       ) : (
         <div className="bo-hud">
           <span className="bo-lives" aria-label={tr('ライフ {0}', [hud.lives])}>
-            {'❤️'.repeat(Math.max(0, hud.lives))}
+            <HeartRow count={hud.lives} size={16} />
           </span>
           <span className="bo-stage">{contest ? tr('のこり {0}びょう', [hud.time]) : tr('ステージ {0}/{1}', [Math.min(hud.stage + 1, STAGES), STAGES])}</span>
           <PikuruCut art={pkFace} height={40} className="bo-pikuru" />

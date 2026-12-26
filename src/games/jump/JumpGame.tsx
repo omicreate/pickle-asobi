@@ -12,6 +12,7 @@ import { useStage } from '../../core/Stage'
 import { load, save } from '../../core/storage'
 import { PHRASES } from '../../core/voiceLines'
 import { Notice, Result } from '../../ui/GameUI'
+import { HeartRow } from '../../ui/UiIcons'
 import type { NoticeData } from '../../ui/GameUI'
 import { BALL_R, BODY, createRunner, jump, MAX_JUMPS, stepRunner } from './runner'
 import type { Obstacle, RunnerState } from './runner'
@@ -102,10 +103,12 @@ export function JumpGame({ levels, paused, onRestart }: Props) {
         }
         for (const ev of events) {
           if (ev.type === 'hit') {
-            sfx.ng()
             if (ev.livesLeft > 0) {
+              sfx.poyon()
               setNotice({ title: tr('いたっ！'), sub: tr('のこり {0}', [ev.livesLeft]), face: 'oops', only: 0 })
               noticeTimer.current = 1
+            } else {
+              sfx.ng()
             }
           } else if (ev.type === 'dodge') {
             sfx.tick()
@@ -139,7 +142,10 @@ export function JumpGame({ levels, paused, onRestart }: Props) {
     unlockAudio()
     if (countdown.current > 0 || over || paused) return
     const ev: Parameters<typeof jump>[1] = []
-    if (jump(game, ev)) sfx.pop(0.3 + game.jumps * 0.2)
+    if (jump(game, ev)) {
+      sfx.pop(0.3 + game.jumps * 0.2)
+      sfx.haptic(8)
+    }
   }
 
   return (
@@ -153,7 +159,7 @@ export function JumpGame({ levels, paused, onRestart }: Props) {
       />
       <div className="jump-hud">
         <span className="jump-lives" aria-label={tr('ライフ {0}', [hud.lives])}>
-          {'❤️'.repeat(Math.max(0, hud.lives))}
+          <HeartRow count={hud.lives} />
         </span>
         <span className="jump-dots" aria-label={tr('ジャンプ のこり {0}', [MAX_JUMPS - hud.jumps])}>
           {Array.from({ length: MAX_JUMPS }, (_, i) => (

@@ -15,6 +15,7 @@ import { Half } from '../../core/Stage'
 import { Notice, Result, Scores } from '../../ui/GameUI'
 import type { NoticeData } from '../../ui/GameUI'
 import { PikuruCut } from '../../ui/pikuruArt'
+import { SpeakIcon } from '../../ui/UiIcons'
 import { usePlay } from '../../shell/playContext'
 import { Pic } from './pics'
 import { pickRound } from './pick'
@@ -148,7 +149,7 @@ export function Quiz({ levels, paused, onRestart }: Props) {
                 <PikuruCut art={reveal ? (roundWinner === side ? 'ok' : 'oops') : 'think'} height={58} className="quiz-host" />
                 {kids && (
                   <button className="quiz-speak" aria-label={tr('もんだいを よみあげる')} onClick={() => speak(speech(a))}>
-                    🗣️
+                    <SpeakIcon size={20} />
                   </button>
                 )}
                 <span>{phase === 'intro' ? '…' : a.q.prompt}</span>

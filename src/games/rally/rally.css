@@ -14,7 +14,8 @@
   left: 50%;
   top: 40%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.96);
+  border: var(--border-base) solid var(--ink);
   border-radius: var(--r-pill);
   padding: 8px 18px;
   font-size: 17px;
@@ -23,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-2);
   z-index: 15;
 }
 .serve-arrow {
@@ -87,13 +88,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
+  border: var(--border-base) solid var(--ink);
   border-radius: var(--r-pill);
   padding: 4px 16px 4px 6px;
   font-size: 16px;
   font-weight: 900;
   white-space: nowrap;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-2);
   z-index: 15;
   pointer-events: none;
 }

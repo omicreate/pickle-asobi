@@ -31,9 +31,10 @@
   font-weight: 900;
   line-height: 1.35;
   background: var(--surface-2);
+  border: var(--border-base) solid var(--ink);
   border-radius: var(--r-md);
   padding: 10px 14px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-2);
 }
 .quiz-card[data-kids] .quiz-prompt {
   font-size: clamp(20px, 3.6vmin, 34px);
@@ -48,7 +49,12 @@
   height: 44px;
   border-radius: 50%;
   background: var(--lime);
+  border: var(--border-thin) solid var(--ink);
+  box-shadow: var(--shadow-1);
   font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .quiz-choices {
   display: grid;
@@ -88,6 +94,10 @@
   width: 100%;
   max-width: clamp(80px, 17vmin, 170px);
   aspect-ratio: 1;
+}
+.quiz-choice:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }
 .quiz-choice:disabled {
   cursor: default;

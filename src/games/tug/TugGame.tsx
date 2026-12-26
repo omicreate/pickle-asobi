@@ -121,6 +121,7 @@ export function TugGame({ levels, paused, onRestart }: Props) {
     const side: Side = p.y < stage.h / 2 ? 1 : 0
     if (tap(game, side)) {
       sfx.pop(0.15)
+      sfx.haptic(8)
       ripples.current.push({ x: p.x, y: p.y, t: 0, side })
     }
   }

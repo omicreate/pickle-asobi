@@ -89,6 +89,8 @@
   align-items: center;
   gap: 10px;
   background: var(--surface);
+  border: var(--border-thin) solid var(--ink);
+  box-shadow: var(--shadow-1);
   border-radius: var(--r-md);
   padding: 8px 10px;
   text-align: left;
@@ -169,6 +171,7 @@
 }
 .nise-answers > div {
   background: var(--surface);
+  border: var(--border-thin) solid var(--ink);
   border-radius: var(--r-md);
   padding: 8px 6px;
   display: flex;
@@ -197,6 +200,7 @@
 }
 .nise-tip {
   background: var(--surface);
+  border: var(--border-thin) solid var(--ink);
   border-radius: var(--r-md);
   padding: 10px 12px;
   text-align: left;

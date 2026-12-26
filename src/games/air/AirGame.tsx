@@ -102,6 +102,7 @@ export function AirGame({ levels, paused, onRestart }: Props) {
             // 強く打つほど高く鋭い音・大きな光
             const power = airPower(game, ev.speed)
             sfx.hit(power)
+            sfx.haptic(10)
             fx.current.impact = { x: game.ball.x, y: game.ball.y, power, t: IMPACT_TIME }
             fx.current.trail = []
             break
@@ -111,6 +112,7 @@ export function AirGame({ levels, paused, onRestart }: Props) {
             break
           case 'goal':
             sfx.ok()
+            sfx.haptic(16)
             setScore(ev.score)
             setFace('ok')
             speak(ev.scorer === 0 ? PHRASES.point0 : PHRASES.point1)

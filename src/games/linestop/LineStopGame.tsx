@@ -69,7 +69,13 @@ export function LineStopGame({ levels, paused, onRestart }: Props) {
             break
           case 'stop':
             if (ev.call.kind === 'out') sfx.ng()
-            else sfx.tick()
+            else if (ev.call.kind === 'line') {
+              sfx.chord()
+              sfx.haptic(14)
+            } else {
+              sfx.tick()
+              sfx.haptic(10)
+            }
             break
           case 'round': {
             const w = ev.winner

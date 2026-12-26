@@ -20,6 +20,7 @@ import type { NoticeData } from '../../ui/GameUI'
 import { Handoff } from '../../ui/Handoff'
 import { drawPaddleArt } from '../../ui/paddleArt'
 import { PikuruCut } from '../../ui/pikuruArt'
+import { ChatBubbleIcon } from '../../ui/UiIcons'
 import { choose, createSr, currentStep, FINAL_MULT, finishStep, isFinal, REVEAL_TIME, ROUNDS, SPOT_LABEL, SPOT_POINTS, SPOTS, stepSr, TAUNTS, toggleDouble } from './serveread'
 import type { ServeResult, Spot, SrEvent, SrState } from './serveread'
 import './serveread.css'
@@ -338,7 +339,7 @@ function WaitPanel({ game, picker, last, taunt }: { game: SrState; picker: Side;
           {tr('{0}が', [SIDE_NAME[picker]])}{' '}{last ? tr('さいごの まよい中…') : tr('えらんでいるよ')}
         </p>
         <p className="sr-close">{tr('めを とじてね！ はなしかけるのは OK')}</p>
-        <p className="sr-taunt">💬 {taunt}</p>
+        <p className="sr-taunt" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><ChatBubbleIcon size={16} /><span>{taunt}</span></p>
       </div>
       <Timer left={game.left} total={last ? 8 : game.pickTime} />
     </div>

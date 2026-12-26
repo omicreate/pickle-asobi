@@ -21,6 +21,7 @@ import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { Pikuru } from '../../ui/Pikuru'
 import { PikuruCut } from '../../ui/pikuruArt'
+import { CameraIcon, SpeakIcon } from '../../ui/UiIcons'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { formatValue, gameById, GAMES } from '../games'
 import type { GameId } from '../games'
@@ -251,7 +252,7 @@ export function Party({ fixed }: { fixed?: GameId }) {
             <PikuruCut art="ok" height={92} />
             <p>{tr('1だいを じゅんばんに まわして、おなじ ゲームの きろくで しょうぶ！ さいごに ピクルくんが ひょうしょう するよ。')}</p>
             <button className="btn btn-small" aria-label={tr('せつめいを よみあげる')} onClick={() => speak(PHRASES.partyIntro)}>
-              🗣️
+              <SpeakIcon size={18} />
             </button>
           </div>
 
@@ -375,7 +376,7 @@ export function Party({ fixed }: { fixed?: GameId }) {
           <p className="party-howto">{game.howto}</p>
           <div className="party-actions">
             <button className="btn btn-small" aria-label={tr('よみあげる')} onClick={() => speak([nextGameLine(game.title), game.howto])}>
-              🗣️
+              <SpeakIcon size={18} />
             </button>
             <button className="btn btn-go" onClick={() => goHandoff(run, 0)} data-testid="party-next">
               {tr('つぎへ')}
@@ -573,7 +574,7 @@ function Final({ run, rewards, onAgain, onShare }: { run: Run; rewards: Reward[]
           {tr('ホームへ')}
         </a>
         <button className="btn result-share" aria-label={tr('きねんカード（おうちの人と いっしょに）')} onClick={onShare}>
-          📸
+          <CameraIcon size={22} />
         </button>
       </div>
     </section>

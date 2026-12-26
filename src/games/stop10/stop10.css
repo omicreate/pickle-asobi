@@ -4,6 +4,11 @@
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  background: var(--surface-2);
+  border: var(--border-base) solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  padding: 8px 22px;
   pointer-events: none;
 }
 .s10-clock small {
@@ -42,5 +47,10 @@
   font-size: 18px;
   font-weight: 900;
   text-align: center;
+  background: var(--surface-2);
+  border: var(--border-thin) solid var(--ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-1);
+  padding: 4px 16px;
   pointer-events: none;
 }

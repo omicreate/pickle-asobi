@@ -21,6 +21,7 @@ import { RewardList } from '../../ui/GameUI'
 import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { PikuruCut } from '../../ui/pikuruArt'
+import { CameraIcon, ChatBubbleIcon, SpeakIcon } from '../../ui/UiIcons'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { dealRound, judgeOutcome, majorityWord, MIN_PLAYERS, pairOf, starsFor, tally, TALK_HINTS, TALK_TIMES, TIE_TIME, VOTE_MODES, wolfWord, wordFor } from './nise'
 import type { NiseRound, Outcome, VoteMode } from './nise'
@@ -256,7 +257,7 @@ export function NiseGame() {
           <PikuruCut art="think" height={92} />
           <p>{tr('ひとりだけ おだいが ちがう「にせピクルくん」が いるよ。はなして、せーので ゆびさし！ にせピクルくんは、じぶんが にせものだと しらないよ。')}</p>
           <button className="btn btn-small" aria-label={tr('せつめいを よみあげる')} onClick={() => speak(PHRASES.niseIntro)}>
-            🗣️
+            <SpeakIcon size={18} />
           </button>
         </div>
 
@@ -381,7 +382,7 @@ export function NiseGame() {
             <PikuruCut art="think" height={80} />
             <div>
               <p className="nise-hint-title">{tr('はなす ヒント')}</p>
-              <p className="nise-hint-text">💬 {TALK_HINTS[deck][hint % TALK_HINTS[deck].length]}</p>
+              <p className="nise-hint-text" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><ChatBubbleIcon size={16} /><span>{TALK_HINTS[deck][hint % TALK_HINTS[deck].length]}</span></p>
             </div>
             <button className="btn btn-small" aria-label={tr('つぎの ヒント')} onClick={() => setHint((h) => h + 1)}>
               ▶
@@ -630,7 +631,7 @@ export function NiseGame() {
               {tr('おわる')}
             </a>
             <button className="btn result-share" aria-label={tr('きねんカード（おうちの人と いっしょに）')} onClick={() => setShare(true)} data-testid="share-btn">
-              📸
+              <CameraIcon size={22} />
             </button>
           </div>
         </section>

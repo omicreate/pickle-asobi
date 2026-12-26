@@ -24,6 +24,7 @@ import { RewardList } from '../../ui/GameUI'
 import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { PikuruCut } from '../../ui/pikuruArt'
+import { CameraIcon, MarkIcon, SpeakIcon } from '../../ui/UiIcons'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { NisePic } from '../nise/pics'
 import { Pic } from '../quiz/pics'
@@ -260,7 +261,7 @@ export function IshinGame() {
           <PikuruCut art="ok" height={92} />
           <p>{t('おなじ しつもんに、ペアの ふたりが こっそり こたえるよ。おなじ こたえなら「いしんでんしん！」 せいかいは ないよ。')}</p>
           <button className="btn btn-small" aria-label={t('せつめいを よみあげる')} onClick={() => speak(PHRASES.ishinIntro)}>
-            🗣️
+            <SpeakIcon size={18} />
           </button>
         </div>
 
@@ -412,7 +413,7 @@ export function IshinGame() {
           </ul>
           <div className="party-actions">
             <button className="btn btn-small" aria-label={t('しつもんを よみあげる')} onClick={() => speak(q.prompt)}>
-              🗣️
+              <SpeakIcon size={18} />
             </button>
             <button
               className="btn btn-go"
@@ -532,7 +533,7 @@ export function IshinGame() {
           <ul className="ishin-history">
             {qs.map((qq, i) => (
               <li key={qq.id}>
-                <span>{pairsFor(size).map((pr) => (history[i] && isMatch(history[i], pr) ? '⭕' : '➖')).join('')}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, marginRight: 6 }}>{pairsFor(size).map((pr, idx) => <MarkIcon key={idx} ok={!!(history[i] && isMatch(history[i], pr))} size={16} />)}</span>
                 {qq.prompt}
               </li>
             ))}
@@ -549,7 +550,7 @@ export function IshinGame() {
               {t('おわる')}
             </a>
             <button className="btn result-share" aria-label={t('きねんカード（おうちの人と いっしょに）')} onClick={() => setShare(true)} data-testid="share-btn">
-              📸
+              <CameraIcon size={22} />
             </button>
           </div>
         </section>
