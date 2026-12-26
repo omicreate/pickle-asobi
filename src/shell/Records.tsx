@@ -5,7 +5,7 @@
 import { medalCount, useProgress } from '../core/progress'
 import { MEDAL_GAMES, MEDAL_NAME, MEDAL_RULES, MEDAL_STARS, nextGoal, recordText } from '../core/records'
 import { GameIcon } from '../ui/GameIcon'
-import { MedalBadgeIcon } from '../ui/UiIcons'
+import { MedalBadgeIcon, StarIcon } from '../ui/UiIcons'
 import { gameById } from './games'
 import { href } from './route'
 import './setup.css'
@@ -28,7 +28,15 @@ export function Records() {
         </span>
       </header>
       <p className="rec-lead">
-        {t('ひとりで あそぶ ゲーム（と ディンク）で、じぶんの きろくを のばそう。メダルを とると ほしが もらえるよ（どう・ぎん ⭐1、きん ⭐{0}）。', [MEDAL_STARS[3]]).replace(/⭐/g, '★')}
+        {(() => {
+          const parts = t('ひとりで あそぶ ゲーム（と ディンク）で、じぶんの きろくを のばそう。メダルを とると ほしが もらえるよ（どう・ぎん ⭐1、きん ⭐{0}）。', [MEDAL_STARS[3]]).split('⭐')
+          return parts.map((p, i) => (
+            <span key={i}>
+              {i > 0 && <StarIcon size={14} />}
+              {p}
+            </span>
+          ))
+        })()}
       </p>
       <ul className="rec-list">
         {MEDAL_GAMES.map((id) => {

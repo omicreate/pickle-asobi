@@ -196,10 +196,10 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: R
   const X = (x: number) => v.ox + x * k
   const Y = (y: number) => v.ground - y * k
 
-  // 空と、遠くのコート
-  ctx.fillStyle = '#f2efe8'
+  // 空と、遠くのコート（2027 PLAY LAB 配色）
+  ctx.fillStyle = '#f5f7fb'
   ctx.fillRect(0, 0, w, h)
-  ctx.fillStyle = '#ffd99a'
+  ctx.fillStyle = 'rgba(91, 141, 239, 0.2)'
   for (let i = 0; i < 4; i++) {
     const cx = ((((i * 260 - s.dist * k * 0.25) % (w + 260)) + w + 260) % (w + 260)) - 130
     ctx.beginPath()
@@ -207,10 +207,10 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: R
     ctx.fill()
   }
 
-  // 地面：コート（青）と、流れていく白いライン
-  ctx.fillStyle = '#2f6fe4'
+  // 地面：コート（ブルー）とキッチン帯（スカイブルー）
+  ctx.fillStyle = '#1f4fff'
   ctx.fillRect(0, v.ground, w, h - v.ground)
-  ctx.fillStyle = '#ff7eb6'
+  ctx.fillStyle = '#5b8def'
   ctx.fillRect(0, v.ground, w, Math.max(6, 0.18 * k))
   ctx.fillStyle = '#ffffff'
   const step = 3
@@ -221,7 +221,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: R
   // 障害
   for (const o of s.obstacles) drawObstacle(ctx, X, Y, k, o)
 
-  // ピクルくん（原画の絵。走るとはずみ、跳ぶと少し後ろへかたむく。ぶつかった後は「えっ」の顔で点滅）
+  // ピクルくん（原画の絵。走るとはずみ、跳ぶと速度に応じた伸縮・かたむきで生命感アップ）
   const blink = s.safe > 0 && Math.floor(t * 12) % 2 === 0
   if (!blink) {
     const air = s.y > 0
@@ -229,8 +229,12 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: R
     const tilt = air ? -0.12 - s.jumps * 0.06 : Math.sin(t * 14) * 0.04
     const art = s.safe > 0 ? 'eh' : 'run'
     const h = (art === 'run' ? 1.35 : 1.15) * k
-    // 絵がまだ読み込めていないときは、線で描いたピクルくん
-    if (!drawPikuruArt(ctx, art, X(0), Y(s.y) - bob, h, tilt)) drawPikuru(ctx, X(0), Y(s.y), k, s, t)
+    const stretch = air ? Math.max(0.92, Math.min(1.12, 1 + Math.abs(s.vy) * 0.012)) : 1
+    ctx.save()
+    ctx.translate(X(0), Y(s.y) - bob)
+    ctx.scale(1 / Math.sqrt(stretch), stretch)
+    if (!drawPikuruArt(ctx, art, 0, 0, h, tilt)) drawPikuru(ctx, 0, 0, k, s, t)
+    ctx.restore()
   }
 }
 
@@ -263,7 +267,7 @@ function drawObstacle(ctx: CanvasRenderingContext2D, X: (x: number) => number, Y
   ctx.fill()
   // 速い球は尾をつける
   if (o.kind === 'drive' || o.kind.startsWith('fly')) {
-    ctx.strokeStyle = 'rgba(212, 240, 60, 0.5)'
+    ctx.strokeStyle = 'rgba(216, 255, 46, 0.55)'
     ctx.lineWidth = BALL_R * k
     ctx.lineCap = 'round'
     ctx.beginPath()
@@ -280,7 +284,7 @@ function drawObstacle(ctx: CanvasRenderingContext2D, X: (x: number) => number, Y
   ctx.rotate(-o.x * 2.5)
   ctx.beginPath()
   ctx.arc(0, 0, r, 0, Math.PI * 2)
-  ctx.fillStyle = '#d4f03c'
+  ctx.fillStyle = '#d8ff2e'
   ctx.fill()
   ctx.lineWidth = Math.max(1.5, r * 0.14)
   ctx.strokeStyle = '#2e5a1c'
@@ -330,7 +334,7 @@ function drawPikuru(ctx: CanvasRenderingContext2D, x: number, y: number, k: numb
 
   // ヘッドバンド（ライムに IQ）
   const hb = top + bh * 0.16
-  ctx.fillStyle = '#d4f03c'
+  ctx.fillStyle = '#d8ff2e'
   ctx.fillRect(x - bw / 2 + line / 2, hb, bw - line, bh * 0.14)
   ctx.strokeRect(x - bw / 2 + line / 2, hb, bw - line, bh * 0.14)
   ctx.fillStyle = '#1b1b3a'

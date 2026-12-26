@@ -55,9 +55,9 @@ function ParentsBody() {
   const settings = useSettings()
   const [confirmReset, setConfirmReset] = useState(false)
   const status = counterStatus()
-  const total = Object.values(progress.plays).reduce((a, b) => a + b, 0)
   const rows = GAMES.map((g) => ({ g, n: progress.plays[g.id] ?? 0 })).sort((a, b) => b.n - a.n)
   const party = progress.plays.party ?? 0
+  const total = rows.reduce((a, r) => a + r.n, 0) + party
   const max = Math.max(1, ...rows.map((r) => r.n), party)
   const pillars = summarizePillars(progress.plays)
   const canShare = typeof navigator.share === 'function'

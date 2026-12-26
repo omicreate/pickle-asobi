@@ -161,12 +161,17 @@ test('ひとりで：ねらってショットは、どこを触っても自分�
 })
 
 test('ひとりで：ピクルくんに負けると、つぎに ためすことと レベルを えらびなおす道が出る', async ({ page }) => {
-  await open(page, './#/play/pikuru')
+  await open(page, './#/play/pikuru', ['kids', 'otona'])
   await expect(page.getByTestId('rally-canvas')).toBeVisible()
-  // あと1点でピクルくんの勝ち。キッズは自動でサーブし、だれも打ち返さないので ピクルくんの点になる
+  // あと1点でピクルくんの勝ち。キッズの自動サーブ後、左端へ外して確実に決着させる
   await page.waitForFunction(() => !!(window as unknown as { __rally?: unknown }).__rally)
-  await page.evaluate(() => ((window as unknown as { __rally: { score: number[] } }).__rally.score = [0, 4]))
-  await expect(page.getByTestId('lose-level')).toBeVisible({ timeout: 25_000 })
+  await page.evaluate(() => {
+    const e = (window as unknown as { __rally: { score: number[]; server: number; paddles: { x: number }[]; setFinger: (s: number, a: boolean, x: number, y: number) => void } }).__rally
+    e.score = [0, 4]
+    e.server = 1
+    e.setFinger(0, true, -0.8, 13.0)
+  })
+  await expect(page.getByTestId('lose-level')).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('.lose-tip')).toContainText('💡')
   await page.getByTestId('lose-level').click()
   await expect(page).toHaveURL(/#\/setup\/pikuru/)

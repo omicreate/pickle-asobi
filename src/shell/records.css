@@ -6,6 +6,13 @@
   flex-direction: column;
   gap: 14px;
 }
+.records::before {
+  content: '';
+  display: block;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--ink) 0 40%, var(--pool) 40% 80%, var(--lime) 80% 100%);
+}
 .rec-lead,
 .rec-note {
   margin: 0;

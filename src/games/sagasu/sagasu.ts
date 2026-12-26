@@ -75,8 +75,8 @@ export interface Scene {
 export type Zone = 'kitchen' | 'service' | 'outside'
 export const ZONE_NAME: Record<Zone, string> = { kitchen: t('キッチン'), service: t('サービスコート'), outside: t('コートの そと') }
 
-export const KITCHEN_COLOR = '#ff7eb6'
-export const BALL_COLORS = ['#d4f03c', '#ff8a3d', '#ffffff']
+export const KITCHEN_COLOR = '#5b8def'
+export const BALL_COLORS = ['#d8ff2e', '#ff8a3d', '#ffffff']
 export const PADDLE_COLORS = ['#ff8a3d', '#3d9be9', '#ff6fae', '#9b6bff']
 export const CONE_COLORS = ['#ff8a3d', '#f5c400']
 export const BOTTLE_COLORS = ['#3d9be9', '#3dbe6b']
@@ -446,7 +446,7 @@ export function makeDiff(level: Level, w: number, h: number, rand: () => number 
   const kitchenCand: Cand = () => {
     if (usedObj.has('kitchen')) return false
     usedObj.add('kitchen')
-    b.kitchenColor = '#2f6fe4'
+    b.kitchenColor = '#3dbe6b'
     // キッチンは ネットの両がわ。どちらを押しても当たり
     const mid = court.y + court.h / 2
     add({ kind: 'kitchen', x: court.x + court.w / 2, y: mid, r: Math.max(minR, court.k), rect: { x: court.x, y: mid - court.k, w: court.w, h: court.k * 2 } })

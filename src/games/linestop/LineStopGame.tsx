@@ -140,7 +140,7 @@ export function LineStopGame({ levels, paused, onRestart }: Props) {
 }
 
 function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: LsState) {
-  ctx.fillStyle = '#f2efe8'
+  ctx.fillStyle = '#f5f7fb'
   ctx.fillRect(0, 0, w, h)
   for (const side of [0, 1] as Side[]) {
     ctx.save()
@@ -169,9 +169,9 @@ function drawHalf(ctx: CanvasRenderingContext2D, w: number, hh: number, s: LsSta
   const cx = lx + laneW / 2
 
   // コート（ラインの外は外の色）
-  ctx.fillStyle = '#2f6fe4'
+  ctx.fillStyle = '#1f4fff'
   ctx.fillRect(lx, 0, laneW, Y(LINE))
-  ctx.fillStyle = '#1f4fb0'
+  ctx.fillStyle = '#17398a'
   ctx.fillRect(lx, Y(LINE), laneW, hh - Y(LINE))
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(lx, Y(LINE), laneW, LINE_W * k)
@@ -198,9 +198,9 @@ function drawHalf(ctx: CanvasRenderingContext2D, w: number, hh: number, s: LsSta
   ctx.arc(lcx, lcy, lr, 0, Math.PI * 2)
   ctx.clip()
   const ZY = (pos: number) => lcy + (pos - LINE - LINE_W / 2) * zk
-  ctx.fillStyle = '#2f6fe4'
+  ctx.fillStyle = '#1f4fff'
   ctx.fillRect(lcx - lr, lcy - lr, lr * 2, ZY(LINE) - (lcy - lr))
-  ctx.fillStyle = '#1f4fb0'
+  ctx.fillStyle = '#17398a'
   ctx.fillRect(lcx - lr, ZY(LINE), lr * 2, lcy + lr - ZY(LINE))
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(lcx - lr, ZY(LINE), lr * 2, LINE_W * zk)
@@ -254,7 +254,7 @@ function resultText(c: Call, byTap: boolean): string {
 function ball(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
-  ctx.fillStyle = '#d4f03c'
+  ctx.fillStyle = '#d8ff2e'
   ctx.fill()
   ctx.lineWidth = Math.max(1, r * 0.14)
   ctx.strokeStyle = '#2e5a1c'

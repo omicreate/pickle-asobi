@@ -160,6 +160,7 @@ img {
   height: 48px;
   border-radius: 50%;
   background: var(--surface-2);
+  border: 2.5px solid var(--ink);
   box-shadow: var(--shadow);
   display: grid;
   place-items: center;
@@ -204,8 +205,10 @@ img {
   color: var(--mute);
 }
 .notice-big {
-  font-size: 96px;
+  font-size: clamp(52px, 16vw, 88px);
   font-weight: 900;
+  line-height: 1.05;
+  white-space: nowrap;
   color: var(--ink);
   text-shadow: 0 4px 0 var(--surface-2);
   animation: pop-in 0.3s var(--ease);
@@ -309,7 +312,7 @@ img {
 
 /* ひとりで遊ぶときの結果（画面いっぱい・向きを回さない） */
 .result-single {
-  background: rgba(255, 231, 184, 0.94);
+  background: rgba(245, 247, 251, 0.95);
 }
 
 .mid-btn-help {

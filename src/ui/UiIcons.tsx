@@ -241,3 +241,20 @@ export function LevelIcon({ level, size = 28 }: { level: 'chibi' | 'kids' | 'oto
     </svg>
   )
 }
+
+export function PauseIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: 'middle', flex: 'none' }}>
+      <rect x="6" y="4.5" width="4.5" height="15" rx="1.4" fill="var(--ink)" />
+      <rect x="13.5" y="4.5" width="4.5" height="15" rx="1.4" fill="var(--ink)" />
+    </svg>
+  )
+}
+
+export function PlayIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: 'middle', flex: 'none' }}>
+      <path d="M7 5.2v13.6L19 12 7 5.2Z" fill="var(--ink)" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round" />
+    </svg>
+  )
+}

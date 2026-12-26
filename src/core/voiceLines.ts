@@ -36,10 +36,6 @@ export const PHRASES = {
   partyRound: t('ラウンドの けっかだよ'),
   partyEnd: t('みんな よく がんばったね！'),
   traded: t('こうかん したよ！'),
-  srFinal: t('ファイナル ラウンド！ とくてん 2ばい！'),
-  srLast: t('さいごの チャンス！ かえる？ そのまま？'),
-  srRead: t('よんだ！ リターン！'),
-  srAce: t('サービスエース！'),
   rest: t('たくさん あそんだね！ ちょっと きゅうけい しよう'),
   niseIntro: t('ひとりだけ おだいが ちがう、にせピクルくんが いるよ。はなして、せーので ゆびさし！ にせピクルくんは、じぶんが にせものだと しらないよ'),
   niseReady: t('みんな おだいを みたね！ つくえの まんなかに おいてね'),
@@ -54,10 +50,6 @@ export const PHRASES = {
   niseMinnaWin: t('みんなの かち！'),
   niseWin: t('にせピクルくんの かち！'),
   niseReverse: t('ぎゃくてん！ にせピクルくんの かち！'),
-  gestIntro: t('やる ひとだけ がめんを みて、こえを ださずに からだで まねしよう。パドルは もたずに、てで やってね'),
-  gestStart: t('スタート！'),
-  gestEnd: t('そこまで！'),
-  gestFinal: t('みんなで たくさん つたえられたね！'),
   sagasuWally: t('ほんものの ピクルくんを さがそう！ ライムの はちまきと、あたまの つるが めじるしだよ'),
   sagasuKitchen: t('みつけた！ ピクルくんは キッチンに いたよ'),
   sagasuService: t('みつけた！ ピクルくんは サービスコートに いたよ'),
@@ -67,10 +59,6 @@ export const PHRASES = {
   sagasuAll: t('ぜんぶ みつけた！'),
   sagasuHint: t('ヒント！ この あたりを よく みてね'),
   sagasuDuel: t('さきに ほんものを みつけた ほうが かち！'),
-  ishinIntro: t('おなじ しつもんに、ペアの ふたりが こっそり こたえるよ。おなじ こたえなら いしんでんしん！ せいかいは ないよ'),
-  ishinMatch: t('いしんでんしん！'),
-  ishinMiss: t('おしい！ どうして それに したか、はなしてみよう'),
-  ishinEnd: t('けっか はっぴょう！'),
 } as const
 
 export function allVoiceLines(): string[] {

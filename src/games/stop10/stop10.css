@@ -35,7 +35,7 @@
     radial-gradient(circle at 34% 34%, #2e5a1c 0 7%, transparent 8%),
     radial-gradient(circle at 66% 32%, #2e5a1c 0 7%, transparent 8%),
     radial-gradient(circle at 52% 70%, #2e5a1c 0 7%, transparent 8%),
-    #d4f03c;
+    var(--ball);
   border: 3px solid #2e5a1c;
 }
 .s10-pikuru {

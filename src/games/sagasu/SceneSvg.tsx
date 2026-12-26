@@ -10,8 +10,8 @@ import type { Band, Diff, Hat, Look, Person, Scene, Thing, Tone } from './sagasu
 
 const INK = '#1b1b3a'
 const DARK = '#2e5a1c'
-// yellow はライム（#d4f03c）と見分けられるよう、だいだい寄りの黄色にする
-const BAND: Record<Band, string> = { lime: '#d4f03c', orange: '#ff8a3d', blue: '#3d9be9', pink: '#ff6fae', white: '#ffffff', yellow: '#ffb300' }
+// yellow はライム（#d8ff2e）と見分けられるよう、だいだい寄りの黄色にする
+const BAND: Record<Band, string> = { lime: '#d8ff2e', orange: '#ff8a3d', blue: '#3d9be9', pink: '#ff6fae', white: '#ffffff', yellow: '#ffb300' }
 const HAT: Record<Hat, string> = { red: '#e53935', blue: '#3d6fd9' }
 // olive は みどり（#6bb33f）と見分けられるよう、黄みを強くする
 const TONE: Record<Tone, string> = { green: '#6bb33f', dark: '#3f7f2a', olive: '#a8b83a' }
@@ -126,8 +126,8 @@ function Ground({ scene }: { scene: Scene }) {
       ].map(([x, y], i) => (
         <circle key={i} cx={x} cy={y} r={6} fill="#a9d47a" />
       ))}
-      <rect x={c.x - 2} y={c.y - 2} width={c.w + 4} height={c.h + 4} rx={1.5} fill="#1f4fb0" />
-      <rect x={c.x} y={c.y} width={c.w} height={c.h} fill="#2f6fe4" stroke="#fff" strokeWidth={lw} />
+      <rect x={c.x - 2} y={c.y - 2} width={c.w + 4} height={c.h + 4} rx={1.5} fill="#17398a" />
+      <rect x={c.x} y={c.y} width={c.w} height={c.h} fill="#1f4fff" stroke="#fff" strokeWidth={lw} />
       <rect x={c.x} y={mid - c.k} width={c.w} height={c.k * 2} fill={scene.kitchenColor} stroke="#fff" strokeWidth={lw} />
       <line x1={c.x + c.w / 2} y1={c.y} x2={c.x + c.w / 2} y2={mid - c.k} stroke="#fff" strokeWidth={lw} />
       <line x1={c.x + c.w / 2} y1={mid + c.k} x2={c.x + c.w / 2} y2={c.y + c.h} stroke="#fff" strokeWidth={lw} />
@@ -387,7 +387,7 @@ export function TargetCard({ size = 64 }: { size?: number }) {
   return (
     // 見出しの文が長くても 縮まないように（Safari では 横ならびの svg が 細く つぶれることがある）
     <svg className="sagasu-card" viewBox="0 0 40 40" width={size} height={size} style={{ flex: 'none', width: size, height: size, minWidth: size }} aria-hidden data-testid="sagasu-card">
-      <rect width={40} height={40} rx={8} fill="#fff6e3" />
+      <rect width={40} height={40} rx={8} fill="#ffffff" />
       <PersonFigure look={REAL} x={20} y={22} s={26} />
     </svg>
   )

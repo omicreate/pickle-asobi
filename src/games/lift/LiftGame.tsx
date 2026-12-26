@@ -46,6 +46,7 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
   const game = useMemo<LiftState>(() => createLift(level, !!contest), [level, contest])
   const rand = useMemo(() => (contest ? mulberry32(contest.seed) : Math.random), [contest])
   const noticeTimer = useRef(0)
+  const pulseRef = useRef<{ x: number; y: number; t: number } | null>(null)
   const [count, setCount] = useState(0)
   const [lives, setLives] = useState(game.lives)
   const [face, setFace] = useState<Face>('think')
@@ -82,6 +83,7 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
         if (ev.type === 'pon') {
           sfx.pop(0.4 + Math.min(0.5, ev.count / 60))
           sfx.haptic(8)
+          pulseRef.current = { x: game.ball.x, y: game.ball.y, t: 0.22 }
           if (ev.count % 2 === 0) sfx.note((ev.count - 1) % 8, 0.16)
           setCount(ev.count)
           if (ev.count === 1) setNotice(null)
@@ -115,9 +117,13 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
           setOver({ count: ev.count, best })
         }
       }
+      if (pulseRef.current) {
+        pulseRef.current.t -= dt
+        if (pulseRef.current.t <= 0) pulseRef.current = null
+      }
     }
     const ctx = canvasRef.current?.getContext('2d')
-    if (ctx) draw(ctx, stage.w, stage.h, view, game, play.paddles[0])
+    if (ctx) draw(ctx, stage.w, stage.h, view, game, play.paddles[0], pulseRef.current)
   })
 
   const onPointer = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -176,18 +182,18 @@ interface View {
   oy: number
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: LiftState, look: PaddleLook) {
+function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: LiftState, look: PaddleLook, pulse: { x: number; y: number; t: number } | null) {
   const k = v.scale
   const X = (x: number) => v.ox + x * k
   const Y = (y: number) => v.oy + y * k
-  ctx.fillStyle = '#f2efe8'
+  ctx.fillStyle = '#f5f7fb'
   ctx.fillRect(0, 0, w, h)
-  // 場（コートの色と線）
+  // 場（2027 PLAY LAB コート色と線）
   ctx.beginPath()
   ctx.roundRect(X(0), Y(0), FIELD_W * k, FIELD_H * k, 14)
-  ctx.fillStyle = '#2f6fe4'
+  ctx.fillStyle = '#1f4fff'
   ctx.fill()
-  ctx.fillStyle = '#ff7eb6'
+  ctx.fillStyle = '#5b8def'
   ctx.fillRect(X(0), Y(0), FIELD_W * k, FIELD_H * 0.22 * k)
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'
   ctx.lineWidth = 2
@@ -213,10 +219,20 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: L
     ctx.setLineDash([5, 5])
     ctx.beginPath()
     ctx.arc(X(lx), Y(ly), BALL_R * 1.8 * k, 0, Math.PI * 2)
-    ctx.strokeStyle = 'rgba(212, 240, 60, 0.9)'
+    ctx.strokeStyle = 'rgba(216, 255, 46, 0.92)'
     ctx.lineWidth = 2
     ctx.stroke()
     ctx.setLineDash([])
+  }
+
+  // 打った瞬間のライム波紋（視覚フィードバック）
+  if (pulse) {
+    const u = 1 - pulse.t / 0.22
+    ctx.beginPath()
+    ctx.arc(X(pulse.x), Y(pulse.y), (BALL_R * (1.2 + u * 2.2)) * k, 0, Math.PI * 2)
+    ctx.strokeStyle = `rgba(216, 255, 46, ${(1 - u).toFixed(2)})`
+    ctx.lineWidth = Math.max(2, (1 - u) * 4)
+    ctx.stroke()
   }
 
   // パドル（原画の形。上から見た面。握りは手前）
@@ -236,7 +252,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: L
   const by = Y(b.y) - b.z * k * 0.9
   ctx.beginPath()
   ctx.arc(bx, by, r, 0, Math.PI * 2)
-  ctx.fillStyle = '#d4f03c'
+  ctx.fillStyle = '#d8ff2e'
   ctx.fill()
   ctx.lineWidth = Math.max(1.5, r * 0.14)
   ctx.strokeStyle = '#2e5a1c'

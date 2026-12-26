@@ -14,11 +14,20 @@
 }
 .col-title {
   flex: 1;
-  /* 見出し書体は幅が広いので、英語の長い見出しも折れにくい大きさに */
+  font-family: var(--display-s);
   font-size: clamp(20px, 6vw, 26px);
-  line-height: 1.15;
-  font-weight: 900;
+  line-height: 1.2;
+  font-weight: var(--display-s-weight);
+  letter-spacing: -0.01em;
   color: var(--pk-line);
+}
+.collection::before,
+.parents::before {
+  content: '';
+  display: block;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--ink) 0 40%, var(--pool) 40% 80%, var(--lime) 80% 100%);
 }
 .col-preview {
   display: flex;
@@ -26,6 +35,8 @@
   justify-content: center;
   gap: 18px;
   background: var(--surface);
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-2);
   border-radius: var(--r-lg);
   padding: 14px;
 }

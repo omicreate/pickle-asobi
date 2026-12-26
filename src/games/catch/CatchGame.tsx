@@ -52,6 +52,7 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
   const rand = useMemo(() => (contest ? mulberry32(contest.seed) : Math.random), [contest])
   const noticeTimer = useRef(0)
   const faceTimer = useRef(0)
+  const catchPulseRef = useRef(0)
   const [hud, setHud] = useState({ score: 0, lives: game.lives, time: Math.ceil(game.timeLimit) })
   const [face, setFace] = useState<Face>('think')
   const [notice, setNotice] = useState<NoticeData | null>({ title: t('あなの ある ボールを とろう'), face: 'think', only: 0 })
@@ -98,6 +99,7 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
       for (const ev of stepCatch(game, dt, rand)) {
         switch (ev.type) {
           case 'good':
+            catchPulseRef.current = ev.kind === 'gold' ? 0.26 : 0.16
             if (ev.kind === 'gold') {
               sfx.chord()
               sfx.haptic(16)
@@ -136,11 +138,12 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
           }
         }
       }
+      if (catchPulseRef.current > 0) catchPulseRef.current = Math.max(0, catchPulseRef.current - dt)
       const time = Math.max(0, Math.ceil(game.timeLimit - game.t))
       if (game.score !== hud.score || game.lives !== hud.lives || time !== hud.time) setHud({ score: game.score, lives: game.lives, time })
     }
     const ctx = canvasRef.current?.getContext('2d')
-    if (ctx) draw(ctx, stage.w, stage.h, view, game, faceRef.current)
+    if (ctx) draw(ctx, stage.w, stage.h, view, game, faceRef.current, catchPulseRef.current)
   })
 
   const onPointer = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -203,23 +206,23 @@ interface View {
   oy: number
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: CatchState, face: Face) {
+function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: CatchState, face: Face, catchPulse: number) {
   const k = v.scale
   const X = (x: number) => v.ox + x * k
   const Y = (y: number) => v.oy + y * k
-  ctx.fillStyle = '#f2efe8'
+  ctx.fillStyle = '#f5f7fb'
   ctx.fillRect(0, 0, w, h)
-  // 空（場）と地面（コート）
+  // 空（場）と地面（2027 PLAY LAB コート）
   ctx.save()
   ctx.beginPath()
   ctx.roundRect(X(0), Y(0), FIELD_W * k, FIELD_H * k, 14)
   ctx.clip()
   const sky = ctx.createLinearGradient(0, Y(0), 0, Y(FIELD_H))
-  sky.addColorStop(0, '#bfe6ff')
-  sky.addColorStop(1, '#fff3d6')
+  sky.addColorStop(0, '#dce9ff')
+  sky.addColorStop(1, '#f5f7fb')
   ctx.fillStyle = sky
   ctx.fillRect(X(0), Y(0), FIELD_W * k, FIELD_H * k)
-  ctx.fillStyle = '#2f6fe4'
+  ctx.fillStyle = '#1f4fff'
   ctx.fillRect(X(0), Y(FIELD_H - 8), FIELD_W * k, 8 * k)
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(X(0), Y(FIELD_H - 8), FIELD_W * k, Math.max(2, 0.8 * k))
@@ -230,13 +233,18 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: C
     drawItem(ctx, it, X(it.x), Y(it.y), ITEM_R * k)
   }
 
-  // ピクルくん（かごの後ろ）と かご
+  // ピクルくん（かごの後ろ）と かご（キャッチ時に弾む）
   const lv = CATCH_LEVEL[s.level]
   const bw = lv.basket * k
   const bx = X(s.basketX)
   const by = Y(BASKET_Y)
-  drawPikuruArt(ctx, face, bx + bw * 0.08, by + 12 * k, 30 * k)
-  drawBasket(ctx, bx, by, bw, 13 * k)
+  const squash = catchPulse > 0 ? 1 + Math.sin((catchPulse / 0.16) * Math.PI) * 0.14 : 1
+  ctx.save()
+  ctx.translate(bx, by + 13 * k)
+  ctx.scale(squash, 1 / squash)
+  drawPikuruArt(ctx, face, bw * 0.08, -1 * k, 30 * k)
+  drawBasket(ctx, 0, -13 * k, bw, 13 * k)
+  ctx.restore()
   ctx.restore()
   ctx.beginPath()
   ctx.roundRect(X(0), Y(0), FIELD_W * k, FIELD_H * k, 14)
@@ -313,7 +321,7 @@ function drawItem(ctx: CanvasRenderingContext2D, it: Item, x: number, y: number,
     case 'pickle':
       ctx.beginPath()
       ctx.arc(0, 0, r, 0, Math.PI * 2)
-      ctx.fillStyle = '#d4f03c'
+      ctx.fillStyle = '#d8ff2e'
       ctx.fill()
       ctx.strokeStyle = '#2e5a1c'
       ctx.stroke()

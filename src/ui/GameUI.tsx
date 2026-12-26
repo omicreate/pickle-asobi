@@ -9,7 +9,7 @@ import type { Side } from '../core/players'
 import { usePlay } from '../shell/playContext'
 import type { Face } from './Pikuru'
 import { PikuruCut } from './pikuruArt'
-import { CameraIcon, GiftIcon, MedalBadgeIcon, StarIcon } from './UiIcons'
+import { CameraIcon, GiftIcon, MedalBadgeIcon, PauseIcon, StarIcon } from './UiIcons'
 import { t } from '../i18n'
 
 export interface NoticeData {
@@ -213,7 +213,7 @@ export function GameMenu({
           ？
         </button>
         <button className="mid-btn" onClick={onOpen} aria-label={t('メニュー（いちじていし）')}>
-          ⏸
+          <PauseIcon size={20} />
         </button>
       </div>
       {open && (

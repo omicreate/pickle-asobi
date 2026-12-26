@@ -34,10 +34,10 @@ export type PicId =
   | 'janken'
 
 const INK = '#1b1b3a'
-const LIME = '#d4f03c'
+const LIME = '#d8ff2e'
 const LINE = '#2e5a1c'
-const COURT = '#2f6fe4'
-const KITCHEN = '#ff7eb6'
+const COURT = '#1f4fff'
+const KITCHEN = '#5b8def'
 
 const ball = (cx: number, cy: number, r: number) => (
   <g>

@@ -86,15 +86,23 @@ export async function makeCard(d: CardData): Promise<Blob> {
   c.height = SIZE
   const ctx = c.getContext('2d')!
 
-  // 地
-  ctx.fillStyle = '#f2efe8'
+  // 地（2027 PLAY LAB コートペーパー × 微細ドットグリッド × 上部カラー帯）
+  ctx.fillStyle = '#f5f7fb'
   ctx.fillRect(0, 0, SIZE, SIZE)
-  ctx.fillStyle = 'rgba(255, 138, 61, 0.12)'
-  for (let i = 0; i < 9; i++) {
-    ctx.beginPath()
-    ctx.arc(90 + ((i * 137) % 900), 60 + ((i * 251) % 980), 26 + (i % 3) * 10, 0, Math.PI * 2)
-    ctx.fill()
+  ctx.fillStyle = 'rgba(27, 27, 58, 0.08)'
+  for (let gx = 28; gx < SIZE; gx += 44) {
+    for (let gy = 48; gy < SIZE; gy += 44) {
+      ctx.beginPath()
+      ctx.arc(gx, gy, 3.2, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
+  ctx.fillStyle = '#1b1b3a'
+  ctx.fillRect(0, 0, SIZE * 0.4, 18)
+  ctx.fillStyle = '#1f4fff'
+  ctx.fillRect(SIZE * 0.4, 0, SIZE * 0.4, 18)
+  ctx.fillStyle = '#d8ff2e'
+  ctx.fillRect(SIZE * 0.8, 0, SIZE * 0.2, 18)
 
   // 上：アプリの名前と日付
   ctx.textBaseline = 'alphabetic'
@@ -102,40 +110,45 @@ export async function makeCard(d: CardData): Promise<Blob> {
   ctx.font = `900 50px ${FONT}`
   const nameW = ctx.measureText(t('ピクルくんとあそぼ')).width
   ctx.beginPath()
-  ctx.roundRect(56, 52, nameW + 64, 92, 46)
-  ctx.fillStyle = '#d4f03c'
+  ctx.roundRect(56, 56, nameW + 64, 92, 46)
+  ctx.fillStyle = '#d8ff2e'
   ctx.fill()
   ctx.lineWidth = 6
-  ctx.strokeStyle = '#2e5a1c'
+  ctx.strokeStyle = '#1b1b3a'
   ctx.stroke()
-  ctx.fillStyle = '#2e5a1c'
-  ctx.fillText(t('ピクルくんとあそぼ'), 88, 116)
+  ctx.fillStyle = '#1b1b3a'
+  ctx.fillText(t('ピクルくんとあそぼ'), 88, 120)
   const date = d.date ?? new Date()
   ctx.textAlign = 'right'
-  ctx.fillStyle = '#4f6a5f'
+  ctx.fillStyle = '#525d70'
   ctx.font = `700 38px ${FONT}`
-  ctx.fillText(`${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()}`, SIZE - 60, 112)
+  ctx.fillText(`${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()}`, SIZE - 60, 116)
 
   // まんなか：コートの色の板に、ゲームの名前と結果
   const px = 56
-  const py = 182
+  const py = 186
   const pw = SIZE - 112
-  const ph = 560
+  const ph = 556
   ctx.beginPath()
-  ctx.roundRect(px, py, pw, ph, 44)
-  ctx.fillStyle = '#2f6fe4'
+  ctx.roundRect(px, py, pw, ph, 36)
+  ctx.fillStyle = '#1f4fff'
   ctx.fill()
-  ctx.lineWidth = 10
-  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = 8
+  ctx.strokeStyle = '#1b1b3a'
   ctx.stroke()
-  // キッチンの線（飾り）
-  ctx.fillStyle = 'rgba(61, 143, 122, 0.55)'
-  ctx.fillRect(px + 5, py + ph - 150, pw - 10, 145)
-  ctx.fillStyle = 'rgba(255,255,255,0.85)'
-  ctx.fillRect(px + 5, py + ph - 154, pw - 10, 8)
+  // キッチンの帯（スカイブルー）
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(px + 4, py + 4, pw - 8, ph - 8, 32)
+  ctx.clip()
+  ctx.fillStyle = '#5b8def'
+  ctx.fillRect(px, py + ph - 150, pw, 150)
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(px, py + ph - 156, pw, 8)
+  ctx.restore()
 
   ctx.textAlign = 'left'
-  ctx.fillStyle = '#d4f03c'
+  ctx.fillStyle = '#d8ff2e'
   const tx = px + 52
   let ty = py + 100
   ty += fitText(ctx, d.gameTitle, tx, ty, pw - 104, 58, 38, 1) + 34
@@ -143,7 +156,7 @@ export async function makeCard(d: CardData): Promise<Blob> {
   const titleH = fitText(ctx, d.title, tx, ty + 30, pw - 104, 104, 56, 2)
   ty += titleH + 46
   if (d.sub) {
-    ctx.fillStyle = '#f2efe8'
+    ctx.fillStyle = '#f5f7fb'
     ctx.font = `700 40px ${FONT}`
     // 右下のピクルくんに かからない幅で
     fitText(ctx, d.sub, tx, ty, 560, 40, 28, 2)
@@ -156,12 +169,12 @@ export async function makeCard(d: CardData): Promise<Blob> {
   const by = 860
   ctx.beginPath()
   ctx.arc(bx, by, 38, 0, Math.PI * 2)
-  ctx.fillStyle = '#d4f03c'
+  ctx.fillStyle = '#d8ff2e'
   ctx.fill()
   ctx.lineWidth = 6
-  ctx.strokeStyle = '#2e5a1c'
+  ctx.strokeStyle = '#1b1b3a'
   ctx.stroke()
-  ctx.fillStyle = '#2e5a1c'
+  ctx.fillStyle = '#1b1b3a'
   for (const [dx, dy] of [
     [-13, -9],
     [11, -11],
@@ -180,7 +193,7 @@ export async function makeCard(d: CardData): Promise<Blob> {
     ctx.fillStyle = '#4f6a5f'
     ctx.fillText(PUBLIC_URL.replace(/^https:\/\//, ''), 60, 1004)
   }
-  ctx.fillStyle = '#2e5a1c'
+  ctx.fillStyle = '#1b1b3a'
   ctx.font = `700 34px ${FONT}`
   ctx.fillText(HASHTAGS, 60, 1050)
 

@@ -71,9 +71,20 @@ export function MissionCard() {
           )
         })}
       </ul>
-      <p className="mission-bonus" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-        <StarIcon size={14} />
-        {(state.bonus ? t('ぜんぶ クリア！ ⭐+{0} もらったよ', [BONUS_STARS]) : t('3つ ぜんぶ クリアで ⭐+{0}', [BONUS_STARS])).replace('⭐', '')}
+      <p className="mission-bonus">
+        {state.bonus ? (
+          <>
+            {t('ぜんぶ クリア！ ⭐+{0} もらったよ', [BONUS_STARS]).split('⭐')[0]}
+            <StarIcon size={14} />
+            {t('ぜんぶ クリア！ ⭐+{0} もらったよ', [BONUS_STARS]).split('⭐')[1]}
+          </>
+        ) : (
+          <>
+            {t('3つ ぜんぶ クリアで ⭐+{0}', [BONUS_STARS]).split('⭐')[0]}
+            <StarIcon size={14} />
+            {t('3つ ぜんぶ クリアで ⭐+{0}', [BONUS_STARS]).split('⭐')[1]}
+          </>
+        )}
       </p>
       <div className="stamps" aria-label={t('スタンプ {0}こ', [p.days.length])}>
         {week.map((w) => (

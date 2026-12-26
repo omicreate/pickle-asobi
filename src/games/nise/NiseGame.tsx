@@ -21,7 +21,7 @@ import { RewardList } from '../../ui/GameUI'
 import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { PikuruCut } from '../../ui/pikuruArt'
-import { CameraIcon, ChatBubbleIcon, EyeIcon, PointHandIcon, SpeakIcon, StarIcon } from '../../ui/UiIcons'
+import { CameraIcon, ChatBubbleIcon, EyeIcon, PauseIcon, PlayIcon, PointHandIcon, SpeakIcon, StarIcon } from '../../ui/UiIcons'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { dealRound, judgeOutcome, majorityWord, MIN_PLAYERS, pairOf, starsFor, tally, TALK_HINTS, TALK_TIMES, TIE_TIME, VOTE_MODES, wolfWord, wordFor } from './nise'
 import type { NiseRound, Outcome, VoteMode } from './nise'
@@ -385,12 +385,12 @@ export function NiseGame() {
               <p className="nise-hint-text" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><ChatBubbleIcon size={16} /><span>{TALK_HINTS[deck][hint % TALK_HINTS[deck].length]}</span></p>
             </div>
             <button className="btn btn-small" aria-label={tr('つぎの ヒント')} onClick={() => setHint((h) => h + 1)}>
-              ▶
+              <PlayIcon size={18} />
             </button>
           </div>
           <div className="party-actions">
             <button className="btn" onClick={() => setPaused((x) => !x)} data-testid="nise-pause">
-              {paused ? tr('▶ つづける') : tr('⏸ とめる')}
+              {paused ? <><PlayIcon size={18} /> {tr('▶ つづける').replace('▶ ', '')}</> : <><PauseIcon size={18} /> {tr('⏸ とめる').replace('⏸ ', '')}</>}
             </button>
             <button className="btn" onClick={() => setPicking(true)} data-testid="nise-recheck">
               <EyeIcon size={18} /> {tr('👀 おだいを みなおす').replace('👀 ', '')}

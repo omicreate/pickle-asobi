@@ -155,10 +155,10 @@ function margin(h: number) {
 }
 
 function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: TugState, ripples: Ripple[], face: Face) {
-  // 下はオレンジ、上はあお
-  ctx.fillStyle = '#f2efe8'
+  // 下はオレンジ、上はあお（2027 PLAY LAB 配色）
+  ctx.fillStyle = '#f5f7fb'
   ctx.fillRect(0, 0, w, h)
-  ctx.fillStyle = '#d3e7f8' // 上の人の地（tokens.css の --p1-tint）
+  ctx.fillStyle = '#dce9ff' // 上の人の地（tokens.css の --p1-tint）
   ctx.fillRect(0, 0, w, h / 2)
   ctx.fillStyle = 'rgba(255, 138, 61, 0.22)'
   ctx.fillRect(0, h / 2, w, h / 2)
@@ -185,10 +185,13 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: TugState, 
   }
   ctx.beginPath()
   ctx.roundRect(lx, m - 18, laneW, h - 2 * m + 36, 18)
-  ctx.fillStyle = '#2f6fe4'
+  ctx.fillStyle = '#1f4fff'
   ctx.fill()
-  // キッチンの色をネットの近くに
-  ctx.fillStyle = '#ff7eb6'
+  ctx.lineWidth = 3
+  ctx.strokeStyle = '#1b1b3a'
+  ctx.stroke()
+  // キッチンの色（スカイブルー）をネットの近くに
+  ctx.fillStyle = '#5b8def'
   ctx.fillRect(lx, h / 2 - (h / 2 - m) * 0.3, laneW, (h / 2 - m) * 0.6)
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(lx, h / 2 - 2, laneW, 4)
@@ -236,7 +239,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: TugState, 
   const shake = s.phase === 'pull' ? Math.sin(s.clock * 60) * 1.5 : 0
   ctx.beginPath()
   ctx.arc(w / 2 + shake, by, r, 0, Math.PI * 2)
-  ctx.fillStyle = '#d4f03c'
+  ctx.fillStyle = '#d8ff2e'
   ctx.fill()
   ctx.lineWidth = 4
   ctx.strokeStyle = '#2e5a1c'
