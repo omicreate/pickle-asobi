@@ -56,8 +56,8 @@ const paddles = (page: Page) => page.evaluate(() => (window as unknown as { __ra
 
 test('ホームから2人そろって「じゅんびOK」でラリーが始まる', async ({ page }) => {
   await open(page, './')
-  // ふたりで8つ・ひとりで7つ・おとなも むちゅう5つ・みんなで3つ・じゅんばんモード
-  await expect(page.locator('.game-card')).toHaveCount(24)
+  // ちいく・ひらめき4つ・ふたりで8つ・ひとりで7つ・おとなも むちゅう5つ・みんなで3つ・じゅんばんモード
+  await expect(page.locator('.game-card')).toHaveCount(28)
   await page.locator('[data-game=rally]').click()
   await expect(page).toHaveURL(/#\/setup\/rally/)
   await page.getByTestId('ready-1').click()
@@ -526,7 +526,7 @@ test('れんだ つなひき：準備画面で 2たい2 を選べる', async ({ 
 
 test('ホーム：どのカードにも ゲームの絵。ひとりで記録を出すと メダルと「また あそぶ」に出る', async ({ page }) => {
   await open(page, './')
-  await expect(page.locator('.game-card .game-icon')).toHaveCount(23)
+  await expect(page.locator('.game-card .game-icon')).toHaveCount(27)
   await page.goto('./#/play/lift')
   await expect(page.getByTestId('lift-canvas')).toBeVisible()
   // 6かい つづいた ことにして、パドルを遠くへ（どうメダルは 5かい）
@@ -858,6 +858,38 @@ test('計測のお知らせ：はじめてだけ出て、閉じると次から�
   await expect(notice).toHaveCount(0)
   await page.reload()
   await expect(page.getByRole('complementary', { name: '計測のお知らせ' })).toHaveCount(0)
+})
+
+test('ちいく・ひらめき：フィルタ・4ゲーム起動・おうちの方の5領域バランス', async ({ page }) => {
+  await open(page, './')
+  const eduSec = page.locator('#games-edu').locator('..')
+  for (const id of ['tenbin', 'melody', 'bank', 'abekobe']) {
+    await expect(eduSec.locator(`[data-game=${id}]`)).toBeVisible()
+  }
+  await page.locator('[data-filter=edu]').click()
+  await expect(page.locator('#games-edu')).toBeVisible()
+  await expect(page.locator('#games-2')).toHaveCount(0)
+
+  // てんびん：ボールをのせてつりあう
+  await open(page, './#/play/tenbin', ['chibi', 'chibi'])
+  await expect(page.getByTestId('tenbin-game')).toBeVisible()
+  await expect(page.getByTestId('tenbin-add-w1')).toBeVisible()
+
+  // メロディ：4つのパッドが出る
+  await open(page, './#/play/melody', ['chibi', 'chibi'])
+  await expect(page.getByTestId('melody-game')).toBeVisible()
+  await expect(page.getByTestId('melody-pad-0')).toBeVisible()
+
+  // カクド パズル：コートと発射ボタンが出る
+  await open(page, './#/play/bank', ['chibi', 'chibi'])
+  await expect(page.getByTestId('bank-game')).toBeVisible()
+  await expect(page.getByTestId('bank-shoot')).toBeVisible()
+
+  // あべこべ ストップ：2人それぞれの領域が出る
+  await open(page, './#/play/abekobe', ['chibi', 'otona'])
+  await expect(page.getByTestId('abekobe-game')).toBeVisible()
+  await expect(page.getByTestId('ab-side-0')).toBeVisible()
+  await expect(page.getByTestId('ab-side-1')).toBeVisible()
 })
 
 test('計測のお知らせ：「送らない」を選ぶと設定に残る', async ({ page }) => {

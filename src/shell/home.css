@@ -236,6 +236,26 @@
 .game-card[data-cat='solo'] {
   box-shadow: 5px 5px 0 var(--cat-solo);
 }
+.game-card[data-cat='edu'] {
+  box-shadow: 5px 5px 0 var(--cat-edu);
+}
+.result-talk {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 340px;
+  background: var(--surface-2);
+  border: var(--border-thin) solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  color: var(--ink);
+  text-align: left;
+  line-height: 1.45;
+  margin: 0;
+}
 .game-list li .game-card:active {
   box-shadow: none;
 }

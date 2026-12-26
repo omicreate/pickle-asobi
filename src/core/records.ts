@@ -27,6 +27,9 @@ export const MEDAL_RULES: Partial<Record<GameId, MedalRule>> = {
   reaction: { need: [700, 500, 380], low: true },
   stop10: { need: [1000, 400, 150], low: true },
   dink: { need: [3, 8, 15] },
+  tenbin: { need: [5, 10, 14] },
+  melody: { need: [3, 6, 10] },
+  bank: { need: [4, 8, 12] },
 }
 
 export const MEDAL_GAMES = Object.keys(MEDAL_RULES) as GameId[]
@@ -68,6 +71,7 @@ export function recordText(game: GameId, v: number): string {
       return `${v}m`
     case 'lift':
     case 'dink':
+    case 'melody':
       return t('{0}かい', [v])
     case 'target':
       return t('{0}きゅう', [v])

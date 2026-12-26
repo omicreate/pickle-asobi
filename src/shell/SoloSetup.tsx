@@ -31,7 +31,7 @@ export function SoloSetup({ game }: { game: GameInfo }) {
   const limit = stageLimit()
   const cleared = load<number>(STAGE_MAX_KEY, 0)
   const stageStart = Math.max(1, Math.min(limit, settings.sagasuStage || 1))
-  const usesPaddle = (['lift', 'breakout', 'target', 'pikuru'] as string[]).includes(game.id)
+  const usesPaddle = (['lift', 'breakout', 'target', 'pikuru', 'bank'] as string[]).includes(game.id)
 
   useEffect(() => {
     speak(game.howto)

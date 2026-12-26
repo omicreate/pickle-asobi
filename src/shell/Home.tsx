@@ -80,7 +80,9 @@ function GameCard({ g, best, medal, tag, className = '' }: { g: GameInfo; best?:
   )
 }
 
-type FilterId = 'all' | 'pair' | 'solo' | 'adult' | 'group'
+type FilterId = 'all' | 'edu' | 'pair' | 'solo' | 'adult' | 'group'
+
+const EDU_EXTRAS = new Set(['sagasu', 'sagasu2', 'quiz', 'dink', 'stop10', 'serveread', 'ishin', 'nise'])
 
 export function Home() {
   const settings = useSettings()
@@ -98,6 +100,7 @@ export function Home() {
   const show = (id: Exclude<FilterId, 'all'>) => filter === 'all' || filter === id
   const FILTERS: { id: FilterId; label: string }[] = [
     { id: 'all', label: t('すべて') },
+    { id: 'edu', label: t('ちいく') },
     { id: 'pair', label: t('ふたりで') },
     { id: 'solo', label: t('ひとりで') },
     { id: 'adult', label: t('おとなも') },
@@ -182,6 +185,22 @@ export function Home() {
         </section>
       )}
 
+      {(filter === 'all' || filter === 'edu') && (
+        <section className="game-section" aria-labelledby="games-edu">
+          <h2 id="games-edu" className="game-section-title">
+            {t('ちいく・ひらめき')}
+          </h2>
+          <p className="game-section-lead">{t('あそびながら かず・かたち・きおく・きりかえが そだつよ')}</p>
+          <ul className="game-list">
+            {GAMES.filter((g) => g.eduFeatured || (filter === 'edu' && EDU_EXTRAS.has(g.id))).map((g) => (
+              <li key={g.id}>
+                <GameCard g={g} tag={g.tag} best={progress.best[g.id]} medal={progress.medals[g.id] ?? 0} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {([2, 1] as const).map((n) => (
         show(n === 2 ? 'pair' : 'solo') && (
         <section key={n} className="game-section" aria-labelledby={`games-${n}`}>
@@ -189,7 +208,7 @@ export function Home() {
             {n === 2 ? t('ふたりで あそぶ') : t('ひとりで あそぶ')}
           </h2>
           <ul className="game-list">
-            {GAMES.filter((g) => g.players === n && !g.adult).map((g) => (
+            {GAMES.filter((g) => g.players === n && !g.adult && (filter !== 'all' || !g.eduFeatured)).map((g) => (
               <li key={g.id}>
                 <GameCard g={g} tag={g.tag} best={progress.best[g.id]} medal={progress.medals[g.id] ?? 0} />
               </li>

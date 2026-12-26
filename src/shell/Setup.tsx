@@ -31,6 +31,7 @@ const MID_NOTE: Partial<Record<GameId, string>> = {
   curling: tr('ひとり 4きゅう × 3エンド'),
   serveread: tr('3かい しょうぶ。ラストは 2ばい'),
   sagasu2: tr('さきに 3かい みつけたら かち'),
+  abekobe: tr('さきに 5てん とったら かち'),
 }
 
 export function Setup({ game }: { game: GameInfo }) {

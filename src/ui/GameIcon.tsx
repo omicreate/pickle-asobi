@@ -430,6 +430,58 @@ const ICONS: Record<GameId, () => ReactNode> = {
       <Tap x={72} y={22} color={C.blue} />
     </>
   ),
+  tenbin: () => (
+    <>
+      <Bg fill={C.paper} />
+      <polygon points="36,78 48,54 60,78" fill={C.court} stroke={C.ink} strokeWidth={3} strokeLinejoin="round" />
+      <rect x={14} y={48} width={68} height={9} rx={4.5} fill={C.ink} />
+      <rect x={16} y={32} width={22} height={16} rx={5} fill={C.p1tint} stroke={C.ink} strokeWidth={2.4} />
+      <circle cx={27} cy={40} r={6} fill={C.body} stroke={C.ink} strokeWidth={2} />
+      <rect x={58} y={32} width={22} height={16} rx={5} fill={C.p0tint} stroke={C.ink} strokeWidth={2.4} />
+      <circle cx={65} cy={40} r={4.5} fill={C.ball} stroke={C.ink} strokeWidth={1.8} />
+      <circle cx={73} cy={40} r={4.5} fill={C.orange} stroke={C.ink} strokeWidth={1.8} />
+      <MiniPikuru x={48} y={28} h={22} />
+    </>
+  ),
+  melody: () => (
+    <>
+      <Bg fill={C.paper} />
+      <rect x={12} y={12} width={33} height={33} rx={9} fill="#ffd23f" stroke={C.ink} strokeWidth={3} />
+      <circle cx={28.5} cy={28.5} r={9} fill="#fff" stroke={C.ink} strokeWidth={2.4} />
+      <rect x={51} y={12} width={33} height={33} rx={9} fill={C.blue} stroke={C.ink} strokeWidth={3} />
+      <polygon points="67.5,19 77,37 58,37" fill="#fff" stroke={C.ink} strokeWidth={2.4} strokeLinejoin="round" />
+      <rect x={12} y={51} width={33} height={33} rx={9} fill={C.kitchen} stroke={C.ink} strokeWidth={3} />
+      <rect x={20} y={59} width={17} height={17} rx={3} fill="#fff" stroke={C.ink} strokeWidth={2.4} />
+      <rect x={51} y={51} width={33} height={33} rx={9} fill={C.body} stroke={C.ink} strokeWidth={3} />
+      <polygon points="67.5,58 70.5,65 78,65.5 72,70.5 74,77.5 67.5,73.5 61,77.5 63,70.5 57,65.5 64.5,65" fill="#fff" stroke={C.ink} strokeWidth={2} strokeLinejoin="round" />
+    </>
+  ),
+  bank: () => (
+    <>
+      <Bg fill={C.navy} />
+      <Court x={20} y={8} w={56} h={80} net={false} />
+      <line x1={20} y1={10} x2={20} y2={86} stroke={C.ball} strokeWidth={3.5} />
+      <line x1={76} y1={10} x2={76} y2={86} stroke={C.ball} strokeWidth={3.5} />
+      <circle cx={48} cy={52} r={8} fill="#e8433a" stroke={C.ink} strokeWidth={2.5} />
+      <circle cx={34} cy={22} r={9} fill="#ffd23f" stroke={C.ink} strokeWidth={2.4} />
+      <circle cx={34} cy={22} r={4} fill="#e8433a" />
+      <Trail d="M48 78 L72 48 L41 26" color="#ffd23f" />
+      <Ball x={72} y={48} r={5.5} />
+      <Paddle x={48} y={78} len={13} deg={-22} color={C.orange} />
+    </>
+  ),
+  abekobe: () => (
+    <>
+      <SplitBg />
+      <line x1={0} y1={48} x2={96} y2={48} stroke={C.ink} strokeWidth={3.2} />
+      <circle cx={30} cy={70} r={14} fill={C.ball} stroke={C.ink} strokeWidth={3} />
+      <circle cx={26} cy={66} r={2.2} fill={C.ink} />
+      <circle cx={34} cy={66} r={2.2} fill={C.ink} />
+      <polygon points="66,14 70,24 80,25 72,32 75,42 66,36 57,42 60,32 52,25 62,24" fill="#ffd23f" stroke={C.ink} strokeWidth={2.8} strokeLinejoin="round" />
+      <path d="M52 72 A12 12 0 1 0 64 60" fill="none" stroke={C.ink} strokeWidth={3.4} strokeLinecap="round" />
+      <polygon points="64,54 58,64 70,62" fill={C.ink} />
+    </>
+  ),
 }
 
 export function GameIcon({ game, size = 72 }: { game: GameId; size?: number }) {

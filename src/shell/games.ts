@@ -25,6 +25,10 @@ export type GameId =
   | 'ishin'
   | 'sagasu'
   | 'sagasu2'
+  | 'tenbin'
+  | 'melody'
+  | 'bank'
+  | 'abekobe'
 
 export interface GameInfo {
   id: GameId
@@ -57,10 +61,13 @@ export interface GameInfo {
   wrap?: string
   /** ふたりで協力する（ホームのカードの影が きょうりょくの色になる） */
   coop?: boolean
+  /** ホームの「ちいく・ひらめき」に出す新知育ゲーム */
+  eduFeatured?: boolean
 }
 
 /** ホームのカードの影の色の種類（デザインシステム「ピクルポップ」D4）。並び順でなく、遊び方で決める */
-export function gameCategory(g: GameInfo): 'versus' | 'team' | 'solo' {
+export function gameCategory(g: GameInfo): 'versus' | 'team' | 'solo' | 'edu' {
+  if (g.eduFeatured) return 'edu'
   if (g.players === 1) return 'solo'
   if (g.players === 'group' || g.coop) return 'team'
   return 'versus'
@@ -320,6 +327,56 @@ export const GAMES: GameInfo[] = [
     players: 'group',
     range: [2, 4],
     sizes: [2, 4],
+  },
+  {
+    id: 'tenbin',
+    title: t('ピクルくんの てんびん'),
+    wrap: t('ピクルくんの|てんびん'),
+    tag: t('かず'),
+    desc: t('ボールを のせて、ピタッと つりあわせよう'),
+    face: 'think',
+    howto: t('みぎの おさらに ボールを のせて、シーソーを まっすぐに しよう。うえの ボールを タップすると おろせるよ。'),
+    players: 1,
+    party: true,
+    unit: t('てん'),
+    eduFeatured: true,
+  },
+  {
+    id: 'melody',
+    title: t('まねっこ メロディ'),
+    wrap: t('まねっこ|メロディ'),
+    tag: t('きおく'),
+    desc: t('ひかった おとの じゅんばんで タッチしよう'),
+    face: 'ok',
+    howto: t('ピクルくんが おとを ならした じゅんばんを おぼえて、おなじ じゅんで タッチしよう。ぎゃくや かがみの もんだいも あるよ。'),
+    players: 1,
+    party: true,
+    unit: t('かい'),
+    eduFeatured: true,
+  },
+  {
+    id: 'bank',
+    title: t('カクド パズル'),
+    wrap: t('カクド|パズル'),
+    tag: t('くうかん'),
+    desc: t('かべに はねかえらせて まとに あてよう'),
+    face: 'think',
+    howto: t('パドルの むきを きめて ボールを うとう。かべに はねかえらせて、コーンを よけて まとに いれてね。'),
+    players: 1,
+    party: true,
+    unit: t('てん'),
+    eduFeatured: true,
+  },
+  {
+    id: 'abekobe',
+    title: t('あべこべ ストップ'),
+    wrap: t('あべこべ|ストップ'),
+    tag: t('きりかえ'),
+    desc: t('おやくそく だけ タッチ！ ちがうときは ガマン'),
+    face: 'eh',
+    howto: t('じぶんの おやくそくと おなじ ボールだけ はやく タッチ。ちがう ときは さわらずに ガマン しよう。さきに 5てん で かち。'),
+    players: 2,
+    eduFeatured: true,
   },
 ]
 

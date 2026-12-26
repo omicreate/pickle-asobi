@@ -27,6 +27,10 @@ import { LineStopGame } from '../games/linestop/LineStopGame'
 import { ReactionGame } from '../games/reaction/ReactionGame'
 import { ServeReadGame } from '../games/serveread/ServeReadGame'
 import { Stop10Game } from '../games/stop10/Stop10Game'
+import { TenbinGame } from '../games/tenbin/TenbinGame'
+import { MelodyGame } from '../games/melody/MelodyGame'
+import { BankGame } from '../games/bank/BankGame'
+import { AbekobeGame } from '../games/abekobe/AbekobeGame'
 import { BreakSheet } from '../ui/BreakSheet'
 import { GameMenu } from '../ui/GameUI'
 import { HowToSheet } from '../ui/HowToSheet'
@@ -47,7 +51,7 @@ export interface GameProps {
 if (import.meta.env.DEV) (window as unknown as { __setPlayed?: (s: number) => void }).__setPlayed = __setPlayed
 
 /** 手に持って遊ぶゲーム（画面を回さない） */
-export const HANDHELD: GameId[] = ['jump', 'breakout', 'lift', 'catch', 'reaction', 'stop10', 'sagasu']
+export const HANDHELD: GameId[] = ['jump', 'breakout', 'lift', 'catch', 'reaction', 'stop10', 'sagasu', 'tenbin', 'melody', 'bank']
 
 /** ゲームの中身だけ（じゅんばんモードからも使う） */
 export function GameView({ game, round, props }: { game: GameId; round: number; props: GameProps }) {
@@ -73,6 +77,10 @@ export function GameView({ game, round, props }: { game: GameId; round: number; 
       {game === 'stop10' && <Stop10Game key={round} {...props} />}
       {game === 'sagasu' && <SagasuGame key={round} {...props} />}
       {game === 'sagasu2' && <SagasuDuel key={round} {...props} />}
+      {game === 'tenbin' && <TenbinGame key={round} {...props} />}
+      {game === 'melody' && <MelodyGame key={round} {...props} />}
+      {game === 'bank' && <BankGame key={round} {...props} />}
+      {game === 'abekobe' && <AbekobeGame key={round} {...props} />}
       {game === 'pikuru' && (
         <RallyGame key={round} kind="versus" cpu mode={settings.rallyRules} target={settings.rallyTarget} scoring={settings.rallyScoring} {...props} />
       )}

@@ -4,6 +4,7 @@
  */
 import { useState } from 'react'
 import { counterStatus, onPublicSite, PUBLIC_URL } from '../core/counter'
+import { summarizePillars } from '../core/cognition'
 import { medalCount, resetProgress, useProgress } from '../core/progress'
 import { setSettings, useSettings } from '../core/settings'
 import { ParentGate } from '../ui/ParentGate'
@@ -58,6 +59,7 @@ function ParentsBody() {
   const rows = GAMES.map((g) => ({ g, n: progress.plays[g.id] ?? 0 })).sort((a, b) => b.n - a.n)
   const party = progress.plays.party ?? 0
   const max = Math.max(1, ...rows.map((r) => r.n), party)
+  const pillars = summarizePillars(progress.plays)
   const canShare = typeof navigator.share === 'function'
 
   const shareApp = async () => {
@@ -175,6 +177,23 @@ function ParentsBody() {
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="par-card" aria-labelledby="par-pillars" data-testid="parents-pillars">
+        <h2 id="par-pillars">{t('ちいくの バランス と 声かけの ヒント')}</h2>
+        <p className="par-note">{t('この端末の中だけの集計です（外には送りません）。あそびのあとに一言話すと、気づきが深まります。')}</p>
+        <ul className="par-pillars">
+          {pillars.map((p) => (
+            <li key={p.id}>
+              <div className="par-pillar-row">
+                <span className="par-pillar-name">{p.label}</span>
+                <span className="par-bar" style={{ width: `${Math.max(4, Math.round(p.ratio * 100))}%` }} />
+                <span className="par-bar-n">{p.count}</span>
+              </div>
+              <p className="par-pillar-tip">{p.tip}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="par-card" aria-labelledby="par-share">

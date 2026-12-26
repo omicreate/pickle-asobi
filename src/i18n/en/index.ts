@@ -8,5 +8,6 @@ import ishin from './ishin'
 import misc from './misc'
 import ui from './ui'
 import casual from './casual'
+import edu from './edu'
 
-export const EN: Record<string, string> = { ...games, ...howto, ...quiz, ...nise, ...gesture, ...ishin, ...misc, ...ui, ...casual }
+export const EN: Record<string, string> = { ...games, ...howto, ...quiz, ...nise, ...gesture, ...ishin, ...misc, ...ui, ...casual, ...edu }

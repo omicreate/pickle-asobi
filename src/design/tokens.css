@@ -69,6 +69,7 @@
   --cat-versus: var(--cherry);
   --cat-team: var(--pool);
   --cat-solo: var(--sunny);
+  --cat-edu: var(--pk-body);
 
   /* 文字の段（見出し3・本文5・数字2）。デラゴシックは 24px 未満で使わない（線がつぶれる） */
   --fs-display-xl: clamp(40px, 12vw, 64px);

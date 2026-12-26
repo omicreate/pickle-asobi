@@ -1,6 +1,7 @@
 /** ゲーム画面で共通に使う部品（知らせ・点数・結果・メニュー） */
 import type { ReactNode } from 'react'
 import type { Reward } from '../core/progress'
+import { TALK_PROMPT } from '../core/cognition'
 import { MEDAL_MARK, MEDAL_NAME } from '../core/records'
 import { gameById } from '../shell/games'
 import { Both, Half } from '../core/Stage'
@@ -111,6 +112,15 @@ export function Result({
   single?: boolean
 }) {
   const play = usePlay()
+  const talkPrompt = TALK_PROMPT[play.game]
+  const talkChip = talkPrompt ? (
+    <p className="result-talk" data-testid="result-talk">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style={{ flex: 'none' }}>
+        <path d="M4 5h16v11H9l-5 4V5Z" fill="var(--sunny)" stroke="var(--ink)" strokeWidth="2.2" strokeLinejoin="round" />
+      </svg>
+      <span>{talkPrompt}</span>
+    </p>
+  ) : null
   const card = (side: Side) =>
     play.share && (
       <button
@@ -129,6 +139,7 @@ export function Result({
         <div className="result-title">{title(0)}</div>
         {sub && <div className="result-sub">{sub(0)}</div>}
         {extra}
+        {talkChip}
         <RewardList rewards={play.rewards} />
         <div className="result-actions">
           <button className="btn btn-go" onClick={onAgain}>

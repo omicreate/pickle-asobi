@@ -36,6 +36,9 @@ export const EASY: MissionDef[] = [
   { id: 'play-reaction', text: t('リアクション ボレーで あそぼう'), kind: 'play', need: 1, game: 'reaction' },
   { id: 'play-stop10', text: t('ピタッと 10びょうで あそぼう'), kind: 'play', need: 1, game: 'stop10' },
   { id: 'play-sagasu', text: t('ピクルくん さがしで あそぼう'), kind: 'play', need: 1, game: 'sagasu' },
+  { id: 'play-tenbin', text: t('ピクルくんの てんびんで あそぼう'), kind: 'play', need: 1, game: 'tenbin' },
+  { id: 'play-melody', text: t('まねっこ メロディで あそぼう'), kind: 'play', need: 1, game: 'melody' },
+  { id: 'play-bank', text: t('カクド パズルで あそぼう'), kind: 'play', need: 1, game: 'bank' },
 ]
 
 export const RECORD: MissionDef[] = [
@@ -44,6 +47,9 @@ export const RECORD: MissionDef[] = [
   { id: 'catch-6', text: t('ボールキャッチで 6てん とろう'), kind: 'value', need: 6, game: 'catch' },
   { id: 'breakout-10', text: t('ピクルくずしで 10てん とろう'), kind: 'value', need: 10, game: 'breakout' },
   { id: 'target-2', text: t('ねらってショットで 2こ いれよう'), kind: 'value', need: 2, game: 'target' },
+  { id: 'tenbin-3', text: t('てんびんで 3てん とろう'), kind: 'value', need: 3, game: 'tenbin' },
+  { id: 'melody-2', text: t('まねっこ メロディで 2かい クリアしよう'), kind: 'value', need: 2, game: 'melody' },
+  { id: 'bank-3', text: t('カクド パズルで 3てん とろう'), kind: 'value', need: 3, game: 'bank' },
 ]
 
 export const TOGETHER: MissionDef[] = ([
@@ -60,6 +66,7 @@ export const TOGETHER: MissionDef[] = ([
   { id: 'gesture-1', text: t('ジェスチャー ピックルで あそぼう'), kind: 'play', need: 1, game: 'gesture' },
   { id: 'sagasu2-1', text: t('ピクルくん さがし たいせんで しょうぶしよう'), kind: 'play', need: 1, game: 'sagasu2' },
   { id: 'ishin-1', text: t('いしんでんしん ダブルスで あそぼう'), kind: 'play', need: 1, game: 'ishin' },
+  { id: 'abekobe-1', text: t('あべこべ ストップで しょうぶしよう'), kind: 'play', need: 1, game: 'abekobe' },
 ] as MissionDef[]).map((m) => ({ ...m, together: true }))
 
 export const ALL_MISSIONS = [...EASY, ...RECORD, ...TOGETHER]
