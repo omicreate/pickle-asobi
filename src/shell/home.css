@@ -166,22 +166,6 @@
   line-height: 1.45;
   color: var(--mute);
 }
-/* じゅんばんモードは横長のカード */
-.game-card-party {
-  flex-direction: row;
-  align-items: center;
-  min-height: 104px;
-}
-.game-card-party img {
-  height: 72px;
-  width: auto;
-}
-.game-card-party .game-title {
-  font-size: 22px;
-}
-.game-card-party .game-desc {
-  font-size: 14px;
-}
 
 .home-toggles {
   display: flex;
@@ -433,10 +417,6 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--mute);
-}
-
-.game-card-party {
-  background: linear-gradient(135deg, #fff 60%, rgba(212, 240, 60, 0.6));
 }
 
 .home-parents {

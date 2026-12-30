@@ -59,8 +59,6 @@ if (group === 'games') {
   Object.values(sg.DIFF_LABEL).forEach(add)
   const { PARTY_COLORS } = await load('/src/shell/party/colors.ts')
   PARTY_COLORS.forEach((c) => add(c.name))
-  const { TEAMS } = await load('/src/shell/party/scoring.ts')
-  TEAMS.forEach((c) => add(c.name))
 }
 await server.close()
 

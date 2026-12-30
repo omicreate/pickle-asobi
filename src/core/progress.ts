@@ -33,8 +33,6 @@ export interface Progress {
   mission: MissionState
   /** クリアしたミッションの合計 */
   cleared: number
-  /** じゅんばんモードを最後まで遊んだ回数 */
-  parties: number
   /** ゲームごとの じこベスト（records.ts の MEDAL_RULES にあるゲームだけ） */
   best: Record<string, number>
   /** ゲームごとの とった メダル（0〜3） */
@@ -57,7 +55,7 @@ function fresh(day: string): MissionState {
 }
 
 function initial(): Progress {
-  return { stars: WELCOME_STARS, owned: [...STARTER_ITEMS], wear: {}, plays: {}, days: [], mission: fresh(dayKey()), cleared: 0, parties: 0, best: {}, medals: {}, recent: [] }
+  return { stars: WELCOME_STARS, owned: [...STARTER_ITEMS], wear: {}, plays: {}, days: [], mission: fresh(dayKey()), cleared: 0, best: {}, medals: {}, recent: [] }
 }
 
 function restore(): { p: Progress; isNew: boolean } {
@@ -66,9 +64,10 @@ function restore(): { p: Progress; isNew: boolean } {
   const base = initial()
   const rawRecent = (saved.recent ?? []).map((id) => LEGACY_GAME_REDIRECT[id] ?? id).filter((id): id is GameId => !!gameById(id))
   const recent = [...new Set(rawRecent)].slice(0, 3)
+  const legacyParties = (saved as { parties?: number }).parties ?? 0
   const p: Progress = { ...base, ...saved, mission: saved.mission ?? base.mission, best: saved.best ?? {}, medals: saved.medals ?? {}, recent }
-  // はじめから持っている物は いつも持っている（あとで増えたときも）
-  p.owned = [...new Set([...STARTER_ITEMS, ...(saved.owned ?? [])])]
+  // はじめから持っている物は いつも持っている（旧じゅんばんモード達成済のおうかんも引き継ぐ）
+  p.owned = [...new Set([...STARTER_ITEMS, ...(saved.owned ?? []), ...(legacyParties >= 1 ? ['wear:crown'] : [])])]
   return { p, isNew: false }
 }
 
@@ -129,17 +128,17 @@ export function todayMissions(p: Progress = current, day = dayKey()): { defs: Mi
 }
 
 /** ゲームを はじめた：回数とスタンプ */
-export function recordStart(game: GameId | 'party', day = dayKey()): Reward[] {
+export function recordStart(game: GameId, day = dayKey()): Reward[] {
   let p = withToday(current, day)
   const days = p.days.includes(day) ? p.days : [...p.days, day].slice(-400)
-  const recent = game === 'party' ? p.recent : [game, ...p.recent.filter((g) => g !== game)].slice(0, 3)
+  const recent = [game, ...p.recent.filter((g) => g !== game)].slice(0, 3)
   p = { ...p, plays: { ...p.plays, [game]: (p.plays[game] ?? 0) + 1 }, days, recent }
   const rewards = grantSpecials(p)
   commit(rewards.p)
   return emit(rewards.list)
 }
 
-/** ゲームが おわった／じゅんばんモードを さいごまで遊んだ：ミッションを進める */
+/** ゲームが おわった：ミッションを進める */
 export function recordPlay(ev: PlayEvent, day = dayKey()): Reward[] {
   let p = withToday(current, day)
   const defs = missionsFor(day)
@@ -162,7 +161,7 @@ export function recordPlay(ev: PlayEvent, day = dayKey()): Reward[] {
     stars += BONUS_STARS
     list.push({ type: 'bonus', stars: BONUS_STARS })
   }
-  p = { ...p, mission: m, stars, cleared, parties: ev.type === 'party' ? p.parties + 1 : p.parties }
+  p = { ...p, mission: m, stars, cleared }
   // じこベストと メダル（ひとりで遊んだときなど、record がついた記録だけ）
   if (ev.type === 'finish' && ev.record && ev.value !== undefined && MEDAL_RULES[ev.game]) {
     const g = ev.game
@@ -188,8 +187,8 @@ export function specialMet(s: Special, p: Progress): boolean {
       return p.days.length >= 7
     case 'stamps14':
       return p.days.length >= 14
-    case 'party':
-      return p.parties >= 1
+    case 'medals3':
+      return medalCount(p) >= 3
     case 'missions10':
       return p.cleared >= 10
     case 'medals9':

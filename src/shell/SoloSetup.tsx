@@ -10,7 +10,7 @@ import { speak } from '../core/speak'
 import { HowToSheet } from '../ui/HowToSheet'
 import { PaddleIcon, PaddlePicker } from '../ui/PaddleIcon'
 import { MiniDemo } from '../ui/MiniDemo'
-import { LevelIcon, PeopleIcon, SpeakIcon } from '../ui/UiIcons'
+import { LevelIcon, SpeakIcon } from '../ui/UiIcons'
 import type { GameInfo } from './games'
 import { href } from './route'
 import { STAGE_MAX_KEY, stageLimit } from '../games/sagasu/SagasuGame'
@@ -162,12 +162,6 @@ export function SoloSetup({ game }: { game: GameInfo }) {
       <button className="btn solo-help" onClick={() => setHelp(true)}>
         {t('？ あそびかた・ルールを みる')}
       </button>
-      {game.party && (
-        <a className="btn solo-party" href={href('party', game.id)} data-testid="solo-party" onClick={unlockAudio}>
-          <span><PeopleIcon size={18} /> {t('みんなで じゅんばんに しょうぶ')}</span>
-          <small>{t('1だいを まわして、この ゲームの きろくで くらべる')}</small>
-        </a>
-      )}
       {help && <HowToSheet game={game.id} onClose={() => setHelp(false)} fixed />}
       {picker && (
         <div className="picker-fixed" onClick={() => setPicker(false)}>

@@ -7,7 +7,6 @@ import { setSettings, useSettings } from '../core/settings'
 import { unlockAudio } from '../core/sound'
 import { speak } from '../core/speak'
 import { PHRASES } from '../core/voiceLines'
-import { Pikuru } from '../ui/Pikuru'
 import { GameIcon } from '../ui/GameIcon'
 import { PikuruCut } from '../ui/pikuruArt'
 import { GlobeIcon, MedalBadgeIcon, SoundIcon, SpeakIcon, StarIcon } from '../ui/UiIcons'
@@ -254,14 +253,6 @@ export function Home() {
             </li>
           ))}
         </ul>
-        <a className="game-card game-card-party" href="#/party" data-game="party" onClick={unlockAudio}>
-          <Pikuru face="ok" size={72} />
-          <span className="game-text">
-            <span className="game-tag">{t('2〜6にん')}</span>
-            <span className="game-title">{t('じゅんばんモード')}</span>
-            <span className="game-desc">{t('1だいを じゅんばんに まわして、きろくで しょうぶ！')}</span>
-          </span>
-        </a>
       </section>
       )}
 

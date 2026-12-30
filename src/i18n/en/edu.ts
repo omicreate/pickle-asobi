@@ -218,4 +218,6 @@ export default {
   きんメダル: 'Gold',
   ぎんメダル: 'Silver',
   どうメダル: 'Bronze',
+  'メダルを 3こ あつめる（どう1・ぎん2・きん3）': 'Collect 3 medal points (Bronze 1, Silver 2, Gold 3)',
+  'ちびっこは ライフ3つ、キッズは 2つ（おとしても かずは つづきから）。おとな・せんしゅは 1かい おとしたら おしまい。': 'Tiny has 3 lives and Easy has 2 (the count keeps going after a drop). Normal and Player end after 1 drop.',
 }

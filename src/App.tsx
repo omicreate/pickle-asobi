@@ -12,7 +12,6 @@ const Collection = lazy(() => import('./shell/Collection').then((m) => ({ defaul
 const Records = lazy(() => import('./shell/Records').then((m) => ({ default: m.Records })))
 const Parents = lazy(() => import('./shell/Parents').then((m) => ({ default: m.Parents })))
 const Install = lazy(() => import('./shell/Install').then((m) => ({ default: m.Install })))
-const Party = lazy(() => import('./shell/party/Party').then((m) => ({ default: m.Party })))
 const Play = lazy(() => import('./shell/Play').then((m) => ({ default: m.Play })))
 
 // 開発用の確認ページ（本番のビルドには入らない）
@@ -25,12 +24,16 @@ export default function App() {
   const activeId = redirectId ?? id
   const game = gameById(activeId)
 
-  // 旧URLを統合先の現役ゲームへ安全にリダイレクト（リンク切れゼロ）
+  // 旧URLおよび廃止した #/party を現役画面へ安全にリダイレクト（リンク切れゼロ）
   useEffect(() => {
-    if (redirectId && (page === 'setup' || page === 'play' || page === 'party')) {
+    if (page === 'party') {
+      location.replace(game ? href('setup', game.id) : '#/')
+      return
+    }
+    if (redirectId && (page === 'setup' || page === 'play')) {
       location.replace(href(page, redirectId))
     }
-  }, [page, redirectId])
+  }, [page, redirectId, game])
 
   // 画面が変わったら読み上げを止める
   useEffect(() => stopSpeaking, [page, activeId])
@@ -76,13 +79,6 @@ export default function App() {
     return (
       <Suspense fallback={null}>
         <Install />
-      </Suspense>
-    )
-  }
-  if (page === 'party') {
-    return (
-      <Suspense fallback={null}>
-        <Party key={activeId ?? ''} fixed={game?.party ? game.id : undefined} />
       </Suspense>
     )
   }

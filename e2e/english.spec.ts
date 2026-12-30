@@ -21,7 +21,6 @@ async function seed(page: Page) {
         days: [],
         mission: { day: '2000-01-01', progress: [0, 0, 0], done: [false, false, false], bonus: false },
         cleared: 0,
-        parties: 0,
       }),
     )
   })
@@ -49,7 +48,7 @@ test('どのゲームも、準備と はじめの画面に 日本語が のこ�
   test.setTimeout(120_000)
   await seed(page)
   await page.goto('?lang=en#/')
-  const ids = [...new Set(await page.locator('a[data-game]').evaluateAll((as) => as.map((a) => (a as HTMLElement).dataset.game!)))].filter((id) => id !== 'party')
+  const ids = [...new Set(await page.locator('a[data-game]').evaluateAll((as) => as.map((a) => (a as HTMLElement).dataset.game!)))]
   expect(ids.length).toBe(20)
   const found: Record<string, string[]> = {}
   for (const id of ids) {
@@ -60,10 +59,6 @@ test('どのゲームも、準備と はじめの画面に 日本語が のこ�
       if (lines.length) found[hash] = lines
     }
   }
-  await page.evaluate(() => (location.hash = '#/party'))
-  await page.waitForTimeout(500)
-  const party = await japaneseLines(page)
-  if (party.length) found['#/party'] = party
   expect(found).toEqual({})
 })
 

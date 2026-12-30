@@ -8,7 +8,7 @@ import type { GameId } from '../shell/games'
 import { hashString } from './rng'
 import { t } from '../i18n'
 
-export type MissionKind = 'play' | 'value' | 'any' | 'two' | 'party'
+export type MissionKind = 'play' | 'value' | 'any' | 'two'
 
 export interface MissionDef {
   id: string
@@ -57,7 +57,6 @@ export const TOGETHER: MissionDef[] = ([
   { id: 'air-1', text: t('エアピックルで しょうぶしよう'), kind: 'play', need: 1, game: 'air' },
   { id: 'quiz-1', text: t('ピクルくんクイズで あそぼう'), kind: 'play', need: 1, game: 'quiz' },
   { id: 'rally-1', text: t('ラリーたいけつで しょうぶしよう'), kind: 'play', need: 1, game: 'rally' },
-  { id: 'party-1', text: t('じゅんばんモードで あそぼう'), kind: 'party', need: 1 },
   { id: 'linestop-1', text: t('ラインぎわ ストップで しょうぶしよう'), kind: 'play', need: 1, game: 'linestop' },
   { id: 'sagasu2-1', text: t('ピクルくん さがし たいせんで しょうぶしよう'), kind: 'play', need: 1, game: 'sagasu2' },
   { id: 'abekobe-1', text: t('あべこべ ストップで しょうぶしよう'), kind: 'play', need: 1, game: 'abekobe' },
@@ -84,12 +83,11 @@ export function missionsFor(day: string): MissionDef[] {
   return [a, b, c]
 }
 
-/** record＝じこベスト・メダルに数える（ひとりで遊んだとき・ディンク。じゅんばんモードは数えない） */
-export type PlayEvent = { type: 'finish'; game: GameId; value?: number; two: boolean; record?: boolean } | { type: 'party' }
+/** record＝じこベスト・メダルに数える（ひとりで遊んだとき・ディンク） */
+export type PlayEvent = { type: 'finish'; game: GameId; value?: number; two: boolean; record?: boolean }
 
 /** 1回遊んだあとの進み具合 */
 export function advance(def: MissionDef, current: number, ev: PlayEvent): number {
-  if (ev.type === 'party') return def.kind === 'party' ? current + 1 : current
   // ③いっしょに は、ひとりなら ピクルくんと ラリーで クリア
   if (def.together && ev.game === SOLO_PARTNER) return Math.max(current, def.need)
   switch (def.kind) {
@@ -101,7 +99,5 @@ export function advance(def: MissionDef, current: number, ev: PlayEvent): number
       return ev.game === def.game ? current + 1 : current
     case 'value':
       return ev.game === def.game && ev.value !== undefined ? Math.max(current, ev.value) : current
-    case 'party':
-      return current
   }
 }

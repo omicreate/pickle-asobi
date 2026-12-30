@@ -56,9 +56,8 @@ function ParentsBody() {
   const [confirmReset, setConfirmReset] = useState(false)
   const status = counterStatus()
   const rows = GAMES.map((g) => ({ g, n: progress.plays[g.id] ?? 0 })).sort((a, b) => b.n - a.n)
-  const party = progress.plays.party ?? 0
-  const total = rows.reduce((a, r) => a + r.n, 0) + party
-  const max = Math.max(1, ...rows.map((r) => r.n), party)
+  const total = rows.reduce((a, r) => a + r.n, 0)
+  const max = Math.max(1, ...rows.map((r) => r.n))
   const pillars = summarizePillars(progress.plays)
   const canShare = typeof navigator.share === 'function'
 
@@ -91,7 +90,6 @@ function ParentsBody() {
         <ul>
           <li>{t('スマホやタブレットを机に置き、2人で向かい合って座ります。手前の人と向こうの人が、それぞれ自分の側の画面を触ります。')}</li>
           <li>{t('レベルは1人ずつ選べます。ちびっこ・キッズは球がゆっくりで、パドルも大きくなります。親子でも同じ条件で勝負できます。')}</li>
-          <li>{t('「じゅんばんモード」は、1台を順番に回して2〜6人で記録を比べる遊び方です。同じラウンドでは、全員に同じ障害・同じ球が出ます。')}</li>
           <li>{t('机に平らに置くと画面が勝手に回ることがあります。画面の向きを固定（回転ロック）してから遊ぶのがおすすめです。')}</li>
           <li>
             {t('ブラウザの「ホーム画面に追加」でアプリのように全画面で開けます。一度開けば、電波のない場所でも遊べます。')}<a href="#/install">{t('ホーム画面に入れる方法（図つき）')}</a>
@@ -133,11 +131,6 @@ function ParentsBody() {
               <span className="par-bar-n">{n}</span>
             </li>
           ))}
-          <li>
-            <span className="par-bar-label">{t('じゅんばんモード')}</span>
-            <span className="par-bar" style={{ width: `${(party / max) * 100}%` }} />
-            <span className="par-bar-n">{party}</span>
-          </li>
         </ul>
         <p className="par-note">{t('この記録は端末の中だけにあり、外には送りません。')}</p>
       </section>

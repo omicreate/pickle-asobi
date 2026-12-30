@@ -17,7 +17,6 @@ function fresh(): Progress {
     days: [],
     mission: { day: DAY, progress: [0, 0, 0], done: [false, false, false], bonus: false },
     cleared: 0,
-    parties: 0,
     best: {},
     medals: {},
     recent: [],
@@ -58,8 +57,7 @@ describe('きょうの ミッション', () => {
     // どのミッションでも達成できるように、それぞれに合った記録を送る
     for (const def of defs) {
       for (let i = 0; i < def.need + 1; i++) {
-        if (def.kind === 'party') recordPlay({ type: 'party' }, DAY)
-        else if (def.kind === 'two') recordPlay({ type: 'finish', game: 'rally', two: true }, DAY)
+        if (def.kind === 'two') recordPlay({ type: 'finish', game: 'rally', two: true }, DAY)
         else recordPlay({ type: 'finish', game: def.game ?? 'jump', value: def.need, two: false }, DAY)
       }
     }
@@ -178,14 +176,15 @@ describe('じこベストと メダル', () => {
     expect(medalCount()).toBe(3)
   })
 
-  it('メダルを 9こ あつめると チャンピオンの パドル', () => {
-    for (const g of ['lift', 'catch', 'target'] as const) recordPlay({ type: 'finish', game: g, value: 999, two: false, record: true }, DAY)
+  it('メダルを 3こ あつめると おうかん、9こで チャンピオンの パドル', () => {
+    recordPlay({ type: 'finish', game: 'lift', value: 999, two: false, record: true }, DAY)
+    expect(getProgress().owned).toContain('wear:crown')
+    for (const g of ['catch', 'target'] as const) recordPlay({ type: 'finish', game: g, value: 999, two: false, record: true }, DAY)
     expect(getProgress().owned).toContain('design:champion')
   })
 
-  it('さいきん はじめたゲームは 新しい順に3つ（じゅんばんモードは入れない）', () => {
+  it('さいきん はじめたゲームは 新しい順に3つ', () => {
     for (const g of ['jump', 'lift', 'catch', 'jump', 'rally'] as const) recordStart(g, DAY)
-    recordStart('party', DAY)
     expect(getProgress().recent).toEqual(['rally', 'jump', 'catch'])
   })
 })

@@ -11,7 +11,7 @@ import { t } from '../i18n'
 export type ItemKind = 'design' | 'shape' | 'wear'
 
 /** とくべつな ごほうびの条件 */
-export type Special = 'stamps7' | 'stamps14' | 'party' | 'missions10' | 'medals9'
+export type Special = 'stamps7' | 'stamps14' | 'medals3' | 'missions10' | 'medals9'
 
 export interface Item {
   /** design:orange・shape:long・wear:crown のように「種類:名前」 */
@@ -27,7 +27,7 @@ export interface Item {
 export const SPECIAL_TEXT: Record<Special, string> = {
   stamps7: t('スタンプを 7こ あつめる'),
   stamps14: t('スタンプを 14こ あつめる'),
-  party: t('じゅんばんモードを さいごまで あそぶ'),
+  medals3: t('メダルを 3こ あつめる（どう1・ぎん2・きん3）'),
   missions10: t('ミッションを 10こ クリア'),
   medals9: t('メダルを 9こ あつめる（どう1・ぎん2・きん3）'),
 }
@@ -60,7 +60,7 @@ const WEAR_PRICE: Record<AccessoryId, number | Special> = {
   sunglasses: 4,
   'party-hat': 4,
   'star-glasses': 5,
-  crown: 'party',
+  crown: 'medals3',
   medal: 'missions10',
   aura: 'stamps14',
 }

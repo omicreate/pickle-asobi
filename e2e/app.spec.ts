@@ -56,8 +56,8 @@ const paddles = (page: Page) => page.evaluate(() => (window as unknown as { __ra
 
 test('ホームから2人そろって「じゅんびOK」でラリーが始まる', async ({ page }) => {
   await open(page, './')
-  // ちいく・ひらめき4つ・ふたりで6つ・ひとりで6つ・おとなも むちゅう3つ・みんなで1つ・じゅんばんモード = 21カード
-  await expect(page.locator('.game-card')).toHaveCount(21)
+  // ちいく・ひらめき4つ・ふたりで6つ・ひとりで6つ・おとなも むちゅう3つ・みんなで1つ = 20カード
+  await expect(page.locator('.game-card')).toHaveCount(20)
   await page.locator('[data-game=rally]').click()
   await expect(page).toHaveURL(/#\/setup\/rally/)
   await page.getByTestId('ready-1').click()
@@ -368,29 +368,13 @@ test('ボールキャッチ：指を動かすと かごが ついてくる', asy
   expect(await dev<number>(page, '__catch', 's.basketX')).toBeGreaterThan(65)
 })
 
-test('じゅんばんモード：2人で3ラウンド遊ぶと表彰式。おうかんが もらえる', async ({ page }) => {
-  await open(page, './#/party')
-  await page.getByTestId('party-count-2').click()
-  await page.getByRole('radio', { name: '3ラウンド' }).click()
-  await page.getByTestId('party-start').click()
-  for (let round = 0; round < 3; round++) {
-    await page.getByTestId('party-next').click() // ラウンドの発表 → 1人目
-    for (let p = 0; p < 2; p++) {
-      // 小さいほど良い記録のゲーム（反応の時間・ずれ）かどうかは、交代の画面のゲーム名で見る
-      const low = /リアクション|ピタッと|ピクルくん さがし/.test((await page.getByTestId('party-go').textContent()) ?? '')
-      await page.getByTestId('party-go').click()
-      await page.waitForFunction(() => typeof (window as unknown as { __partyFinish?: unknown }).__partyFinish === 'function')
-      // いつもオレンジ（1人目）が勝つ記録
-      await page.evaluate((v) => (window as unknown as { __partyFinish: (v: number) => void }).__partyFinish(v), p === 0 ? (low ? 5 : 10) : low ? 10 : 5)
-      await page.getByTestId('party-next').click() // つぎの人 or ラウンドの結果
-    }
-    await expect(page.getByTestId('party-round')).toBeVisible()
-    await page.getByTestId('party-next').click()
-  }
-  const final = page.getByTestId('party-final')
-  await expect(final).toBeVisible()
-  await expect(final.locator('.podium-col[data-rank="1"]')).toContainText('オレンジ')
-  await expect(final.getByTestId('rewards')).toContainText('おうかん')
+test('廃止した じゅんばんモード：旧URLはホームまたは各ゲーム準備画面へ自動転送する', async ({ page }) => {
+  await open(page, './')
+  await expect(page.locator('[data-game=party]')).toHaveCount(0)
+  await page.evaluate(() => (location.hash = '#/party'))
+  await expect(page).toHaveURL(/#\/$/, { timeout: 5_000 })
+  await page.evaluate(() => (location.hash = '#/party/jump'))
+  await expect(page).toHaveURL(/#\/setup\/jump/, { timeout: 5_000 })
 })
 
 test('おうちの方へ：かけ算の確認のあとに、記録と集計の説明が見られる', async ({ page }) => {
@@ -440,28 +424,6 @@ test('ピタッと 10びょう：タップで打ち上げ、もう一度タッ�
   const r = await dev<number[]>(page, '__s10', 's.results')
   expect(r).toHaveLength(1)
   expect(r[0]).toBeGreaterThan(8000)
-})
-
-test('じゅんばんモード：チーム戦で遊ぶと、チームの勝ち負けが出る', async ({ page }) => {
-  await open(page, './#/party')
-  await page.getByTestId('party-count-4').click()
-  await page.getByTestId('party-team-mode').click()
-  await page.getByRole('radio', { name: '3ラウンド' }).click()
-  await page.getByTestId('party-start').click()
-  for (let round = 0; round < 3; round++) {
-    await page.getByTestId('party-next').click()
-    for (let p = 0; p < 4; p++) {
-      const lowGame = /リアクション|ピタッと|ピクルくん さがし/.test((await page.getByTestId('party-go').textContent()) ?? '')
-      await page.getByTestId('party-go').click()
-      await page.waitForFunction(() => typeof (window as unknown as { __partyFinish?: unknown }).__partyFinish === 'function')
-      // チーム0（オレンジ・ピンク）がいつも勝つ記録を入れる
-      const good = p % 2 === 0
-      await page.evaluate((v) => (window as unknown as { __partyFinish: (v: number) => void }).__partyFinish(v), lowGame ? (good ? 100 : 900) : good ? 90 : 10)
-      await page.getByTestId('party-next').click()
-    }
-    await page.getByTestId('party-next').click()
-  }
-  await expect(page.getByTestId('party-team-win')).toContainText('ピクルス')
 })
 
 test('れんだ つなひき：準備画面で 2たい2 を選べる', async ({ page }) => {
@@ -548,18 +510,6 @@ test('にせピクルくん：1人ずつ お題を見る（1人だけ ちがう�
   // つぎの おだい：また1人目から
   await page.getByTestId('nise-again').click()
   await expect(page.getByTestId('nise-go')).toContainText('オレンジ')
-})
-
-test('ひとりのゲームを「みんなで じゅんばん」：そのゲームだけで勝負する', async ({ page }) => {
-  await open(page, './#/setup/jump')
-  await page.getByTestId('solo-party').click()
-  await expect(page.getByTestId('party-only')).toHaveAttribute('aria-checked', 'true')
-  await expect(page.getByTestId('party-rounds-1')).toHaveAttribute('aria-checked', 'true')
-  await page.getByTestId('party-count-2').click()
-  await page.getByTestId('party-start').click()
-  await expect(page.locator('.party-game')).toContainText('ピクルくん ジャンプ')
-  await page.getByTestId('party-next').click()
-  await expect(page.getByTestId('party-go')).toContainText('ピクルくん ジャンプ')
 })
 
 test('にせピクルくん「こっそり とうひょう」：1台を回して1人ずつ選ぶ。票の数で決まる', async ({ page }) => {

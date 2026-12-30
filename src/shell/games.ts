@@ -51,14 +51,6 @@ export interface GameInfo {
   sizes?: number[]
   /** ふたりのゲームを「てわたし」（1人ずつ画面を見て、相手には見せない）でも遊べる */
   pass?: boolean
-  /** じゅんばんモードで使う（ひとりで、同じ条件で記録を比べられるゲーム） */
-  party?: boolean
-  /** じゅんばんモードで比べる記録の単位（例 m・てん） */
-  unit?: string
-  /** 記録の良し悪し（low＝小さいほど良い：反応の時間・ずれ） */
-  better?: 'high' | 'low'
-  /** 記録の見せ方（無ければ 数＋単位） */
-  fmt?: (v: number) => string
   /** ホームの「おとなも むちゅう」に出す（大人どうしでも楽しめる勝負） */
   adult?: boolean
   /** ホームのカードで折り返してよい所を | で示した名前（単語の途中で折り返さないように） */
@@ -75,12 +67,6 @@ export function gameCategory(g: GameInfo): 'versus' | 'team' | 'solo' | 'edu' {
   if (g.players === 1) return 'solo'
   if (g.players === 'group' || g.coop) return 'team'
   return 'versus'
-}
-
-/** 記録を文字にする（じゅんばんモードの結果など） */
-export function formatValue(g: GameInfo | undefined, v: number): string {
-  if (!g) return String(v)
-  return g.fmt ? g.fmt(v) : `${v}${g.unit ?? ''}`
 }
 
 export const GAMES: GameInfo[] = [
@@ -150,10 +136,6 @@ export const GAMES: GameInfo[] = [
     face: 'think',
     howto: t('にせものの ピクルくんが いっぱい！ ライムの はちまきと、あたまの つるが ある ほんものを さがして タッチしよう。まちがいさがしも あるよ。'),
     players: 1,
-    party: true,
-    better: 'low',
-    unit: t('びょう'),
-    fmt: (v) => t('{0}びょう', [(v / 1000).toFixed(1)]),
   },
   {
     id: 'pikuru',
@@ -172,8 +154,6 @@ export const GAMES: GameInfo[] = [
     face: 'eh',
     howto: t('タップで ジャンプ。くうちゅうで もういちど タップすると、3だんまで とべるよ。とんでくる ボールや ネットを よけよう。'),
     players: 1,
-    party: true,
-    unit: 'm',
   },
   {
     id: 'catch',
@@ -184,8 +164,6 @@ export const GAMES: GameInfo[] = [
     face: 'eh',
     howto: t('かごを うごかして、そらから おちてくる ピックルボールを とろう。あなが あいているのが ピックルボール。ほかの ボールは とらないでね。'),
     players: 1,
-    party: true,
-    unit: t('てん'),
   },
   {
     id: 'lift',
@@ -195,8 +173,6 @@ export const GAMES: GameInfo[] = [
     face: 'think',
     howto: t('ボールの かげの ところに パドルを うごかそう。おちてきた ボールが パドルに あたると、ポンと はねるよ。なんかい つづくかな。'),
     players: 1,
-    party: true,
-    unit: t('かい'),
   },
   {
     id: 'target',
@@ -207,8 +183,6 @@ export const GAMES: GameInfo[] = [
     face: 'think',
     howto: t('ピクルマシンから ボールが くるよ。ひかっている まとを ねらって うちかえそう。10きゅうで いくつ はいるかな。'),
     players: 1,
-    party: true,
-    unit: t('きゅう'),
   },
   {
     id: 'linestop',
@@ -228,11 +202,7 @@ export const GAMES: GameInfo[] = [
     face: 'eh',
     howto: t('ピクルマシンから ボールが きたら、すぐに タップ。オレンジの ボールは さわらないでね。5かいの へいきんで くらべるよ。'),
     players: 1,
-    party: true,
     adult: true,
-    better: 'low',
-    unit: t('びょう'),
-    fmt: (v) => t('{0}びょう', [(v / 1000).toFixed(3)]),
   },
   {
     id: 'stop10',
@@ -242,11 +212,7 @@ export const GAMES: GameInfo[] = [
     face: 'think',
     howto: t('タップで ロブを うちあげるよ。とけいが きえても、10びょう ちょうどだと おもったら タップ。3かいの うち いちばん ちかい きろくで くらべるよ。'),
     players: 1,
-    party: true,
     adult: true,
-    better: 'low',
-    unit: t('びょう'),
-    fmt: (v) => t('ずれ {0}びょう', [(v / 1000).toFixed(2)]),
   },
   {
     id: 'nise',
@@ -268,8 +234,6 @@ export const GAMES: GameInfo[] = [
     face: 'think',
     howto: t('みぎの おさらに ボールを のせて、シーソーを まっすぐに しよう。うえの ボールを タップすると おろせるよ。'),
     players: 1,
-    party: true,
-    unit: t('てん'),
     eduFeatured: true,
   },
   {
@@ -281,8 +245,6 @@ export const GAMES: GameInfo[] = [
     face: 'ok',
     howto: t('ピクルくんが おとを ならした じゅんばんを おぼえて、おなじ じゅんで タッチしよう。ぎゃくや かがみの もんだいも あるよ。'),
     players: 1,
-    party: true,
-    unit: t('かい'),
     eduFeatured: true,
   },
   {
@@ -294,8 +256,6 @@ export const GAMES: GameInfo[] = [
     face: 'think',
     howto: t('パドルの むきを きめて ボールを うとう。かべに はねかえらせて、コーンを よけて まとに いれてね。'),
     players: 1,
-    party: true,
-    unit: t('てん'),
     eduFeatured: true,
   },
   {

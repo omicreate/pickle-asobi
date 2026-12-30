@@ -37,7 +37,7 @@ export const HASHTAGS = t('#ピクルくんとあそぼ #ピックルボール')
  * ?src=share は「共有から来た」ことを数えるための印（アプリが読んだらアドレスから消す）。
  */
 export function shareLink(game?: string): string {
-  const hash = game === 'party' ? '#/party' : game ? `#/setup/${game}` : ''
+  const hash = game && game !== 'party' ? `#/setup/${game}` : ''
   return `${PUBLIC_URL}?src=share${hash}`
 }
 

@@ -5,8 +5,7 @@
 import { QUESTIONS } from '../games/quiz/questions'
 import { GAMES } from '../shell/games'
 import { howtoSpeech } from '../shell/howto'
-import { champLine, nextGameLine, PARTY_COLORS, teamWinLine, turnLine } from '../shell/party/colors'
-import { TEAMS } from '../shell/party/scoring'
+import { PARTY_COLORS, turnLine } from '../shell/party/colors'
 import { ITEMS } from './items'
 import { ALL_MISSIONS } from './missions'
 import { t } from '../i18n'
@@ -32,9 +31,6 @@ export const PHRASES = {
   missionSolo: t('ひとりの ときは、ピクルくんと ラリーでも クリア できるよ'),
   newItem: t('あたらしい ごほうびを もらったよ！'),
   welcome: t('はじめての プレゼント！ ほしを 3つ あげるね'),
-  partyIntro: t('じゅんばんモード！ じゅんばんに あそんで、きろくで しょうぶだよ'),
-  partyRound: t('ラウンドの けっかだよ'),
-  partyEnd: t('みんな よく がんばったね！'),
   traded: t('こうかん したよ！'),
   rest: t('たくさん あそんだね！ ちょっと きゅうけい しよう'),
   niseIntro: t('ひとりだけ おだいが ちがう、にせピクルくんが いるよ。はなして、せーので ゆびさし！ にせピクルくんは、じぶんが にせものだと しらないよ'),
@@ -86,9 +82,6 @@ export function allVoiceLines(): string[] {
   for (const i of ITEMS) lines.add(i.label)
   for (const c of PARTY_COLORS) {
     lines.add(turnLine(c.name))
-    lines.add(champLine(c.name))
   }
-  for (const g of GAMES.filter((x) => x.party)) lines.add(nextGameLine(g.title))
-  for (const t of TEAMS) lines.add(teamWinLine(t.name))
   return [...lines]
 }

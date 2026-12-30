@@ -12,6 +12,3 @@ export const PARTY_COLORS = [
 export const MAX_PLAYERS = PARTY_COLORS.length
 
 export const turnLine = (name: string) => t('{0}の ばん！', [name])
-export const champLine = (name: string) => t('{0}の ゆうしょう！', [name])
-export const nextGameLine = (title: string) => t('つぎは {0}！', [title])
-export const teamWinLine = (name: string) => t('{0} チームの かち！', [name])
