@@ -92,6 +92,7 @@ export function SagasuDuel({ levels, paused, onRestart }: Props) {
     const r = rounds[side]
     if (id !== r.target) {
       sfx.ng()
+      sfx.haptic(8)
       frozen.current[side] = FREEZE
       const w = whyNot(r.scene.people.find((p) => p.id === id)?.look ?? r.scene.people[0].look) ?? ''
       setWhy((cur) => (side === 0 ? [w, cur[1]] : [cur[0], w]))
@@ -100,6 +101,7 @@ export function SagasuDuel({ levels, paused, onRestart }: Props) {
       return
     }
     sfx.ok()
+    sfx.haptic(14)
     const next: [number, number] = [score[0], score[1]]
     next[side] += 1
     setScore(next)

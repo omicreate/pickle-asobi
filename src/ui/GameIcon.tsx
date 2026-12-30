@@ -55,21 +55,41 @@ function Paddle({ x, y, len, deg = 0, color }: { x: number; y: number; len: numb
   )
 }
 
-/** 小さな ピクルくん（からだ・ヘアバンド・目） */
+/** 小さな ピクルくん（公式原画の「？」つる・横リボン・ツヤ・ほっぺ・瞳の光・足） */
 function MiniPikuru({ x, y, h, tilt = 0 }: { x: number; y: number; h: number; tilt?: number }) {
   const w = h * 0.6
   return (
     <g transform={`translate(${x} ${y}) rotate(${tilt})`}>
-      <path d={`M ${w * 0.05} ${-h / 2} q ${w * 0.1} ${-h * 0.2} ${w * 0.3} ${-h * 0.16}`} fill="none" stroke={C.dark} strokeWidth={h * 0.07} strokeLinecap="round" />
+      {/* 足 */}
+      <ellipse cx={-w * 0.22} cy={h * 0.49} rx={w * 0.22} ry={h * 0.08} fill={C.dark} />
+      <ellipse cx={w * 0.22} cy={h * 0.49} rx={w * 0.22} ry={h * 0.08} fill={C.dark} />
+      {/* 根元丸玉つき「？」つる */}
+      <path d={`M ${w * 0.04} ${-h / 2} q ${w * 0.08} ${-h * 0.22} ${w * 0.32} ${-h * 0.16}`} fill="none" stroke={C.dark} strokeWidth={h * 0.11} strokeLinecap="round" />
+      <path d={`M ${w * 0.04} ${-h / 2} q ${w * 0.08} ${-h * 0.22} ${w * 0.32} ${-h * 0.16}`} fill="none" stroke={C.body} strokeWidth={h * 0.055} strokeLinecap="round" />
+      <circle cx={w * 0.04} cy={-h / 2 - h * 0.02} r={h * 0.06} fill={C.body} stroke={C.dark} strokeWidth={h * 0.03} />
+      {/* 本体・ツヤ・斑点 */}
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={w / 2} fill={C.body} stroke={C.dark} strokeWidth={h * 0.07} />
+      <path d={`M ${-w * 0.32} ${-h * 0.1} V ${h * 0.22}`} fill="none" stroke="rgba(255,255,255,0.42)" strokeWidth={w * 0.13} strokeLinecap="round" />
+      <circle cx={-w * 0.2} cy={h * 0.34} r={h * 0.038} fill={C.dark} opacity={0.35} />
+      <circle cx={w * 0.22} cy={h * 0.31} r={h * 0.034} fill={C.dark} opacity={0.35} />
+      {/* はちまきと横リボン */}
+      <polygon points={`${w * 0.44},${-h * 0.17} ${w * 0.72},${-h * 0.26} ${w * 0.66},${-h * 0.13}`} fill={C.ball} stroke={C.dark} strokeWidth={h * 0.035} strokeLinejoin="round" />
+      <polygon points={`${w * 0.44},${-h * 0.14} ${w * 0.68},${-h * 0.06} ${w * 0.62},${-h * 0.15}`} fill={C.ball} stroke={C.dark} strokeWidth={h * 0.035} strokeLinejoin="round" />
       <rect x={-w / 2 + 0.6} y={-h * 0.24} width={w - 1.2} height={h * 0.15} fill={C.ball} stroke={C.dark} strokeWidth={h * 0.04} />
+      {/* 目（キャッチライトつき） */}
       {[-1, 1].map((s) => (
         <g key={s}>
-          <circle cx={s * w * 0.2} cy={h * 0.06} r={h * 0.11} fill="#fff" stroke={C.dark} strokeWidth={h * 0.03} />
-          <circle cx={s * w * 0.2 + h * 0.02} cy={h * 0.07} r={h * 0.055} fill={C.ink} />
+          <circle cx={s * w * 0.2} cy={h * 0.05} r={h * 0.11} fill="#fff" stroke={C.dark} strokeWidth={h * 0.03} />
+          <circle cx={s * w * 0.2 + h * 0.015} cy={h * 0.06} r={h * 0.055} fill={C.ink} />
+          <circle cx={s * w * 0.2 - h * 0.01} cy={h * 0.035} r={h * 0.022} fill="#fff" />
         </g>
       ))}
-      <path d={`M ${-w * 0.16} ${h * 0.26} q ${w * 0.16} ${h * 0.12} ${w * 0.32} 0`} fill="none" stroke={C.dark} strokeWidth={h * 0.05} strokeLinecap="round" />
+      {/* ほっぺ */}
+      <ellipse cx={-w * 0.32} cy={h * 0.18} rx={w * 0.11} ry={h * 0.05} fill={C.orange} opacity={0.8} />
+      <ellipse cx={w * 0.32} cy={h * 0.18} rx={w * 0.11} ry={h * 0.05} fill={C.orange} opacity={0.8} />
+      {/* 笑顔の口と舌 */}
+      <path d={`M ${-w * 0.19} ${h * 0.22} Q 0 ${h * 0.37} ${w * 0.19} ${h * 0.22} Z`} fill={C.ink} />
+      <ellipse cx={0} cy={h * 0.285} rx={w * 0.08} ry={h * 0.038} fill="#ff7aa2" />
     </g>
   )
 }

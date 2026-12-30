@@ -16,22 +16,62 @@ const HAT: Record<Hat, string> = { red: '#e53935', blue: '#3d6fd9' }
 // olive は みどり（#6bb33f）と見分けられるよう、黄みを強くする
 const TONE: Record<Tone, string> = { green: '#6bb33f', dark: '#3f7f2a', olive: '#a8b83a' }
 
-/** ピクルくん（とにせもの）。x,y は体の中心、s は高さ */
+/** ピクルくん（とにせもの）。x,y は体の中心、s は高さ。公式原画ディテール＋E2E互換（最初の<rect>＝胴体） */
 export function PersonFigure({ look, x, y, s, flip = false }: { look: Look; x: number; y: number; s: number; flip?: boolean }) {
   const w = s * 0.6
   const sw = Math.max(0.5, s * 0.06)
+  const bandFill = BAND[look.band]
   return (
     <g transform={`translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}`}>
       <ellipse cx={0} cy={s * 0.52} rx={w * 0.55} ry={s * 0.07} fill="rgba(18,48,43,0.18)" pointerEvents="none" />
-      {look.stem && !look.hat && <path d={`M ${w * 0.05} ${-s / 2} q ${w * 0.1} ${-s * 0.2} ${w * 0.32} ${-s * 0.16}`} fill="none" stroke={DARK} strokeWidth={s * 0.07} strokeLinecap="round" />}
+      {/* 足（胴体より外なので pointerEvents=none） */}
+      <ellipse cx={-w * 0.22} cy={s * 0.49} rx={w * 0.22} ry={s * 0.075} fill={DARK} pointerEvents="none" />
+      <ellipse cx={w * 0.22} cy={s * 0.49} rx={w * 0.22} ry={s * 0.075} fill={DARK} pointerEvents="none" />
+      {/* 手（左右にちょこん） */}
+      <g pointerEvents="none">
+        <path d={`M ${-w * 0.48} ${s * 0.14} Q ${-w * 0.72} ${s * 0.2} ${-w * 0.68} ${s * 0.34}`} fill="none" stroke={DARK} strokeWidth={s * 0.11} strokeLinecap="round" />
+        <path d={`M ${-w * 0.48} ${s * 0.14} Q ${-w * 0.72} ${s * 0.2} ${-w * 0.68} ${s * 0.34}`} fill="none" stroke={TONE[look.body]} strokeWidth={s * 0.055} strokeLinecap="round" />
+        <circle cx={-w * 0.68} cy={s * 0.34} r={s * 0.065} fill={TONE[look.body]} stroke={DARK} strokeWidth={sw * 0.6} />
+        <path d={`M ${w * 0.48} ${s * 0.14} Q ${w * 0.72} ${s * 0.1} ${w * 0.66} ${s * 0.26}`} fill="none" stroke={DARK} strokeWidth={s * 0.11} strokeLinecap="round" />
+        <path d={`M ${w * 0.48} ${s * 0.14} Q ${w * 0.72} ${s * 0.1} ${w * 0.66} ${s * 0.26}`} fill="none" stroke={TONE[look.body]} strokeWidth={s * 0.055} strokeLinecap="round" />
+        <circle cx={w * 0.66} cy={s * 0.26} r={s * 0.065} fill={TONE[look.body]} stroke={DARK} strokeWidth={sw * 0.6} />
+      </g>
+      {/* 根元丸玉つき「？」つる（帽子がないとき） */}
+      {look.stem && !look.hat && (
+        <g pointerEvents="none">
+          <path d={`M ${w * 0.04} ${-s / 2} q ${w * 0.08} ${-s * 0.25} ${w * 0.34} ${-s * 0.17}`} fill="none" stroke={DARK} strokeWidth={s * 0.11} strokeLinecap="round" />
+          <path d={`M ${w * 0.04} ${-s / 2} q ${w * 0.08} ${-s * 0.25} ${w * 0.34} ${-s * 0.17}`} fill="none" stroke={TONE[look.body]} strokeWidth={s * 0.055} strokeLinecap="round" />
+          <circle cx={w * 0.04} cy={-s / 2 - s * 0.01} r={s * 0.062} fill={TONE[look.body]} stroke={DARK} strokeWidth={sw * 0.6} />
+        </g>
+      )}
+      {/* 胴体本体（必ず最初の <rect> にする — E2E当たり判定互換） */}
       <rect x={-w / 2} y={-s / 2} width={w} height={s} rx={w / 2} fill={TONE[look.body]} stroke={DARK} strokeWidth={sw} />
-      <rect x={-w / 2 + sw / 2} y={-s * 0.25} width={w - sw} height={s * 0.15} fill={BAND[look.band]} stroke={DARK} strokeWidth={sw * 0.6} />
+      {/* 左サイドのツヤハイライト＆きゅうりの斑点 */}
+      <path d={`M ${-w * 0.31} ${-s * 0.08} V ${s * 0.22}`} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={w * 0.12} strokeLinecap="round" pointerEvents="none" />
+      <circle cx={-w * 0.19} cy={s * 0.34} r={s * 0.032} fill={DARK} opacity={0.32} pointerEvents="none" />
+      <circle cx={w * 0.22} cy={s * 0.32} r={s * 0.028} fill={DARK} opacity={0.32} pointerEvents="none" />
+      <circle cx={0.02 * w} cy={s * 0.41} r={s * 0.026} fill={DARK} opacity={0.3} pointerEvents="none" />
+      {/* はちまき結び目の横リボン */}
+      <g pointerEvents="none">
+        <polygon points={`${w * 0.45},${-s * 0.18} ${w * 0.78},${-s * 0.28} ${w * 0.71},${-s * 0.14}`} fill={bandFill} stroke={DARK} strokeWidth={sw * 0.5} strokeLinejoin="round" />
+        <polygon points={`${w * 0.45},${-s * 0.14} ${w * 0.74},${-s * 0.05} ${w * 0.67},${-s * 0.16}`} fill={bandFill} stroke={DARK} strokeWidth={sw * 0.5} strokeLinejoin="round" />
+      </g>
+      <rect x={-w / 2 + sw / 2} y={-s * 0.25} width={w - sw} height={s * 0.15} fill={bandFill} stroke={DARK} strokeWidth={sw * 0.6} />
+      {s >= 11 && (
+        <text x={0} y={-s * 0.135} transform={flip ? 'scale(-1 1)' : undefined} textAnchor="middle" fontSize={s * 0.11} fontWeight="900" fill={look.band === 'blue' ? '#ffffff' : INK} pointerEvents="none" style={{ fontFamily: 'sans-serif' }}>
+          IQ
+        </text>
+      )}
       {[-1, 1].map((k) => (
         <g key={k}>
           <circle cx={k * w * 0.2} cy={s * 0.05} r={s * 0.1} fill="#fff" stroke={DARK} strokeWidth={sw * 0.5} />
-          <circle cx={k * w * 0.2 + s * 0.02} cy={s * 0.06} r={s * 0.05} fill={INK} />
+          <circle cx={k * w * 0.2 + s * 0.015} cy={s * 0.06} r={s * 0.052} fill={INK} />
+          <circle cx={k * w * 0.2 - s * 0.015} cy={s * 0.032} r={s * 0.021} fill="#fff" />
         </g>
       ))}
+      {/* 温かいほっぺ */}
+      <ellipse cx={-w * 0.32} cy={s * 0.18} rx={w * 0.1} ry={s * 0.042} fill="#ff8a3d" opacity={0.78} pointerEvents="none" />
+      <ellipse cx={w * 0.32} cy={s * 0.18} rx={w * 0.1} ry={s * 0.042} fill="#ff8a3d" opacity={0.78} pointerEvents="none" />
       {look.glasses && (
         <g fill="none" stroke={INK} strokeWidth={sw * 0.8}>
           <circle cx={-w * 0.2} cy={s * 0.05} r={s * 0.13} />
@@ -44,7 +84,10 @@ export function PersonFigure({ look, x, y, s, flip = false }: { look: Look; x: n
       ) : look.mouth === 'o' ? (
         <ellipse cx={0} cy={s * 0.27} rx={w * 0.09} ry={s * 0.055} fill={INK} />
       ) : (
-        <path d={`M ${-w * 0.15} ${s * 0.25} q ${w * 0.15} ${s * 0.1} ${w * 0.3} 0`} fill="none" stroke={DARK} strokeWidth={sw * 0.8} strokeLinecap="round" />
+        <g pointerEvents="none">
+          <path d={`M ${-w * 0.19} ${s * 0.22} Q 0 ${s * 0.36} ${w * 0.19} ${s * 0.22} Z`} fill={INK} />
+          <ellipse cx={0} cy={s * 0.28} rx={w * 0.075} ry={s * 0.032} fill="#ff7aa2" />
+        </g>
       )}
       {look.brows && (
         <g stroke={INK} strokeWidth={sw * 0.9} strokeLinecap="round">
@@ -54,7 +97,7 @@ export function PersonFigure({ look, x, y, s, flip = false }: { look: Look; x: n
         </g>
       )}
       {look.hat && (
-        <g>
+        <g pointerEvents="none">
           <path d={`M ${-w * 0.52} ${-s * 0.3} Q ${-w * 0.5} ${-s * 0.68} 0 ${-s * 0.68} Q ${w * 0.5} ${-s * 0.68} ${w * 0.52} ${-s * 0.3} Z`} fill={HAT[look.hat]} stroke={DARK} strokeWidth={sw * 0.7} />
           <path d={`M ${w * 0.3} ${-s * 0.32} H ${w * 0.95}`} stroke={HAT[look.hat]} strokeWidth={s * 0.08} strokeLinecap="round" />
         </g>
@@ -110,21 +153,29 @@ function ThingFigure({ t }: { t: Thing }) {
   )
 }
 
-/** 公園とコート（コートは縦長。キッチンは ネットの両側） */
+const THEME_BG: Record<string, { bg: string; deco: string }> = {
+  park: { bg: '#cfe8a9', deco: '#a9d47a' },
+  beach: { bg: '#f4e3b2', deco: '#9ed6ec' },
+  sunset: { bg: '#f3d1b8', deco: '#e7a98a' },
+  arena: { bg: '#dce4f2', deco: '#b8c8e6' },
+}
+
+/** 公園・ビーチ・夕焼け・スタジアムとコート（コートは縦長。キッチンは ネットの両側） */
 function Ground({ scene }: { scene: Scene }) {
   const c = scene.court
   const mid = c.y + c.h / 2
   const lw = Math.max(0.35, c.w * 0.012)
+  const pal = THEME_BG[scene.theme ?? 'park'] ?? THEME_BG.park
   return (
     <g>
-      <rect width={scene.w} height={scene.h} fill="#cfe8a9" />
+      <rect width={scene.w} height={scene.h} fill={pal.bg} />
       {[
         [8, 10],
         [scene.w - 9, scene.h * 0.18],
         [10, scene.h - 12],
         [scene.w - 10, scene.h - 9],
       ].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={6} fill="#a9d47a" />
+        <circle key={i} cx={x} cy={y} r={6} fill={pal.deco} />
       ))}
       <rect x={c.x - 2} y={c.y - 2} width={c.w + 4} height={c.h + 4} rx={1.5} fill="#17398a" />
       <rect x={c.x} y={c.y} width={c.w} height={c.h} fill="#1f4fff" stroke="#fff" strokeWidth={lw} />
@@ -355,8 +406,23 @@ export function SceneSvg({ scene, onPerson, diffs = [], found, onDiff, onMiss, r
         </g>
       )}
       {ringP && (
-        <g pointerEvents="none">
-          <circle className="sagasu-ring" cx={ringP.x} cy={ringP.y} r={ringP.s * 0.85} fill="none" stroke="#ff3d7f" strokeWidth={Math.max(0.8, ringP.s * 0.08)} />
+        <g pointerEvents="none" className="sagasu-ring">
+          <circle cx={ringP.x} cy={ringP.y} r={ringP.s * 0.96} fill="rgba(216,255,46,0.16)" stroke="#d8ff2e" strokeWidth={Math.max(0.9, ringP.s * 0.09)} />
+          <circle cx={ringP.x} cy={ringP.y} r={ringP.s * 0.78} fill="none" stroke="#ff3d7f" strokeWidth={Math.max(0.75, ringP.s * 0.07)} />
+          {[
+            [ringP.s * 1.15, -ringP.s * 0.75],
+            [-ringP.s * 1.15, -ringP.s * 0.7],
+            [ringP.s * 1.1, ringP.s * 0.7],
+            [-ringP.s * 1.05, ringP.s * 0.72],
+          ].map(([dx, dy], i) => (
+            <path
+              key={i}
+              d={`M ${ringP.x + dx} ${ringP.y + dy - ringP.s * 0.22} L ${ringP.x + dx + ringP.s * 0.06} ${ringP.y + dy - ringP.s * 0.06} L ${ringP.x + dx + ringP.s * 0.22} ${ringP.y + dy} L ${ringP.x + dx + ringP.s * 0.06} ${ringP.y + dy + ringP.s * 0.06} L ${ringP.x + dx} ${ringP.y + dy + ringP.s * 0.22} L ${ringP.x + dx - ringP.s * 0.06} ${ringP.y + dy + ringP.s * 0.06} L ${ringP.x + dx - ringP.s * 0.22} ${ringP.y + dy} L ${ringP.x + dx - ringP.s * 0.06} ${ringP.y + dy - ringP.s * 0.06} Z`}
+              fill="#ffd43b"
+              stroke={INK}
+              strokeWidth={Math.max(0.35, ringP.s * 0.03)}
+            />
+          ))}
         </g>
       )}
     </svg>
@@ -382,13 +448,14 @@ export function SceneSvg({ scene, onPerson, diffs = [], found, onDiff, onMiss, r
   )
 }
 
-/** これが ほんもの！ のカード（人1人を大きく） */
+/** これが ほんもの！ のカード（公式ピクルくんを大きく・ライム枠で見本らしく） */
 export function TargetCard({ size = 64 }: { size?: number }) {
   return (
     // 見出しの文が長くても 縮まないように（Safari では 横ならびの svg が 細く つぶれることがある）
     <svg className="sagasu-card" viewBox="0 0 40 40" width={size} height={size} style={{ flex: 'none', width: size, height: size, minWidth: size }} aria-hidden data-testid="sagasu-card">
-      <rect width={40} height={40} rx={8} fill="#ffffff" />
-      <PersonFigure look={REAL} x={20} y={22} s={26} />
+      <rect width={40} height={40} rx={9} fill="#f5f7fb" stroke="#1b1b3a" strokeWidth={2.4} />
+      <rect x={2} y={2} width={36} height={36} rx={7} fill="none" stroke="#d8ff2e" strokeWidth={1.8} />
+      <PersonFigure look={REAL} x={20} y={22.5} s={24} />
     </svg>
   )
 }

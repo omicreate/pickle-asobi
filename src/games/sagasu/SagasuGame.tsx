@@ -149,6 +149,7 @@ export function SagasuGame({ levels, paused, onRestart }: Props) {
     if (paused || busy || !wally) return
     if (id === wally.target) {
       sfx.ok()
+      sfx.haptic(14)
       speak(ZONE_PHRASE[wally.zone])
       setRing(id)
       setMiss(null)
@@ -156,6 +157,11 @@ export function SagasuGame({ levels, paused, onRestart }: Props) {
       setWallyHint(null)
       if (mode === 'stage') {
         if (stageNo > load<number>(STAGE_MAX_KEY, 0)) save(STAGE_MAX_KEY, stageNo)
+        // 5ステージごとの節目と全クリアで完走・ミッション・星を正しく発火（5問タイム記録は汚さない）
+        if (stageNo % 5 === 0 || stageNo >= STAGES) {
+          sfx.chord()
+          play.finish({})
+        }
         // こたえあわせで 大きく見せるので、少し長めに止める
         nextTimer.current = window.setTimeout(() => {
           if (stageNo >= STAGES) {
@@ -189,6 +195,7 @@ export function SagasuGame({ levels, paused, onRestart }: Props) {
       }, 1900)
     } else {
       sfx.ng()
+      sfx.haptic(8)
       const missMs = mode === 'stage' ? STAGE_MISS_MS : MISS_MS[level]
       penalty.current += missMs
       // どこが ちがうかを 文と 絵の丸で見せ、押した人は うすくする（つぎは見分けられるように）
@@ -261,8 +268,18 @@ export function SagasuGame({ levels, paused, onRestart }: Props) {
             <TargetCard size={60} />
             <div className="sagasu-head-text">
               {!marks[2] && <b>{t('ほんものは どこ？')}</b>}
-              <small className="sagasu-marks">{marks[0]}</small>
-              <small className="sagasu-marks-no">{marks[1]}</small>
+              <small className="sagasu-marks">
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" className="sagasu-mark-ico">
+                  <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2.8" />
+                </svg>{' '}
+                {marks[0].replace(/^○\s*/, '')}
+              </small>
+              <small className="sagasu-marks-no">
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" className="sagasu-mark-ico">
+                  <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+                </svg>{' '}
+                {marks[1].replace(/^×\s*/, '')}
+              </small>
               {marks[2] && <small className="sagasu-marks">{marks[2]}</small>}
             </div>
           </>

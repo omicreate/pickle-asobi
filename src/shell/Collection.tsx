@@ -14,10 +14,13 @@ import type { AccessoryId } from '../ui/accessories'
 import { PaddleIcon } from '../ui/PaddleIcon'
 import type { DesignId, PaddleShape } from '../ui/paddleArt'
 import { PikuruCut } from '../ui/pikuruArt'
+import type { CutArt } from '../ui/pikuruArt'
 import { LockIcon, StarIcon } from '../ui/UiIcons'
 import './setup.css'
 import './collection.css'
 import { t } from '../i18n'
+
+const PREVIEW_POSES: CutArt[] = ['full', 'ok', 'think', 'eh']
 
 const TABS: { kind: ItemKind; label: string }[] = [
   { kind: 'wear', label: t('ピクルくん') },
@@ -30,7 +33,16 @@ export function Collection() {
   const settings = useSettings()
   const [tab, setTab] = useState<ItemKind>('wear')
   const [ask, setAsk] = useState<Item | null>(null)
+  const [poseIdx, setPoseIdx] = useState(0)
   const mine = settings.paddles[0]
+  const pose = PREVIEW_POSES[poseIdx]
+
+  const cheer = () => {
+    unlockAudio()
+    sfx.pop(0.55)
+    sfx.haptic(8)
+    setPoseIdx((i) => (i + 1) % PREVIEW_POSES.length)
+  }
 
   const isOn = (item: Item) => {
     if (item.kind === 'wear') return progress.wear[ACCESSORIES[item.key as AccessoryId].slot] === item.key
@@ -77,7 +89,9 @@ export function Collection() {
       </header>
 
       <section className="col-preview" aria-label={t('いまの すがた')}>
-        <PikuruCut art="full" height={170} className="pikuru-alive" />
+        <button type="button" onClick={cheer} aria-label={t('ピクルくん')} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', display: 'inline-flex' }}>
+          <PikuruCut art={pose} height={170} className={pose === 'ok' ? 'pikuru-cheer' : 'pikuru-alive'} />
+        </button>
         <div className="col-preview-paddle">
           <PaddleIcon look={mine} size={96} />
           <span>{t('じぶんの パドル')}</span>

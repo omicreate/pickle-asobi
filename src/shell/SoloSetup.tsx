@@ -82,10 +82,6 @@ export function SoloSetup({ game }: { game: GameInfo }) {
         ))}
       </div>
 
-      <a className="btn btn-go solo-start" href={href('play', game.id)} data-testid="solo-start" onClick={unlockAudio}>
-        {t('はじめる！')}
-      </a>
-
       {game.id === 'sagasu' && (
         <div className="solo-options">
           <div className="seg" role="radiogroup" aria-label={t('あそびかた')}>
@@ -112,6 +108,10 @@ export function SoloSetup({ game }: { game: GameInfo }) {
           )}
         </div>
       )}
+
+      <a className="btn btn-go solo-start" href={href('play', game.id)} data-testid="solo-start" onClick={unlockAudio}>
+        {t('はじめる！')}
+      </a>
 
       {game.id === 'pikuru' && (
         <div className="solo-options">

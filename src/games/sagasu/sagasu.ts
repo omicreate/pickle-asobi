@@ -62,6 +62,9 @@ export interface CourtBox {
   k: number
 }
 
+export type SceneTheme = 'park' | 'beach' | 'sunset' | 'arena'
+export const SCENE_THEMES: SceneTheme[] = ['park', 'beach', 'sunset', 'arena']
+
 export interface Scene {
   w: number
   h: number
@@ -70,6 +73,7 @@ export interface Scene {
   net: boolean
   people: Person[]
   things: Thing[]
+  theme?: SceneTheme
 }
 
 export type Zone = 'kitchen' | 'service' | 'outside'
@@ -300,7 +304,7 @@ function makeCrowd(spec: CrowdSpec, w: number, h: number, rand: () => number): W
   }
   const real = people[0]
   return {
-    scene: { w, h, court, kitchenColor: KITCHEN_COLOR, net: true, people: shuffle(people, rand), things },
+    scene: { w, h, court, kitchenColor: KITCHEN_COLOR, net: true, people: shuffle(people, rand), things, theme: pick(SCENE_THEMES, rand) },
     target: real.id,
     zone: zoneOf(court, feet(real).x, feet(real).y),
   }
@@ -337,7 +341,9 @@ export function stageSpec(n: number): CrowdSpec {
 
 /** ステージの場面 */
 export function makeStage(n: number, w: number, h: number, rand: () => number = Math.random): WallyRound {
-  return makeCrowd(stageSpec(n), w, h, rand)
+  const r = makeCrowd(stageSpec(n), w, h, rand)
+  r.scene.theme = SCENE_THEMES[(n - 1) % SCENE_THEMES.length]
+  return r
 }
 
 /** ステージで まちがえたときに足す時間（ミリ秒） */

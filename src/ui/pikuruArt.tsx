@@ -47,7 +47,9 @@ function WornCut({ art, height, className, wear }: { art: CutArt; height: number
   useEffect(() => {
     const c = ref.current
     if (!c) return
-    const draw = () => {
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    const draw = (now = performance.now()) => {
       const img = pikuruImage(art)
       const ctx = c.getContext('2d')
       if (!img || !ctx) return
@@ -67,13 +69,22 @@ function WornCut({ art, height, className, wear }: { art: CutArt; height: number
       ctx.drawImage(img, 0, 0, nw, nh)
       ctx.shadowColor = 'transparent'
       ctx.shadowBlur = 0
-      drawWear(ctx, art, wear)
+      drawWear(ctx, art, wear, now / 1000)
       ctx.restore()
+    }
+    const loop = (now: number) => {
+      draw(now)
+      raf = requestAnimationFrame(loop)
     }
     draw()
     const img = cachedImage(art)
-    img.addEventListener('load', draw)
-    return () => img.removeEventListener('load', draw)
+    const onLoad = () => draw()
+    img.addEventListener('load', onLoad)
+    if (wear.aura && !reduce) raf = requestAnimationFrame(loop)
+    return () => {
+      img.removeEventListener('load', onLoad)
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [art, height, width, nw, nh, wear])
 
   return <canvas ref={ref} role="img" aria-label={ALT[art]} className={`pikuru-cut ${className ?? ''}`} style={{ height, width }} />

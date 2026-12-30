@@ -92,8 +92,20 @@ function renderScene(game: GameId) {
           <rect x="0" y="54" width="120" height="22" fill="#1f4fff" />
           <rect x="0" y="54" width="120" height="4" fill="#5b8def" />
           <g className="md-jump-pk">
+            <path d="M35 30 Q37 22 44 24" fill="none" stroke="#2e5a1c" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M35 30 Q37 22 44 24" fill="none" stroke="#6bb33f" strokeWidth="1.6" strokeLinecap="round" />
+            <ellipse cx="31" cy="54" rx="4" ry="2.2" fill="#2e5a1c" />
+            <ellipse cx="39" cy="54" rx="4" ry="2.2" fill="#2e5a1c" />
             <rect x="26" y="30" width="18" height="24" rx="9" fill="#6bb33f" stroke="#2e5a1c" strokeWidth="2.5" />
+            <path d="M30 39 V46" stroke="rgba(255,255,255,0.45)" strokeWidth="2.2" strokeLinecap="round" />
+            <polygon points="43,35 49,33 48,37" fill="#d8ff2e" stroke="#2e5a1c" strokeWidth="1" />
             <rect x="26" y="34" width="18" height="5" fill="#d8ff2e" stroke="#2e5a1c" strokeWidth="1.5" />
+            <circle cx="32" cy="43" r="2.2" fill="#fff" />
+            <circle cx="38" cy="43" r="2.2" fill="#fff" />
+            <circle cx="32.4" cy="43.2" r="1.1" fill="#1b1b3a" />
+            <circle cx="38.4" cy="43.2" r="1.1" fill="#1b1b3a" />
+            <ellipse cx="29.5" cy="46.5" rx="2" ry="1.1" fill="#ff8a3d" opacity="0.8" />
+            <ellipse cx="40.5" cy="46.5" rx="2" ry="1.1" fill="#ff8a3d" opacity="0.8" />
           </g>
           <circle className="md-jump-ball" cx="96" cy="48" r="6" fill="#d8ff2e" stroke="#2e5a1c" strokeWidth="2" />
         </svg>

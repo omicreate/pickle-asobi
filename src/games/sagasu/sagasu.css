@@ -183,13 +183,21 @@
   font-size: 16px;
   color: var(--ink, #1b1b3a);
 }
+.sagasu-head-text .sagasu-marks,
+.sagasu-head-text .sagasu-marks-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 900;
+}
 .sagasu-head-text .sagasu-marks {
   color: var(--pk-line);
-  font-weight: 900;
 }
 .sagasu-head-text .sagasu-marks-no {
   color: var(--p0-deep);
-  font-weight: 900;
+}
+.sagasu-mark-ico {
+  flex: none;
 }
 .sagasu-time small {
   display: block;

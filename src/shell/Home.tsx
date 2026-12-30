@@ -202,7 +202,7 @@ export function Home() {
         </section>
       )}
 
-      {([2, 1] as const).map((n) => (
+      {([1, 2] as const).map((n) => (
         show(n === 2 ? 'pair' : 'solo') && (
         <section key={n} className="game-section" aria-labelledby={`games-${n}`}>
           <h2 id={`games-${n}`} className="game-section-title">
