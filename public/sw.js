@@ -47,10 +47,10 @@ self.addEventListener("fetch", (event) => {
   // 別オリジンへの通信はしないが、念のため関与しない
   if (url.origin !== self.location.origin) return;
 
-  // ページ本体: ネット優先、オフライン時はキャッシュ済み index.html
+  // ページ本体: ネット優先（10分HTTPキャッシュを貫通）、オフライン時はキャッシュ済み index.html
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
