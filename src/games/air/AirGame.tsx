@@ -217,7 +217,6 @@ export function AirGame({ levels, solo = false, paused, onRestart }: Props) {
           <div style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 6px)', left: 10, right: 118, display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'none', zIndex: 8 }}>
             <PikuruCut art={face} height={44} />
             <span
-              className="solo-score"
               data-testid="air-solo-score"
               style={{
                 background: 'var(--surface-2)',

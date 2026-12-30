@@ -163,6 +163,11 @@ export function Quiz({ levels, solo = false, paused, onRestart }: Props) {
     if (!correct) sfx.ng()
     else sfx.pop(0.6)
     pressRef.current = [...pressRef.current, { side, at: performance.now() - goAt.current, correct, choiceId }]
+    // 1人モード：自分が先に答えたら、ピクルくんの待ち時間を短くしてテンポよく結果へ
+    if (solo && side === 0 && cpuPlanRef.current) {
+      const quickAt = performance.now() - goAt.current + 650
+      if (cpuPlanRef.current.atMs > quickAt) cpuPlanRef.current.atMs = quickAt
+    }
     setPresses(pressRef.current)
   }
 

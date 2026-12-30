@@ -6,7 +6,78 @@
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: 12px 12px 84px;
+  padding: 30px 10px 8px;
+  overflow: hidden;
+}
+.quiz:not(.quiz-solo) .score-pill {
+  min-width: 46px;
+  height: 46px;
+  font-size: 24px;
+  left: 8px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  padding: 0 10px;
+}
+.quiz-half .quiz-card {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.quiz-half .quiz-prompt {
+  font-size: clamp(14px, 2.2vh, 21px);
+  padding: 6px 10px;
+  line-height: 1.25;
+  margin-right: 96px;
+}
+.quiz-half .quiz-host {
+  height: 44px !important;
+  width: auto !important;
+  margin: -6px 0 -4px -2px;
+}
+.quiz-half .quiz-speak {
+  width: 36px;
+  height: 36px;
+}
+.quiz-half .quiz-choices {
+  gap: 5px;
+  margin-left: 54px;
+}
+.quiz-half .quiz-choice {
+  min-height: clamp(36px, 5.4vh, 48px);
+  padding: 4px 10px;
+  font-size: clamp(13px, 2vh, 19px);
+}
+.quiz-half .quiz-choices-pics .quiz-choice {
+  padding: 4px 3px;
+  font-size: clamp(11px, 1.8vh, 16px);
+}
+.quiz-half .quiz-choice .pic {
+  max-width: clamp(44px, 8vh, 96px);
+}
+.quiz-half .quiz-explain {
+  margin-left: 54px;
+  padding: 5px 8px;
+  gap: 6px;
+}
+.quiz-half .quiz-explain .pikuru-cut {
+  height: 42px !important;
+  width: auto !important;
+}
+.quiz-half .quiz-explain-head {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.quiz-half .quiz-explain-body {
+  font-size: 12px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.quiz-half .quiz-explain .btn-small {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 .quiz-side-0 {
   background: linear-gradient(to bottom, rgba(255, 138, 61, 0.06), rgba(255, 138, 61, 0.2));

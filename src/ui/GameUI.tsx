@@ -179,7 +179,7 @@ export function Result({
     <Both interactive>
       {(side) => (
         <div className="result">
-          <PikuruCut art={face(side)} height={play.rewards.length || extra ? 72 : 120} className="pikuru-cheer" />
+          <PikuruCut art={face(side)} height={play.rewards.length || extra ? 58 : 86} className="pikuru-cheer" />
           <div className="result-title">{title(side)}</div>
           {sub && <div className="result-sub">{sub(side)}</div>}
           {extra}

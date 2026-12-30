@@ -139,13 +139,22 @@
   /* 上（＝画面のまんなか）は ？・⏸ ボタンの所をあける */
   padding: 0 6px 6px;
 }
+.sagasu-duel .score-pill {
+  min-width: 44px;
+  height: 44px;
+  font-size: 24px;
+  left: 8px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7px);
+  padding: 0 10px;
+}
 .sagasu-duel-head {
   order: 2;
   height: 52px;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-left: 76px;
+  margin-left: 54px;
+  padding-left: 4px;
   font-size: 14px;
   font-weight: 900;
 }

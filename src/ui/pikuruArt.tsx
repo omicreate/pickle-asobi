@@ -76,12 +76,17 @@ function WornCut({ art, height, className, wear }: { art: CutArt; height: number
       draw(now)
       raf = requestAnimationFrame(loop)
     }
+    let cancelled = false
     draw()
     const img = cachedImage(art)
-    const onLoad = () => draw()
+    const onLoad = () => {
+      if (!cancelled) draw()
+    }
     img.addEventListener('load', onLoad)
+    void loadPikuru(art).then(onLoad).catch(() => {})
     if (wear.aura && !reduce) raf = requestAnimationFrame(loop)
     return () => {
+      cancelled = true
       img.removeEventListener('load', onLoad)
       if (raf) cancelAnimationFrame(raf)
     }

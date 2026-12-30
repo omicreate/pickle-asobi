@@ -149,13 +149,14 @@ export async function makeCard(d: CardData): Promise<Blob> {
   ctx.fillRect(px, py + ph - 156, pw, 8)
   ctx.restore()
 
+  const headMaxW = d.medal && d.medal > 0 ? pw - 260 : pw - 104
   ctx.textAlign = 'left'
   ctx.fillStyle = '#d8ff2e'
   const tx = px + 52
   let ty = py + 100
-  ty += fitText(ctx, d.gameTitle, tx, ty, pw - 104, 58, 38, 1) + 34
+  ty += fitText(ctx, d.gameTitle, tx, ty, headMaxW, 58, 38, 1) + 34
   ctx.fillStyle = '#ffffff'
-  const titleH = fitText(ctx, d.title, tx, ty + 30, pw - 104, 104, 56, 2)
+  const titleH = fitText(ctx, d.title, tx, ty + 30, headMaxW, 104, 56, 2)
   ty += titleH + 46
   if (d.sub) {
     ctx.fillStyle = '#f5f7fb'

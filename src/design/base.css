@@ -132,6 +132,7 @@ img {
   left: 0;
   width: 100%;
   height: 50%;
+  overflow: hidden;
 }
 .half-top {
   top: 0;
@@ -263,6 +264,36 @@ img {
   padding: 16px;
   z-index: 25;
   text-align: center;
+  background: rgba(245, 247, 251, 0.96);
+  overflow-y: auto;
+}
+.half .result {
+  padding: 8px 14px;
+  gap: 5px;
+  border-top: 2px solid rgba(27, 27, 58, 0.12);
+}
+.half .result .pikuru-cut {
+  max-height: 13vh;
+  width: auto !important;
+}
+.half .result-title {
+  font-size: clamp(20px, 3.6vh, 30px);
+}
+.half .result-sub {
+  font-size: clamp(13px, 2.1vh, 16px);
+}
+.half .result .rewards {
+  margin: 2px 0;
+  font-size: 13px;
+}
+.half .result-actions {
+  margin-top: 2px;
+  gap: 8px;
+}
+.half .result-actions .btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 16px;
 }
 .result img,
 .result .pikuru-cut {
