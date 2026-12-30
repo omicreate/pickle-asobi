@@ -45,6 +45,12 @@ export function Setup({ game }: { game: GameInfo }) {
     if (game.id === 'abekobe' && getSettings().abekobeSolo) {
       setSettings({ abekobeSolo: false })
     }
+    if (game.id === 'air' && getSettings().airSolo) {
+      setSettings({ airSolo: false })
+    }
+    if (game.id === 'quiz' && getSettings().quizSolo) {
+      setSettings({ quizSolo: false })
+    }
   }, [game])
 
   useEffect(() => {
@@ -164,14 +170,16 @@ export function Setup({ game }: { game: GameInfo }) {
               </button>
             ))}
           </div>
-        ) : game.id === 'abekobe' ? (
+        ) : game.id === 'abekobe' || game.id === 'air' || game.id === 'quiz' ? (
           <button
             className="btn btn-small btn-go"
-            data-testid="abekobe-solo-btn"
+            data-testid={`${game.id}-solo-btn`}
             onClick={() => {
               unlockAudio()
-              setSettings({ abekobeSolo: true })
-              location.hash = href('play', 'abekobe')
+              if (game.id === 'abekobe') setSettings({ abekobeSolo: true })
+              else if (game.id === 'air') setSettings({ airSolo: true })
+              else setSettings({ quizSolo: true })
+              location.hash = href('play', game.id)
             }}
           >
             {tr('ひとりで ピクルくんと')}

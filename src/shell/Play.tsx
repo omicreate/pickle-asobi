@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { countFinish, countGame } from '../core/counter'
 import { __setPlayed, breakDue, oneMore, tookBreak } from '../core/playtime'
-import { MEDAL_RULES, pikuruValue } from '../core/records'
+import { medalFor, MEDAL_RULES, pikuruValue } from '../core/records'
 import type { Level } from '../core/players'
 import { getProgress, recordPlay, recordStart } from '../core/progress'
 import type { Reward } from '../core/progress'
@@ -57,9 +57,9 @@ export function GameView({ game, round, props }: { game: GameId; round: number; 
     <Suspense fallback={null}>
       {game === 'rally' && <RallyGame key={round} kind="versus" mode={settings.rallyRules} target={settings.rallyTarget} scoring={settings.rallyScoring} {...props} />}
       {game === 'dink' && <RallyGame key={round} kind="dink" mode="easy" target={0} {...props} />}
-      {game === 'quiz' && <Quiz key={round} {...props} />}
+      {game === 'quiz' && <Quiz key={round} solo={settings.quizSolo} {...props} />}
       {game === 'tug' && <TugGame key={round} {...props} />}
-      {game === 'air' && <AirGame key={round} {...props} />}
+      {game === 'air' && <AirGame key={round} solo={settings.airSolo} {...props} />}
       {game === 'jump' && <JumpGame key={round} {...props} />}
       {game === 'lift' && <LiftGame key={round} {...props} />}
       {game === 'catch' && <CatchGame key={round} {...props} />}
@@ -94,10 +94,16 @@ export function Play({ game }: { game: GameId }) {
   /** さいごの記録（きねんカードで「この きろくに ちょうせん」を そえるか） */
   const [lastValue, setLastValue] = useState<number | undefined>(undefined)
   const solo = info?.players === 1
+  const soloVariant =
+    (game === 'abekobe' && settings.abekobeSolo) ||
+    (game === 'air' && settings.airSolo) ||
+    (game === 'quiz' && settings.quizSolo)
   // レベルはゲームの途中で変わらないように、始めたときの値で固定する（ひとりのときは自分とピクルくんが同じレベル）
-  const [levels] = useState<[Level, Level]>(() => (solo ? [settings.soloLevel, settings.soloLevel] : [settings.levels[0], settings.levels[1]]))
-  // 手に持って遊ぶゲームは画面を回さない（1人版あべこべも含む）
-  const [handheld] = useState(() => HANDHELD.includes(game) || (game === 'abekobe' && settings.abekobeSolo))
+  const [levels] = useState<[Level, Level]>(() =>
+    solo ? [settings.soloLevel, settings.soloLevel] : soloVariant ? [settings.levels[0], settings.levels[0]] : [settings.levels[0], settings.levels[1]],
+  )
+  // 手に持って遊ぶゲームは画面を回さない（1人版あべこべ・エアピックル・クイズも含む）
+  const [handheld] = useState(() => HANDHELD.includes(game) || soloVariant)
 
   // はじめた回数とスタンプ（StrictMode で2回呼ばれても1回だけ数える）
   const started = useRef(-1)
@@ -138,7 +144,7 @@ export function Play({ game }: { game: GameId }) {
         const value = game === 'pikuru' ? (r.winner === 0 ? pikuruValue(levels[0]) : undefined) : r.value
         // じこベスト・メダルに数えるのは、ひとりで遊んだときと、ふたりで協力する ディンク
         const record = (solo || game === 'dink') && !!MEDAL_RULES[game]
-        setRewards(recordPlay({ type: 'finish', game, value, two: !solo, record }))
+        setRewards(recordPlay({ type: 'finish', game, value, two: !(solo || soloVariant), record }))
         setLastValue(value)
         countFinish(game)
         clock.current = 0
@@ -146,9 +152,10 @@ export function Play({ game }: { game: GameId }) {
       },
       share: setShare,
     }),
-    [game, settings.paddles, rewards, solo, levels, clock],
+    [game, settings.paddles, rewards, solo, soloVariant, levels, clock],
   )
 
+  const progress = getProgress()
   const card: CardData | null = share
     ? {
         game,
@@ -157,8 +164,9 @@ export function Play({ game }: { game: GameId }) {
         title: share.title,
         sub: share.sub,
         face: share.face,
-        wear: getProgress().wear,
+        wear: progress.wear,
         look: settings.paddles[share.side],
+        medal: solo || game === 'dink' ? medalFor(game, progress.best[game]) : 0,
       }
     : null
 

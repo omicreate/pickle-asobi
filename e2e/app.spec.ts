@@ -769,6 +769,24 @@ test('ちいく・ひらめき：フィルタ・4ゲーム起動・おうちの�
   await expect(page.getByTestId('pikuru-style-dink')).toBeVisible()
   await expect(page.locator('[data-level=kids]')).toContainText('やさしい')
   await expect(page.locator('[data-level=otona]')).toContainText('ふつう')
+
+  // Wave 3: 1人版エアピックル（vs ピクルくん）
+  await open(page, './#/setup/air', ['kids', 'kids'])
+  await expect(page.getByTestId('air-solo-btn')).toBeVisible()
+  await page.getByTestId('air-solo-btn').click()
+  await expect(page).toHaveURL(/#\/play\/air/)
+  await expect(page.getByTestId('air-solo-score')).toBeVisible()
+  await expect(page.locator('.stage[data-rotated]')).toHaveCount(0)
+
+  // Wave 3: 1人版クイズ（vs ピクルくん）
+  await open(page, './#/setup/quiz', ['kids', 'kids'])
+  await expect(page.getByTestId('quiz-solo-btn')).toBeVisible()
+  await page.getByTestId('quiz-solo-btn').click()
+  await expect(page).toHaveURL(/#\/play\/quiz/)
+  await expect(page.getByTestId('quiz-solo')).toBeVisible()
+  await expect(page.locator('.quiz-choice').first()).toBeEnabled({ timeout: 5_000 })
+  await page.locator('.quiz-choice').first().dispatchEvent('pointerdown')
+  await expect(page.locator('.quiz-explain')).toBeVisible({ timeout: 5_000 })
 })
 
 test('計測のお知らせ：「送らない」を選ぶと設定に残る', async ({ page }) => {

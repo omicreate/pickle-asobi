@@ -53,6 +53,8 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
   const noticeTimer = useRef(0)
   const faceTimer = useRef(0)
   const catchPulseRef = useRef(0)
+  const streakRef = useRef(0)
+  const popupsRef = useRef<{ x: number; y: number; text: string; color: string; t: number }[]>([])
   const [hud, setHud] = useState({ score: 0, lives: game.lives, time: Math.ceil(game.timeLimit) })
   const [face, setFace] = useState<Face>('think')
   const [notice, setNotice] = useState<NoticeData | null>({ title: t('あなの ある ボールを とろう'), face: 'think', only: 0 })
@@ -100,11 +102,24 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
         switch (ev.type) {
           case 'good':
             catchPulseRef.current = ev.kind === 'gold' ? 0.26 : 0.16
+            streakRef.current += 1
+            popupsRef.current.push({
+              x: game.basketX,
+              y: BASKET_Y - 12,
+              text: ev.kind === 'gold' ? '+3 ★' : '+1',
+              color: ev.kind === 'gold' ? '#ffd23f' : '#d8ff2e',
+              t: 0.72,
+            })
             if (ev.kind === 'gold') {
               sfx.chord()
               sfx.haptic(16)
               setNotice({ title: t('きんの ボール！'), sub: t('+3てん'), face: 'ok', only: 0 })
               noticeTimer.current = 1
+            } else if (streakRef.current > 0 && streakRef.current % 5 === 0) {
+              sfx.chord()
+              sfx.haptic(12)
+              setNotice({ title: t('{0}れんぞく！', [streakRef.current]), face: 'ok', only: 0 })
+              noticeTimer.current = 0.9
             } else {
               sfx.pop(0.6)
               sfx.haptic(8)
@@ -112,6 +127,7 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
             react('ok', 0.6)
             break
           case 'bad':
+            streakRef.current = 0
             sfx.ng()
             react('oops', 1.2)
             if (ev.lives > 0) {
@@ -120,6 +136,7 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
             }
             break
           case 'miss':
+            streakRef.current = 0
             break
           case 'over': {
             sfx.fanfare()
@@ -139,11 +156,18 @@ export function CatchGame({ levels, paused, onRestart }: Props) {
         }
       }
       if (catchPulseRef.current > 0) catchPulseRef.current = Math.max(0, catchPulseRef.current - dt)
+      if (popupsRef.current.length) {
+        popupsRef.current = popupsRef.current.filter((p) => {
+          p.y -= 26 * dt
+          p.t -= dt
+          return p.t > 0
+        })
+      }
       const time = Math.max(0, Math.ceil(game.timeLimit - game.t))
       if (game.score !== hud.score || game.lives !== hud.lives || time !== hud.time) setHud({ score: game.score, lives: game.lives, time })
     }
     const ctx = canvasRef.current?.getContext('2d')
-    if (ctx) draw(ctx, stage.w, stage.h, view, game, faceRef.current, catchPulseRef.current)
+    if (ctx) draw(ctx, stage.w, stage.h, view, game, faceRef.current, catchPulseRef.current, popupsRef.current)
   })
 
   const onPointer = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -206,7 +230,16 @@ interface View {
   oy: number
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: CatchState, face: Face, catchPulse: number) {
+function draw(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  v: View,
+  s: CatchState,
+  face: Face,
+  catchPulse: number,
+  popups: { x: number; y: number; text: string; color: string; t: number }[],
+) {
   const k = v.scale
   const X = (x: number) => v.ox + x * k
   const Y = (y: number) => v.oy + y * k
@@ -245,6 +278,23 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: C
   drawPikuruArt(ctx, face, bw * 0.08, -1 * k, 30 * k)
   drawBasket(ctx, 0, -13 * k, bw, 13 * k)
   ctx.restore()
+
+  // キャッチ地点のフローティング +1 / +3 ★
+  for (const p of popups) {
+    const a = Math.min(1, p.t / 0.35)
+    ctx.save()
+    ctx.globalAlpha = a
+    ctx.font = `900 ${Math.round(Math.max(18, 9 * k))}px 'Zen Maru Gothic', sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 5
+    ctx.strokeStyle = '#1b1b3a'
+    ctx.strokeText(p.text, X(p.x), Y(p.y))
+    ctx.fillStyle = p.color
+    ctx.fillText(p.text, X(p.x), Y(p.y))
+    ctx.restore()
+  }
   ctx.restore()
   ctx.beginPath()
   ctx.roundRect(X(0), Y(0), FIELD_W * k, FIELD_H * k, 14)

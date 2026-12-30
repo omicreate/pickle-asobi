@@ -142,10 +142,22 @@ export function Result({
         <CameraIcon size={22} />
       </button>
     )
+  const celebrate = play.rewards.some((r) => r.type === 'medal' || r.type === 'item')
+  const starburst = celebrate ? (
+    <svg className="result-burst" viewBox="0 0 220 220" width="220" height="220" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i * Math.PI) / 6
+        return <polygon key={i} points="110,110 100,12 120,12" fill={i % 2 === 0 ? 'rgba(216,255,46,0.45)' : 'rgba(255,210,63,0.35)'} transform={`rotate(${(a * 180) / Math.PI} 110 110)`} />
+      })}
+    </svg>
+  ) : null
   if (single) {
     return (
       <div className="result result-single">
-        <PikuruCut art={face(0)} height={150} className="pikuru-cheer" />
+        <div className="result-hero">
+          {starburst}
+          <PikuruCut art={face(0)} height={150} className="pikuru-cheer" />
+        </div>
         <div className="result-title">{title(0)}</div>
         {sub && <div className="result-sub">{sub(0)}</div>}
         {extra}

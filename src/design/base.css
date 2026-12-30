@@ -314,6 +314,24 @@ img {
 .result-single {
   background: rgba(245, 247, 251, 0.95);
 }
+.result-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.result-hero .pikuru-cut {
+  position: relative;
+  z-index: 1;
+}
+@keyframes burst-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.result-burst {
+  position: absolute;
+  pointer-events: none;
+  animation: burst-spin 18s linear infinite;
+}
 
 .mid-btn-help {
   font-weight: 900;

@@ -183,9 +183,16 @@ function drawHalf(ctx: CanvasRenderingContext2D, w: number, hh: number, s: LsSta
   ctx.fillStyle = 'rgba(255,255,255,0.78)'
   ctx.fillText(tr('アウト'), cx, Y(LINE + 30))
 
-  // ボール（本物の大きさの比率）
+  // ボール（本物の大きさの比率＋転がる尾）
   const lane = s.lanes[side]
   const show = s.phase !== 'ready' && lane.pos >= VIEW0 - BALL_R
+  if (show && !lane.stopped && s.phase === 'roll') {
+    const grad = ctx.createLinearGradient(cx, Y(lane.pos) - 48, cx, Y(lane.pos))
+    grad.addColorStop(0, 'rgba(216, 255, 46, 0)')
+    grad.addColorStop(1, 'rgba(216, 255, 46, 0.55)')
+    ctx.fillStyle = grad
+    ctx.fillRect(cx - 5, Y(lane.pos) - 48, 10, 48)
+  }
   if (show) ball(ctx, cx, Y(lane.pos), Math.max(2.5, BALL_R * k))
 
   // ルーペ：ラインのまわりを大きく
@@ -215,9 +222,16 @@ function drawHalf(ctx: CanvasRenderingContext2D, w: number, hh: number, s: LsSta
   ctx.restore()
   ctx.beginPath()
   ctx.arc(lcx, lcy, lr, 0, Math.PI * 2)
-  ctx.lineWidth = 4
-  ctx.strokeStyle = '#1b1b3a'
+  ctx.lineWidth = s.calls[side]?.kind === 'line' ? 6 : 4
+  ctx.strokeStyle = s.calls[side]?.kind === 'line' ? '#ffd23f' : '#1b1b3a'
   ctx.stroke()
+  if (s.calls[side]?.kind === 'line') {
+    ctx.beginPath()
+    ctx.arc(lcx, lcy, lr + 5, 0, Math.PI * 2)
+    ctx.lineWidth = 3
+    ctx.strokeStyle = 'rgba(216, 255, 46, 0.9)'
+    ctx.stroke()
+  }
   ctx.fillStyle = '#1b1b3a'
   ctx.font = `900 12px 'Zen Maru Gothic', sans-serif`
   ctx.textBaseline = 'top'

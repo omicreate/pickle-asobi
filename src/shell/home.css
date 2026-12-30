@@ -405,6 +405,10 @@
 }
 .stamp[data-on] {
   border: 2px solid var(--pk-line);
+  background-color: var(--lime);
+  background-size: 86%;
+  background-repeat: no-repeat;
+  background-position: center bottom;
 }
 .stamp-total {
   margin-left: 6px;

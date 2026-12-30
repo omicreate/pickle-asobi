@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AIR_LEVEL, aim, BALL_R, createAir, FIELD_H, FIELD_W, paddleBounds, softCap, stepAir, TARGET } from './air'
+import { AIR_LEVEL, aim, BALL_R, createAir, FIELD_H, FIELD_W, paddleBounds, softCap, stepAir, stepAirCpu, TARGET } from './air'
 import type { AirEvent, AirState } from './air'
 
 const DT = 1 / 60
@@ -131,5 +131,17 @@ describe('エアピックル（時間のずれ）', () => {
     expect(softCap(120, 120)).toBeLessThan(120)
     expect(softCap(240, 120)).toBeGreaterThan(softCap(120, 120))
     expect(softCap(10000, 120)).toBeLessThanOrEqual(120)
+  })
+  it('stepAirCpu：1人モードでピクルくんが球に向かって上の半分で動く', () => {
+    const s = started(['kids', 'otona'])
+    s.hit = true
+    s.ball = { x: 25, y: 40, vx: -5, vy: -40 }
+    const startX = s.paddles[1].x
+    for (let i = 0; i < 30; i++) {
+      stepAirCpu(s, DT, 'otona')
+      stepAir(s, DT)
+    }
+    expect(s.paddles[1].x).toBeLessThan(startX)
+    expect(s.paddles[1].y + s.paddles[1].len / 2).toBeLessThan(FIELD_H / 2)
   })
 })

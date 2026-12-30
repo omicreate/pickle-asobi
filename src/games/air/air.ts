@@ -64,7 +64,12 @@ export interface AirState {
   lastScorer: Side | null
 }
 
-export type AirEvent = { type: 'hit'; side: Side; speed: number } | { type: 'wall' } | { type: 'goal'; scorer: Side; score: [number, number] } | { type: 'go' } | { type: 'over'; winner: Side }
+export type AirEvent =
+  | { type: 'hit'; side: Side; speed: number }
+  | { type: 'wall'; x?: number; y?: number }
+  | { type: 'goal'; scorer: Side; score: [number, number] }
+  | { type: 'go' }
+  | { type: 'over'; winner: Side }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
@@ -242,11 +247,11 @@ export function stepAir(s: AirState, dt: number): AirEvent[] {
     if (b.x < BALL_R) {
       b.x = BALL_R
       b.vx = Math.abs(b.vx) * WALL_E
-      ev.push({ type: 'wall' })
+      ev.push({ type: 'wall', x: BALL_R, y: b.y })
     } else if (b.x > FIELD_W - BALL_R) {
       b.x = FIELD_W - BALL_R
       b.vx = -Math.abs(b.vx) * WALL_E
-      ev.push({ type: 'wall' })
+      ev.push({ type: 'wall', x: FIELD_W - BALL_R, y: b.y })
     }
     // 上下：ゴールの口なら通す、それ以外は はね返す
     for (const side of [0, 1] as Side[]) {
@@ -273,7 +278,7 @@ export function stepAir(s: AirState, dt: number): AirEvent[] {
       } else {
         b.y = side === 0 ? wallY - BALL_R : BALL_R
         b.vy = (side === 0 ? -1 : 1) * Math.abs(b.vy) * WALL_E
-        ev.push({ type: 'wall' })
+        ev.push({ type: 'wall', x: b.x, y: b.y })
       }
     }
   }
@@ -300,4 +305,40 @@ function movePaddles(s: AirState, dt: number) {
     p.vx = p.vx * 0.4 + vx * 0.6
     p.vy = p.vy * 0.4 + vy * 0.6
   }
+}
+
+const CPU_PROFILE: Record<Level, { track: number; attack: boolean; strikeY: number; guardX: number }> = {
+  chibi: { track: 3.0, attack: false, strikeY: 32, guardX: 22 },
+  kids: { track: 5.2, attack: false, strikeY: 36, guardX: 30 },
+  otona: { track: 8.5, attack: true, strikeY: 56, guardX: 40 },
+  senshu: { track: 13.0, attack: true, strikeY: 66, guardX: 46 },
+}
+
+/** 1人対戦用：上のパドル（ピクルくん CPU）を動かす純粋関数 */
+export function stepAirCpu(s: AirState, dt: number, level: Level): void {
+  if (s.phase !== 'play') return
+  const b = s.ball
+  const p = s.paddles[1]
+  const cfg = CPU_PROFILE[level]
+  const hy = homeY(1, p.len)
+  let targetX = FIELD_W / 2
+  let targetY = hy
+  const inCpuHalf = b.y < FIELD_H * 0.48
+  const coming = b.vy < -4
+  if (!s.hit && b.y < FIELD_H * 0.45) {
+    // サーブ後の静止球は軽く前に出て打ち始める
+    targetX = b.x
+    targetY = Math.min(FIELD_H * 0.44, b.y - 2)
+  } else if (inCpuHalf && cfg.attack && b.vy > -18 && Math.abs(b.x - FIELD_W / 2) < cfg.guardX) {
+    targetX = b.x
+    targetY = Math.min(cfg.strikeY, b.y + 4)
+  } else if (coming || inCpuHalf) {
+    const spread = clamp(b.x, FIELD_W / 2 - cfg.guardX, FIELD_W / 2 + cfg.guardX)
+    targetX = spread
+    targetY = coming ? hy + Math.min(10, Math.max(0, FIELD_H * 0.48 - b.y) * 0.16) : hy
+  }
+  const alpha = 1 - Math.exp(-cfg.track * Math.max(0, dt))
+  const nextX = p.tx + (targetX - p.tx) * alpha
+  const nextY = p.ty + (targetY - p.ty) * alpha
+  aim(s, 1, nextX, nextY)
 }

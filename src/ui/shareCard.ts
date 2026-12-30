@@ -22,6 +22,8 @@ export interface CardData {
   face: CutArt
   wear: Wear
   look?: PaddleLook
+  /** とくべつなメダル（0=なし / 1=どう / 2=ぎん / 3=きん） */
+  medal?: 0 | 1 | 2 | 3
   date?: Date
 }
 
@@ -160,6 +162,50 @@ export async function makeCard(d: CardData): Promise<Blob> {
     ctx.font = `700 40px ${FONT}`
     // 右下のピクルくんに かからない幅で
     fitText(ctx, d.sub, tx, ty, 560, 40, 28, 2)
+  }
+
+  // 右上のメダルバッジ（銅・銀・金）
+  if (d.medal && d.medal > 0) {
+    const label = d.medal === 3 ? t('きんメダル') : d.medal === 2 ? t('ぎんメダル') : t('どうメダル')
+    const fill = d.medal === 3 ? '#ffd23f' : d.medal === 2 ? '#e2e8f0' : '#f0a26c'
+    const mx = px + pw - 118
+    const my = py + 114
+    // リボン
+    ctx.fillStyle = '#1b1b3a'
+    ctx.beginPath()
+    ctx.moveTo(mx - 26, my + 24)
+    ctx.lineTo(mx - 42, my + 98)
+    ctx.lineTo(mx - 16, my + 84)
+    ctx.lineTo(mx - 6, my + 98)
+    ctx.lineTo(mx - 2, my + 24)
+    ctx.closePath()
+    ctx.fill()
+    ctx.beginPath()
+    ctx.moveTo(mx + 26, my + 24)
+    ctx.lineTo(mx + 42, my + 98)
+    ctx.lineTo(mx + 16, my + 84)
+    ctx.lineTo(mx + 6, my + 98)
+    ctx.lineTo(mx + 2, my + 24)
+    ctx.closePath()
+    ctx.fill()
+    // メダル円
+    ctx.beginPath()
+    ctx.arc(mx, my, 62, 0, Math.PI * 2)
+    ctx.fillStyle = fill
+    ctx.fill()
+    ctx.lineWidth = 7
+    ctx.strokeStyle = '#1b1b3a'
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(mx, my, 46, 0, Math.PI * 2)
+    ctx.lineWidth = 3
+    ctx.strokeStyle = 'rgba(27, 27, 58, 0.35)'
+    ctx.stroke()
+    ctx.fillStyle = '#1b1b3a'
+    ctx.textAlign = 'center'
+    ctx.font = `900 22px ${FONT}`
+    ctx.fillText(label, mx, my + 8, 96)
+    ctx.textAlign = 'left'
   }
 
   // パドル（左下）とピクルくん（右下）

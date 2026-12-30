@@ -28,6 +28,13 @@ interface Props {
 const bestKey = (lv: Level) => `stop10-best-${lv}`
 const diffText = (ms: number) => t('ずれ {0}びょう', [(ms / 1000).toFixed(2)])
 
+function s10Grade(diff: number): { label: string; tier: 'perfect' | 'near' | 'nice' } | null {
+  if (diff <= 50) return { label: t('ピタリ賞！'), tier: 'perfect' }
+  if (diff <= 180) return { label: t('ニアピン！'), tier: 'near' }
+  if (diff <= 450) return { label: t('ナイス キャッチ！'), tier: 'nice' }
+  return null
+}
+
 export function Stop10Game({ levels, paused, onRestart }: Props) {
   const play = usePlay()
   const contest = play.contest
@@ -96,7 +103,37 @@ export function Stop10Game({ levels, paused, onRestart }: Props) {
         <small>{t('びょう')}</small>
       </div>
       <div className="s10-sky">
-        {running && show && <div className="s10-ball" style={{ bottom: `${8 + height * 92}%`, opacity: 1 - height * 0.7 }} />}
+        <svg className="s10-clouds" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g className="s10-cloud-a" fill="rgba(255,255,255,0.85)">
+            <ellipse cx="82" cy="48" rx="38" ry="16" />
+            <ellipse cx="64" cy="42" rx="22" ry="15" />
+            <ellipse cx="102" cy="44" rx="20" ry="13" />
+          </g>
+          <g className="s10-cloud-b" fill="rgba(255,255,255,0.78)">
+            <ellipse cx="305" cy="96" rx="44" ry="17" />
+            <ellipse cx="284" cy="90" rx="24" ry="16" />
+            <ellipse cx="326" cy="92" rx="22" ry="14" />
+          </g>
+          {/* ロブの軌道ガイド点線 */}
+          <path d="M 200 176 Q 200 40 200 12" fill="none" stroke="rgba(27,27,58,0.16)" strokeWidth="3" strokeDasharray="6 8" />
+        </svg>
+        {running && !show && (
+          <div className="s10-mystery" aria-hidden="true">
+            <span className="s10-pulse-ring" />
+            <span className="s10-q">？</span>
+          </div>
+        )}
+        {running && show && <div className="s10-ball" style={{ bottom: `${8 + height * 86}%`, opacity: 1 - height * 0.55 }} />}
+        {game.phase === 'shown' && game.last && (
+          <div className="s10-caught">
+            <div className="s10-ball s10-ball-caught" />
+            {s10Grade(game.last.diff) && (
+              <span className="s10-grade" data-tier={s10Grade(game.last.diff)!.tier}>
+                {s10Grade(game.last.diff)!.label}
+              </span>
+            )}
+          </div>
+        )}
       </div>
       <div className="s10-pikuru">
         <PikuruCut art={face} height={110} />

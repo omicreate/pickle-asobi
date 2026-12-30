@@ -187,13 +187,14 @@ const ICONS: Record<GameId, () => ReactNode> = {
   quiz: () => (
     <>
       <Bg fill={C.ball} />
-      <path d="M16 12 H80 A8 8 0 0 1 88 20 V50 A8 8 0 0 1 80 58 H42 L30 68 L32 58 H16 A8 8 0 0 1 8 50 V20 A8 8 0 0 1 16 12 Z" fill="#fff" stroke={C.dark} strokeWidth={2.4} />
-      <text x={48} y={49} textAnchor="middle" fontSize={34} fontWeight={900} fill={C.dark} fontFamily="'Zen Maru Gothic', sans-serif">
+      <path d="M10 12 H66 A8 8 0 0 1 74 20 V46 A8 8 0 0 1 66 54 H34 L22 64 L24 54 H10 A8 8 0 0 1 4 46 V20 A8 8 0 0 1 10 12 Z" fill="#fff" stroke={C.dark} strokeWidth={2.4} />
+      <text x={39} y={46} textAnchor="middle" fontSize={32} fontWeight={900} fill={C.dark} fontFamily="'Zen Maru Gothic', sans-serif">
         ？
       </text>
-      <rect x={12} y={74} width={22} height={12} rx={6} fill={C.orange} stroke={C.dark} strokeWidth={1.6} />
+      <MiniPikuru x={76} y={48} h={28} tilt={6} />
+      <rect x={10} y={74} width={22} height={12} rx={6} fill={C.orange} stroke={C.dark} strokeWidth={1.6} />
       <rect x={37} y={74} width={22} height={12} rx={6} fill="#fff" stroke={C.dark} strokeWidth={1.6} />
-      <rect x={62} y={74} width={22} height={12} rx={6} fill={C.blue} stroke={C.dark} strokeWidth={1.6} />
+      <rect x={64} y={74} width={22} height={12} rx={6} fill={C.blue} stroke={C.dark} strokeWidth={1.6} />
     </>
   ),
   jump: () => (
@@ -273,10 +274,13 @@ const ICONS: Record<GameId, () => ReactNode> = {
   reaction: () => (
     <>
       <Bg fill={C.paper} />
-      <path d="M54 6 L28 50 H46 L38 90 L70 40 H52 L62 6 Z" fill={C.orange} stroke={C.dark} strokeWidth={2} strokeLinejoin="round" />
-      <path d="M8 34 h14 M4 44 h16 M10 54 h12" stroke={C.dark} strokeWidth={2.4} strokeLinecap="round" />
-      <Ball x={30} y={44} r={8} />
-      <Tap x={76} y={76} color={C.blue} />
+      <rect x={0} y={0} width={96} height={36} fill={C.court} />
+      <rect x={0} y={34} width={96} height={4} fill={C.line} />
+      <rect x={28} y={10} width={40} height={20} rx={8} fill={C.body} stroke={C.dark} strokeWidth={2.2} />
+      <rect x={41} y={28} width={14} height={9} rx={3} fill={C.ink} />
+      <path d="M56 36 L34 62 H49 L42 90 L70 54 H54 L63 36 Z" fill={C.orange} stroke={C.dark} strokeWidth={2} strokeLinejoin="round" />
+      <Ball x={30} y={56} r={9} />
+      <Tap x={77} y={77} color={C.blue} />
     </>
   ),
   stop10: () => (

@@ -53,6 +53,8 @@ export function JumpGame({ levels, paused, onRestart }: Props) {
   const rand = useMemo(() => (contest ? mulberry32(contest.seed) : Math.random), [contest])
   const countdown = useRef(2.4)
   const noticeTimer = useRef(0)
+  const fxRef = useRef<{ rings: { x: number; y: number; t: number; color: string }[]; dust: { x: number; y: number; vx: number; vy: number; t: number }[] }>({ rings: [], dust: [] })
+  const milestoneRef = useRef(0)
   const [hud, setHud] = useState({ dist: 0, lives: game.lives, jumps: 0, t: 0 })
   const [notice, setNotice] = useState<NoticeData | null>({ title: tr('タップで ジャンプ！'), sub: tr('3だんまで とべるよ'), face: 'think', only: 0 })
   const [over, setOver] = useState<{ dist: number; dodged: number; best: number } | null>(null)
@@ -131,11 +133,27 @@ export function JumpGame({ levels, paused, onRestart }: Props) {
         }
       }
       const d = Math.floor(game.dist)
+      // メダル目安（50m / 150m / 300m）の節目でお祝い
+      const nextMs = d >= 300 ? 300 : d >= 150 ? 150 : d >= 50 ? 50 : 0
+      if (nextMs > milestoneRef.current && !contest && game.phase === 'play') {
+        milestoneRef.current = nextMs
+        sfx.chord()
+        setNotice({ title: tr('{0}m クリア！', [nextMs]), sub: nextMs >= 300 ? tr('きんメダル！') : nextMs >= 150 ? tr('ぎんメダル！') : tr('どうメダル！'), face: 'ok', only: 0 })
+        noticeTimer.current = 1.4
+      }
+      const fx = fxRef.current
+      fx.rings = fx.rings.filter((r) => (r.t -= dt) > 0)
+      fx.dust = fx.dust.filter((p) => {
+        p.x += p.vx * dt
+        p.y += p.vy * dt
+        p.t -= dt
+        return p.t > 0
+      })
       const t = contest ? Math.floor(game.t) : 0
       if (d !== hud.dist || game.lives !== hud.lives || game.jumps !== hud.jumps || t !== hud.t) setHud({ dist: d, lives: game.lives, jumps: game.jumps, t })
     }
     const ctx = canvasRef.current?.getContext('2d')
-    if (ctx) draw(ctx, stage.w, stage.h, view, game, now / 1000)
+    if (ctx) draw(ctx, stage.w, stage.h, view, game, now / 1000, fxRef.current)
   })
 
   const onTap = () => {
@@ -145,6 +163,16 @@ export function JumpGame({ levels, paused, onRestart }: Props) {
     if (jump(game, ev)) {
       sfx.pop(0.3 + game.jumps * 0.2)
       sfx.haptic(8)
+      const fx = fxRef.current
+      if (game.jumps === 1) {
+        // 地上ジャンプ：足元に土ぼこり
+        for (let i = 0; i < 4; i++) {
+          fx.dust.push({ x: (Math.random() - 0.5) * 0.5, y: 0.08, vx: -1.4 - Math.random() * 1.4, vy: 0.6 + Math.random() * 0.9, t: 0.35 })
+        }
+      } else {
+        // 2段・3段ジャンプ：空中の光るリング
+        fx.rings.push({ x: 0, y: game.y, t: 0.32, color: game.jumps >= 3 ? '#ffd23f' : '#d8ff2e' })
+      }
     }
   }
 
@@ -191,7 +219,15 @@ interface View {
   ground: number
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: RunnerState, t: number) {
+function draw(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  v: View,
+  s: RunnerState,
+  t: number,
+  fx: { rings: { x: number; y: number; t: number; color: string }[]; dust: { x: number; y: number; vx: number; vy: number; t: number }[] },
+) {
   const k = v.scale
   const X = (x: number) => v.ox + x * k
   const Y = (y: number) => v.ground - y * k
@@ -205,6 +241,20 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: R
     ctx.beginPath()
     ctx.ellipse(cx, v.ground - (1.8 + (i % 2) * 1.2) * k - 40, 60, 18, 0, 0, Math.PI * 2)
     ctx.fill()
+  }
+  // 距離60m以降はスピード線で疾走感アップ
+  if (s.dist >= 60) {
+    ctx.strokeStyle = 'rgba(31, 79, 255, 0.14)'
+    ctx.lineWidth = 2.5
+    ctx.lineCap = 'round'
+    for (let i = 0; i < 5; i++) {
+      const lx = ((((i * 230 - t * 420) % (w + 180)) + w + 180) % (w + 180)) - 90
+      const ly = 90 + i * ((v.ground - 110) / 5)
+      ctx.beginPath()
+      ctx.moveTo(lx, ly)
+      ctx.lineTo(lx + 54, ly)
+      ctx.stroke()
+    }
   }
 
   // 地面：コート（ブルー）とキッチン帯（スカイブルー）
@@ -220,6 +270,25 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: R
 
   // 障害
   for (const o of s.obstacles) drawObstacle(ctx, X, Y, k, o)
+
+  // ジャンプの土ぼこりと2段・3段ジャンプのリング
+  for (const d of fx.dust) {
+    const a = Math.max(0, d.t / 0.35)
+    ctx.fillStyle = `rgba(255, 255, 255, ${(a * 0.85).toFixed(2)})`
+    ctx.beginPath()
+    ctx.arc(X(d.x), Y(d.y), (0.1 + (1 - a) * 0.16) * k, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  for (const r of fx.rings) {
+    const u = 1 - r.t / 0.32
+    ctx.strokeStyle = r.color
+    ctx.globalAlpha = Math.max(0, 1 - u)
+    ctx.lineWidth = Math.max(2, (1 - u) * 5)
+    ctx.beginPath()
+    ctx.ellipse(X(r.x), Y(r.y), (0.35 + u * 0.9) * k, (0.14 + u * 0.28) * k, 0, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.globalAlpha = 1
+  }
 
   // ピクルくん（原画の絵。走るとはずみ、跳ぶと速度に応じた伸縮・かたむきで生命感アップ）
   const blink = s.safe > 0 && Math.floor(t * 12) % 2 === 0

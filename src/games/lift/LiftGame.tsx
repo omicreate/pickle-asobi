@@ -47,6 +47,7 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
   const rand = useMemo(() => (contest ? mulberry32(contest.seed) : Math.random), [contest])
   const noticeTimer = useRef(0)
   const pulseRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  const popRef = useRef<{ x: number; y: number; text: string; t: number }[]>([])
   const [count, setCount] = useState(0)
   const [lives, setLives] = useState(game.lives)
   const [face, setFace] = useState<Face>('think')
@@ -84,6 +85,7 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
           sfx.pop(0.4 + Math.min(0.5, ev.count / 60))
           sfx.haptic(8)
           pulseRef.current = { x: game.ball.x, y: game.ball.y, t: 0.22 }
+          popRef.current.push({ x: game.ball.x, y: game.ball.y - 6, text: String(ev.count), t: 0.6 })
           if (ev.count % 2 === 0) sfx.note((ev.count - 1) % 8, 0.16)
           setCount(ev.count)
           if (ev.count === 1) setNotice(null)
@@ -121,9 +123,16 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
         pulseRef.current.t -= dt
         if (pulseRef.current.t <= 0) pulseRef.current = null
       }
+      if (popRef.current.length) {
+        popRef.current = popRef.current.filter((p) => {
+          p.y -= 28 * dt
+          p.t -= dt
+          return p.t > 0
+        })
+      }
     }
     const ctx = canvasRef.current?.getContext('2d')
-    if (ctx) draw(ctx, stage.w, stage.h, view, game, play.paddles[0], pulseRef.current)
+    if (ctx) draw(ctx, stage.w, stage.h, view, game, play.paddles[0], pulseRef.current, popRef.current)
   })
 
   const onPointer = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -182,7 +191,16 @@ interface View {
   oy: number
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: LiftState, look: PaddleLook, pulse: { x: number; y: number; t: number } | null) {
+function draw(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  v: View,
+  s: LiftState,
+  look: PaddleLook,
+  pulse: { x: number; y: number; t: number } | null,
+  pops: { x: number; y: number; text: string; t: number }[],
+) {
   const k = v.scale
   const X = (x: number) => v.ox + x * k
   const Y = (y: number) => v.oy + y * k
@@ -239,8 +257,16 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: L
   const p = s.paddle
   drawPaddleArt(ctx, { x: X(p.x), y: Y(p.y), faceLen: p.len * k, angle: -Math.PI / 2, look })
 
-  // 影（高いほど うすく小さく）
+  // 影（高いほど うすく小さく）。パドルが影の真下に入っていたらライム色に光る（文字なしの視覚ガイド）
   const zr = Math.min(1, b.z / 40)
+  const aligned = s.phase === 'play' && b.vz < 0 && Math.hypot(p.x - b.x, p.y - b.y) < p.len * 0.48
+  if (aligned) {
+    ctx.beginPath()
+    ctx.ellipse(X(b.x), Y(b.y), BALL_R * 1.9 * k, BALL_R * 1.3 * k, 0, 0, Math.PI * 2)
+    ctx.strokeStyle = 'rgba(216, 255, 46, 0.92)'
+    ctx.lineWidth = 3.5
+    ctx.stroke()
+  }
   ctx.beginPath()
   ctx.ellipse(X(b.x), Y(b.y), BALL_R * k * (1 - zr * 0.3), BALL_R * k * 0.7 * (1 - zr * 0.3), 0, 0, Math.PI * 2)
   ctx.fillStyle = `rgba(0, 0, 0, ${0.4 - zr * 0.2})`
@@ -266,5 +292,22 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: L
     ctx.beginPath()
     ctx.arc(bx + dx * r, by + dy * r, r * 0.16, 0, Math.PI * 2)
     ctx.fill()
+  }
+
+  // 打った地点からふわっと昇る回数ポップ
+  for (const pop of pops) {
+    const a = Math.min(1, pop.t / 0.3)
+    ctx.save()
+    ctx.globalAlpha = a
+    ctx.font = `900 ${Math.round(Math.max(18, 8 * k))}px 'Zen Maru Gothic', sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 4.5
+    ctx.strokeStyle = '#1b1b3a'
+    ctx.strokeText(pop.text, X(pop.x), Y(pop.y))
+    ctx.fillStyle = '#d8ff2e'
+    ctx.fillText(pop.text, X(pop.x), Y(pop.y))
+    ctx.restore()
   }
 }

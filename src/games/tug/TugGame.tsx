@@ -234,9 +234,16 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, s: TugState, 
   }
   ctx.restore()
 
-  // ボール（押されると少しゆれる）
+  // ボール（押されると少しゆれ、優勢な色のオーラが光る）
   const r = Math.min(30, laneW * 0.22)
   const shake = s.phase === 'pull' ? Math.sin(s.clock * 60) * 1.5 : 0
+  if (Math.abs(s.pos) > 0.15) {
+    const lead = Math.min(1, Math.abs(s.pos))
+    ctx.beginPath()
+    ctx.arc(w / 2 + shake, by, r + 6 + lead * 10, 0, Math.PI * 2)
+    ctx.fillStyle = s.pos > 0 ? `rgba(255, 138, 61, ${(lead * 0.45).toFixed(2)})` : `rgba(91, 141, 239, ${(lead * 0.5).toFixed(2)})`
+    ctx.fill()
+  }
   ctx.beginPath()
   ctx.arc(w / 2 + shake, by, r, 0, Math.PI * 2)
   ctx.fillStyle = '#d8ff2e'
