@@ -173,8 +173,9 @@ function ParentsBody() {
       </section>
 
       <section className="par-card" aria-labelledby="par-pillars" data-testid="parents-pillars">
-        <h2 id="par-pillars">{t('ちいくの バランス と 声かけの ヒント')}</h2>
-        <p className="par-note">{t('この端末の中だけの集計です（外には送りません）。あそびのあとに一言話すと、気づきが深まります。')}</p>
+        <h2 id="par-pillars">{t('あそびの なかで 育つ 5つの力 と 声かけの ヒント')}</h2>
+        <p>{t('お勉強っぽさを出さずに、ラリー・さがし絵・パズルで夢中になって遊ぶなかで「数のつりあい・空間の予測・記憶・切り替え・やりとり」が自然と育つように設計しています。あそびのあとに一言話すと、気づきがぐっと深まります。')}</p>
+        <p className="par-note">{t('この端末の中だけの集計です（外には送りません）。')}</p>
         <ul className="par-pillars">
           {pillars.map((p) => (
             <li key={p.id}>

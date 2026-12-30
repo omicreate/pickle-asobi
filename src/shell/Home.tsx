@@ -100,9 +100,9 @@ export function Home() {
   const show = (id: Exclude<FilterId, 'all'>) => filter === 'all' || filter === id
   const FILTERS: { id: FilterId; label: string }[] = [
     { id: 'all', label: t('すべて') },
-    { id: 'edu', label: t('ちいく') },
-    { id: 'pair', label: t('ふたりで') },
     { id: 'solo', label: t('ひとりで') },
+    { id: 'pair', label: t('ふたりで') },
+    { id: 'edu', label: t('ひらめき') },
     { id: 'adult', label: t('おとなも') },
     { id: 'group', label: t('みんなで') },
   ]
@@ -185,22 +185,6 @@ export function Home() {
         </section>
       )}
 
-      {(filter === 'all' || filter === 'edu') && (
-        <section className="game-section" aria-labelledby="games-edu">
-          <h2 id="games-edu" className="game-section-title">
-            {t('ちいく・ひらめき')}
-          </h2>
-          <p className="game-section-lead">{t('あそびながら かず・かたち・きおく・きりかえが そだつよ')}</p>
-          <ul className="game-list">
-            {GAMES.filter((g) => g.eduFeatured || (filter === 'edu' && EDU_EXTRAS.has(g.id))).map((g) => (
-              <li key={g.id}>
-                <GameCard g={g} tag={g.tag} best={progress.best[g.id]} medal={progress.medals[g.id] ?? 0} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {([1, 2] as const).map((n) => (
         show(n === 2 ? 'pair' : 'solo') && (
         <section key={n} className="game-section" aria-labelledby={`games-${n}`}>
@@ -217,6 +201,22 @@ export function Home() {
         </section>
         )
       ))}
+
+      {(filter === 'all' || filter === 'edu') && (
+        <section className="game-section" aria-labelledby="games-edu">
+          <h2 id="games-edu" className="game-section-title">
+            {t('ひらめき・パズル')}
+          </h2>
+          <p className="game-section-lead">{t('ピタッと つりあう・はねかえる！ ちょっと あたまを つかう あそび')}</p>
+          <ul className="game-list">
+            {GAMES.filter((g) => g.eduFeatured || (filter === 'edu' && EDU_EXTRAS.has(g.id))).map((g) => (
+              <li key={g.id}>
+                <GameCard g={g} tag={g.tag} best={progress.best[g.id]} medal={progress.medals[g.id] ?? 0} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {show('adult') && (
       <section className="game-section" aria-labelledby="games-adult">

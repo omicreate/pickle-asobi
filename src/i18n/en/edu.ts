@@ -220,4 +220,23 @@ export default {
   どうメダル: 'Bronze',
   'メダルを 3こ あつめる（どう1・ぎん2・きん3）': 'Collect 3 medal points (Bronze 1, Silver 2, Gold 3)',
   'ちびっこは ライフ3つ、キッズは 2つ（おとしても かずは つづきから）。おとな・せんしゅは 1かい おとしたら おしまい。': 'Tiny has 3 lives and Easy has 2 (the count keeps going after a drop). Normal and Player end after 1 drop.',
+
+  // 案A：ホーム構成・ひらめき表現・保護者向け5つの力（2026-12-30）
+  'ひらめき': 'Puzzles',
+  'ひらめき・パズル': 'Puzzles & Brain',
+  'ピタッと つりあう・はねかえる！ ちょっと あたまを つかう あそび': 'Balance, bounce, and remember — playful brain teasers',
+  'つりあい': 'Balance',
+  'リズム': 'Rhythm',
+  'パズル': 'Puzzle',
+  'ピクルくん：「どれを のせたとき、いちばん まっすぐに ちかづいた？」': 'Pikuru: "Which piece brought it closest to level?"',
+  'ピクルくん：「ぎゃくから おぼえるとき、どうやって あたまの なかに しまった？」': 'Pikuru: "How did you remember the order backwards?"',
+  'ピクルくん：「かべに あてると、つぎは どっちの むきに とぶと おもった？」': 'Pikuru: "Which way did you expect it to bounce off the wall?"',
+  'ピクルくん：「いちばん まちがえそうに なった がまん ボールは どれ？」': 'Pikuru: "Which trap ball almost tricked you?"',
+  'ピクルくん：「ほんものの ピクルくんを みつける コツは どこだった？」': 'Pikuru: "What clue helped you spot the real Pikuru fastest?"',
+  'ピクルくん：「つづいた とき、ふたりで どんな タイミングで うちあった？」': 'Pikuru: "What rhythm helped you two keep the dink rally going?"',
+  'ピクルくん：「きょうの クイズで いちばん おどろいた ルールは どれ？」': 'Pikuru: "Which pickleball rule surprised you the most today?"',
+  'ピクルくん：「ピックルボールを みわける とき、どこを いちばん 見ていた？」': 'Pikuru: "What did you look for first to spot the real pickleball?"',
+  'あそびの なかで 育つ 5つの力 と 声かけの ヒント': '5 Thinking Skills Built Through Play & Chat Tips',
+  'お勉強っぽさを出さずに、ラリー・さがし絵・パズルで夢中になって遊ぶなかで「数のつりあい・空間の予測・記憶・切り替え・やりとり」が自然と育つように設計しています。あそびのあとに一言話すと、気づきがぐっと深まります。': 'Designed without a worksheet feel — rallies, visual searches, and puzzles naturally build balance, spatial prediction, working memory, rule-switching, and communication. A quick chat after play deepens what kids notice.',
+  'この端末の中だけの集計です（外には送りません）。': 'Counted only on this device (never sent anywhere).',
 }

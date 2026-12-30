@@ -36,7 +36,7 @@ await page.evaluate((count) => {
     <div style="position:relative;display:flex;flex-direction:column;gap:18px">
       <div style="align-self:flex-start;font-size:26px;font-weight:900;background:#1b1b3a;color:#d8ff2e;padding:4px 16px;border-radius:999px">親子・なかまで 1台を かこんで</div>
       <div style="font-size:74px;font-weight:900;line-height:1.05;color:#1b1b3a;text-shadow:4px 4px 0 #d8ff2e;white-space:nowrap">ピクルくんとあそぼ</div>
-      <div style="font-size:30px;font-weight:900;color:#1f4fff">知育・対戦ミニゲーム 厳選${count}本</div>
+      <div style="font-size:30px;font-weight:900;color:#1f4fff">対戦・ひらめきミニゲーム 厳選${count}本</div>
       <div style="display:flex;gap:14px;margin-top:6px">${icons}</div>
       <div style="font-size:22px;font-weight:700;color:#5a5a75">無料・登録不要・オフラインOK・英語対応</div>
     </div>`

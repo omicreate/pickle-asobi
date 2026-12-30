@@ -57,7 +57,7 @@ export interface GameInfo {
   wrap?: string
   /** ふたりで協力する（ホームのカードの影が きょうりょくの色になる） */
   coop?: boolean
-  /** ホームの「ちいく・ひらめき」に出す新知育ゲーム */
+  /** ホームの「ひらめき・パズル」に出すゲーム */
   eduFeatured?: boolean
 }
 
@@ -229,7 +229,7 @@ export const GAMES: GameInfo[] = [
     id: 'tenbin',
     title: t('ピクルくんの てんびん'),
     wrap: t('ピクルくんの|てんびん'),
-    tag: t('かず'),
+    tag: t('つりあい'),
     desc: t('ボールを のせて、ピタッと つりあわせよう'),
     face: 'think',
     howto: t('みぎの おさらに ボールを のせて、シーソーを まっすぐに しよう。うえの ボールを タップすると おろせるよ。'),
@@ -240,7 +240,7 @@ export const GAMES: GameInfo[] = [
     id: 'melody',
     title: t('まねっこ メロディ'),
     wrap: t('まねっこ|メロディ'),
-    tag: t('きおく'),
+    tag: t('リズム'),
     desc: t('ひかった おとの じゅんばんで タッチしよう'),
     face: 'ok',
     howto: t('ピクルくんが おとを ならした じゅんばんを おぼえて、おなじ じゅんで タッチしよう。ぎゃくや かがみの もんだいも あるよ。'),
@@ -251,7 +251,7 @@ export const GAMES: GameInfo[] = [
     id: 'bank',
     title: t('カクド パズル'),
     wrap: t('カクド|パズル'),
-    tag: t('くうかん'),
+    tag: t('パズル'),
     desc: t('かべに はねかえらせて まとに あてよう'),
     face: 'think',
     howto: t('パドルの むきを きめて ボールを うとう。かべに はねかえらせて、コーンを よけて まとに いれてね。'),

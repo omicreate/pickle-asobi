@@ -56,7 +56,7 @@ const paddles = (page: Page) => page.evaluate(() => (window as unknown as { __ra
 
 test('ホームから2人そろって「じゅんびOK」でラリーが始まる', async ({ page }) => {
   await open(page, './')
-  // ちいく・ひらめき4つ・ふたりで6つ・ひとりで6つ・おとなも むちゅう3つ・みんなで1つ = 20カード
+  // ひとりで6つ・ふたりで6つ・ひらめき・パズル4つ・おとなも むちゅう3つ・みんなで1つ = 20カード
   await expect(page.locator('.game-card')).toHaveCount(20)
   await page.locator('[data-game=rally]').click()
   await expect(page).toHaveURL(/#\/setup\/rally/)
@@ -669,8 +669,15 @@ test('計測のお知らせ：はじめてだけ出て、閉じると次から�
   await expect(page.getByRole('complementary', { name: '計測のお知らせ' })).toHaveCount(0)
 })
 
-test('ちいく・ひらめき：フィルタ・4ゲーム起動・おうちの方の5領域バランス', async ({ page }) => {
+test('ひらめき・パズル：フィルタ・4ゲーム起動・おうちの方の5領域バランス', async ({ page }) => {
   await open(page, './')
+  const y1 = (await page.locator('#games-1').boundingBox())!.y
+  const y2 = (await page.locator('#games-2').boundingBox())!.y
+  const yEdu = (await page.locator('#games-edu').boundingBox())!.y
+  const yAdult = (await page.locator('#games-adult').boundingBox())!.y
+  expect(y1).toBeLessThan(y2)
+  expect(y2).toBeLessThan(yEdu)
+  expect(yEdu).toBeLessThan(yAdult)
   const eduSec = page.locator('#games-edu').locator('..')
   for (const id of ['tenbin', 'melody', 'bank', 'abekobe']) {
     await expect(eduSec.locator(`[data-game=${id}]`)).toBeVisible()
