@@ -60,7 +60,26 @@
   font-size: var(--fs-body);
   font-weight: 900;
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.tb-hint-ico {
+  flex: none;
+}
+
+.tb-dock-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tb-undo-btn {
+  min-height: 48px;
+  font-size: var(--fs-body-l);
+  width: 100%;
 }
 
 .tb-hint.is-ok {
@@ -73,6 +92,7 @@
   width: 100%;
   max-width: 440px;
   height: 180px;
+  margin-top: 22px;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -132,6 +132,13 @@ export type TapResolution =
   | { kind: 'win'; winner: Side; reason: 'fast' | 'opponent-trap' }
   | { kind: 'wait' }
 
+export function cpuProfileFor(level: Level): { reactMs: number; missProb: number } {
+  if (level === 'chibi') return { reactMs: 1150, missProb: 0.18 }
+  if (level === 'kids') return { reactMs: 880, missProb: 0.12 }
+  if (level === 'otona') return { reactMs: 640, missProb: 0.06 }
+  return { reactMs: 470, missProb: 0.02 }
+}
+
 /** Go 時は pressDelay 加味で勝者判定、No-Go 時は押した側の相手がポイント獲得 */
 export function resolveAbekobeTap(
   round: AbekobeRound,

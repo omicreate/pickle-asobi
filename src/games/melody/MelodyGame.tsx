@@ -8,6 +8,8 @@ import { useFrame } from '../../core/loop'
 import type { Level } from '../../core/players'
 import { mulberry32 } from '../../core/rng'
 import { sfx, unlockAudio } from '../../core/sound'
+import { speak } from '../../core/speak'
+import { PHRASES } from '../../core/voiceLines'
 import { createZpd, touchGuardReady, zpdHit, zpdMiss } from '../../core/zpd'
 import { usePlay } from '../../shell/playContext'
 import { Result } from '../../ui/GameUI'
@@ -77,6 +79,7 @@ export function MelodyGame({ levels, paused, onRestart }: Props) {
   const [phase, setPhase] = useState<'demo' | 'input' | 'clear' | 'slip' | 'done'>('demo')
   const [litPad, setLitPad] = useState<number | null>(null)
   const [progress, setProgress] = useState(0)
+  const [combo, setCombo] = useState(0)
   const [inputElapsed, setInputElapsed] = useState(0)
   const [notice, setNotice] = useState<string | null>(null)
   const finishedRef = useRef(false)
@@ -117,6 +120,7 @@ export function MelodyGame({ levels, paused, onRestart }: Props) {
   )
 
   useEffect(() => {
+    speak(stage.rule === 'reverse' ? PHRASES.melodyReverse : stage.rule === 'mirror' ? PHRASES.melodyMirror : PHRASES.melodyForward)
     playDemo(stage, zpd.scaffold >= 1 ? 1.18 : 1)
     return clearTimers
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,10 +168,12 @@ export function MelodyGame({ levels, paused, onRestart }: Props) {
       sfx.chord()
       sfx.haptic(16)
       const nextCleared = cleared + 1
+      const nextCombo = combo + 1
       setCleared(nextCleared)
+      setCombo(nextCombo)
       setZpd((z) => zpdHit(z))
       setPhase('clear')
-      setNotice(t('バッチリ！'))
+      setNotice(nextCombo >= 2 ? t('バッチリ！ {0}れんぞく', [nextCombo]) : t('バッチリ！'))
       const tNext = window.setTimeout(() => {
         setNotice(null)
         if (nextCleared >= maxStages) {
@@ -185,6 +191,7 @@ export function MelodyGame({ levels, paused, onRestart }: Props) {
     sfx.poyon()
     sfx.haptic(12)
     setZpd((z) => zpdMiss(z))
+    setCombo(0)
     const nextLives = lives - 1
     setLives(nextLives)
     setPhase('slip')
@@ -237,7 +244,16 @@ export function MelodyGame({ levels, paused, onRestart }: Props) {
       <div className="ml-head">
         <PikuruCut art={phase === 'clear' ? 'ok' : phase === 'slip' ? 'oops' : 'think'} height={80} />
         <div className={`ml-rule ml-rule-${stage.rule}`} data-testid="melody-rule">
-          {notice ?? ruleLabel}
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="ml-rule-ico">
+            {stage.rule === 'reverse' ? (
+              <path d="M19 14H8a4 4 0 0 1 0-8h6M10 10l-4 4 4 4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            ) : stage.rule === 'mirror' ? (
+              <path d="M12 4v16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            )}
+          </svg>
+          <span>{notice ?? ruleLabel}</span>
         </div>
       </div>
 

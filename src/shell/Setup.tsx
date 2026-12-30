@@ -12,14 +12,15 @@ import { HowToSheet } from '../ui/HowToSheet'
 import { PaddleIcon, PaddlePicker } from '../ui/PaddleIcon'
 import type { PaddleLook } from '../ui/paddleArt'
 import { Pikuru } from '../ui/Pikuru'
+import { MiniDemo } from '../ui/MiniDemo'
 import { LevelIcon } from '../ui/UiIcons'
 import type { GameId, GameInfo } from './games'
 import { href } from './route'
 import './setup.css'
 import { t as tr } from '../i18n'
 
-/** 何点先取か（ラリーポイント制） */
-const TARGETS = [5, 7, 11]
+/** 何点先取か（3点でサクッと勝負も可） */
+const TARGETS = [3, 5, 7, 11]
 /** パドルを使うゲーム（パドルをえらぶボタンを出す） */
 const PADDLE_GAMES: GameId[] = ['rally', 'dink', 'air']
 /** まんなかの帯の ひとこと */
@@ -41,6 +42,9 @@ export function Setup({ game }: { game: GameInfo }) {
 
   useEffect(() => {
     speak(game.howto)
+    if (game.id === 'abekobe' && getSettings().abekobeSolo) {
+      setSettings({ abekobeSolo: false })
+    }
   }, [game])
 
   useEffect(() => {
@@ -160,9 +164,22 @@ export function Setup({ game }: { game: GameInfo }) {
               </button>
             ))}
           </div>
+        ) : game.id === 'abekobe' ? (
+          <button
+            className="btn btn-small btn-go"
+            data-testid="abekobe-solo-btn"
+            onClick={() => {
+              unlockAudio()
+              setSettings({ abekobeSolo: true })
+              location.hash = href('play', 'abekobe')
+            }}
+          >
+            {tr('ひとりで ピクルくんと')}
+          </button>
         ) : (
           <div className="setup-mid-note">
-            <Pikuru face={game.face} size={40} />
+            <MiniDemo game={game.id} compact />
+            <Pikuru face={game.face} size={34} />
             {MID_NOTE[game.id] ?? tr('レベルに あわせた もんだいが でるよ')}
           </div>
         )}

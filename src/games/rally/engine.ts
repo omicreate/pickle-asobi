@@ -7,7 +7,7 @@ import { LEVEL_INFO, other } from '../../core/players'
 import type { Level, Side } from '../../core/players'
 import { COURT, inKitchen, serveHalf, toNet } from './court'
 import { assistShift, contact, HIT_Z, launch, planShot, powerFromSwing, stepBall } from './physics'
-import type { Ball, Paddle, Vec } from './physics'
+import type { Ball, Paddle, ShotKind, Vec } from './physics'
 import { judgeBounce, judgeHit } from './rules'
 import type { Fault, RallyState, RuleMode } from './rules'
 import { feedLanding, inZone, makeZone, SHOTS } from './targets'
@@ -42,7 +42,7 @@ export type EngineEvent =
   | { type: 'countdown'; n: number }
   | { type: 'serve'; server: Side }
   /** swing：ネットへ向けて振った速さ（m/s。振りメーター用。自動サーブは 0） */
-  | { type: 'hit'; side: Side; power: number; swing: number }
+  | { type: 'hit'; side: Side; power: number; swing: number; shotKind: ShotKind }
   | { type: 'bounce' }
   /** ラリーが終わった。scored=false はサイドアウト（点は入らず、サーブが winner に移る） */
   | { type: 'point'; fault: Fault; winner: Side; scored: boolean }
@@ -78,6 +78,10 @@ export const IMPACT_TIME = 0.22
 export interface HitFx {
   /** 最後に打った球の強さ（0〜1.4）。強いほど残像が長く濃い */
   power: number
+  /** 最後に打った球種（軌跡の色とバッジに使う） */
+  kind: ShotKind
+  /** 球種バッジの表示残り時間（秒） */
+  labelT: number
   /** 打った瞬間の光（場所・強さ・残り時間） */
   impact: { x: number; y: number; power: number; t: number } | null
 }
@@ -128,7 +132,7 @@ export class RallyEngine {
   /** 見た目：球の残像（新しい順ではなく古い順） */
   trail: { x: number; y: number; z: number }[] = []
   /** 見た目：打った強さ */
-  fx: HitFx = { power: 0, impact: null }
+  fx: HitFx = { power: 0, kind: 'drive', labelT: 0, impact: null }
   private readonly rand: () => number
   private serveWait = 0
   private now = 0
@@ -204,7 +208,7 @@ export class RallyEngine {
     const at = feedLanding(this.opts.levels[0], zone, this.rand)
     this.ball = { x: MACHINE.x + (this.rand() - 0.5) * 2, y: MACHINE.y, z: MACHINE.z, vx: 0, vy: 0, vz: 0, bounces: 0, timeScale: 1 }
     launch(this.ball, at, 1.5, this.levelOf(0).ballSpeed)
-    this.fx = { power: 0, impact: null }
+    this.fx = { power: 0, kind: 'drive', labelT: 0, impact: null }
     this.trail = []
     // 3球目ドロップの練習：送った球を「リターン（2球目）」とみなし、下の人の球は3球目になる
     this.state = { lastHitter: 1, shot: zone.thirdShot ? 1 : 3, bounces: 0, serverX: this.ball.x }
@@ -233,21 +237,22 @@ export class RallyEngine {
   }
 
   /** 打った瞬間の見た目を記録する（強さで残像・光・振りの大きさが変わる） */
-  private markHit(power: number, x: number, y: number): void {
-    this.fx = { power, impact: { x, y, power, t: IMPACT_TIME } }
+  private markHit(power: number, x: number, y: number, kind: ShotKind = 'drive'): void {
+    this.fx = { power, kind, labelT: kind === 'drive' ? 0.55 : 0.9, impact: { x, y, power, t: IMPACT_TIME } }
     this.trail = []
   }
 
-  private doServe(power: number, swingX: number): void {
+  private doServe(power: number, swingX: number): ShotKind {
     const side = this.server
     const lv = this.levelOf(side)
     const dink = this.opts.kind === 'dink'
-    const shot = planShot(this.ball, side, dink ? 0 : power, 0, swingX, { keepIn: lv.keepIn || dink, serve: !dink, soft: dink })
+    const shot = planShot(this.ball, side, dink ? 0 : power, 0, swingX, { keepIn: lv.keepIn || dink, serve: !dink, soft: dink, fromZ: this.ball.z })
     launch(this.ball, shot.target, shot.T, this.levelOf(other(side)).ballSpeed)
     this.state = { lastHitter: side, shot: 0, bounces: 0, serverX: this.ball.x }
     this.phase = 'play'
     this.swingT[side] = SWING_TIME
-    this.markHit(dink ? 0 : power, this.ball.x, this.ball.y)
+    this.markHit(dink ? 0 : power, this.ball.x, this.ball.y, shot.kind)
+    return shot.kind
   }
 
   step(dt: number): EngineEvent[] {
@@ -311,11 +316,11 @@ export class RallyEngine {
         const auto = this.opts.kind === 'dink' ? 1.6 : lv.keepIn ? 3 : Infinity
         if (this.serveWait > 0.35 && vNet > SERVE_SWING) {
           const power = powerFromSwing(vNet)
-          this.doServe(power, sw.x)
-          ev.push({ type: 'hit', side: this.server, power, swing: vNet })
+          const shotKind = this.doServe(power, sw.x)
+          ev.push({ type: 'hit', side: this.server, power, swing: vNet, shotKind })
         } else if (this.serveWait > auto) {
-          this.doServe(0.45, 0)
-          ev.push({ type: 'hit', side: this.server, power: 0.4, swing: 0 })
+          const shotKind = this.doServe(0.45, 0)
+          ev.push({ type: 'hit', side: this.server, power: 0.4, swing: 0, shotKind })
         }
         break
       }
@@ -345,6 +350,7 @@ export class RallyEngine {
       im.t -= dt
       if (im.t <= 0) this.fx.impact = null
     }
+    if (this.fx.labelT > 0) this.fx.labelT = Math.max(0, this.fx.labelT - dt)
   }
 
   private stepPlay(dt: number, prevPaddles: Vec[], swings: Vec[], ev: EngineEvent[]): void {
@@ -409,14 +415,14 @@ export class RallyEngine {
         const dink = this.opts.kind === 'dink'
         const power = powerFromSwing(sw.y * toNet(side), dink)
         // ディンクは協力ゲームなので外には出さない（強すぎたら「つよすぎ」になるだけ）
-        const shot = planShot(this.ball, side, power, off, sw.x, { keepIn: lv.keepIn || dink, soft: dink })
-        this.markHit(power, this.ball.x, this.ball.y)
+        const shot = planShot(this.ball, side, power, off, sw.x, { keepIn: lv.keepIn || dink, soft: dink, fromZ: this.ball.z })
+        this.markHit(power, this.ball.x, this.ball.y, shot.kind)
         this.ball.z = Math.max(this.ball.z, 0.35)
         launch(this.ball, shot.target, shot.T, this.levelOf(other(side)).ballSpeed)
         this.state = { ...this.state, lastHitter: side, shot: this.state.shot + 1, bounces: 0 }
         this.swingT[side] = SWING_TIME
         this.head[side] = off * (p.width / 2)
-        ev.push({ type: 'hit', side, power, swing: Math.max(0, sw.y * toNet(side)) })
+        ev.push({ type: 'hit', side, power, swing: Math.max(0, sw.y * toNet(side)), shotKind: shot.kind })
         break
       }
 

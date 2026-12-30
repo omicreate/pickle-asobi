@@ -24,6 +24,7 @@ import { mulberry32 } from '../../core/rng'
 import { usePlay } from '../../shell/playContext'
 import { href } from '../../shell/route'
 import { Cpu, CPU_SKILL } from './cpu'
+import type { CpuStyle } from './cpu'
 import { drawRally, makeView, toWorld } from './draw'
 import { RallyEngine } from './engine'
 import type { Kind, Scoring, ShotMiss } from './engine'
@@ -41,6 +42,7 @@ interface Props {
   scoring?: Scoring
   /** 上の人をピクルくん（コンピューター）にする */
   cpu?: boolean
+  cpuStyle?: CpuStyle
   paused: boolean
   onRestart: () => void
 }
@@ -60,7 +62,7 @@ const MISS_TEXT: Record<ShotMiss, { title: string; sub: string }> = {
   'two-bounce': { title: t('2バウンドルール！'), sub: t('3きゅうめは 1かい はねてから うつ') },
 }
 
-export function RallyGame({ kind, levels, mode, target, scoring, cpu = false, paused, onRestart }: Props) {
+export function RallyGame({ kind, levels, mode, target, scoring, cpu = false, cpuStyle = 'balance', paused, onRestart }: Props) {
   const stage = useStage()
   const play = usePlay()
   // じゅんばんモード（ねらってショット）：みんな同じ球の並び
@@ -71,8 +73,8 @@ export function RallyGame({ kind, levels, mode, target, scoring, cpu = false, pa
     () => new RallyEngine({ kind, mode, levels, target, scoring, cpu: cpu ? 1 : undefined, rand: contest ? mulberry32(contest.seed) : undefined }),
     [kind, mode, levels, target, scoring, cpu, contest],
   )
-  const pikuru = useMemo(() => (cpu ? new Cpu(1, CPU_SKILL[levels[1]]) : null), [cpu, levels])
-  const view = useMemo(() => makeView(stage.w, stage.h, kind === 'target' ? 1.3 : 0), [stage.w, stage.h, kind])
+  const pikuru = useMemo(() => (cpu ? new Cpu(1, CPU_SKILL[levels[1]], Math.random, cpuStyle) : null), [cpu, levels, cpuStyle])
+  const view = useMemo(() => makeView(stage.w, stage.h, kind === 'target' ? 1.3 : 0, solo ? 0.11 : 0), [stage.w, stage.h, kind, solo])
   const pointers = useRef(new Map<number, Side>())
   const owner = useRef<[number | null, number | null]>([null, null])
   const noticeTimer = useRef(0)
@@ -173,8 +175,10 @@ export function RallyGame({ kind, levels, mode, target, scoring, cpu = false, pa
               setShots((s) => ({ ...s, index: ev.index, label: ev.zone.label }))
               break
             case 'hit':
-              sfx.hit(ev.power)
-              if (!reduceMotion && ev.power > 0.3) hitStopRef.current = ev.power > 0.85 ? 0.058 : 0.032
+              sfx.hit(ev.shotKind === 'smash' ? Math.max(ev.power, 1.05) : ev.power)
+              if (!reduceMotion && ev.power > 0.3) {
+                hitStopRef.current = ev.shotKind === 'smash' ? 0.075 : ev.shotKind === 'drive' && ev.power > 0.62 ? 0.045 : ev.power > 0.85 ? 0.058 : 0.032
+              }
             if (meter && ev.side === 0 && ev.swing > 0) setSwings((r) => [{ px: ev.swing * view.scale, ms: ev.swing, power: ev.power, serve: engine.state.shot === 0 }, ...r].slice(0, 8))
             if (kind === 'versus') {
               const n = rallyRef.current.now + 1

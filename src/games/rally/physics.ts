@@ -45,6 +45,8 @@ export interface Vec {
   y: number
 }
 
+export type ShotKind = 'dink' | 'drop' | 'drive' | 'lob' | 'smash'
+
 export interface ShotOptions {
   /** 外に出ないように落とす場所を寄せる（小さい子） */
   keepIn: boolean
@@ -52,6 +54,8 @@ export interface ShotOptions {
   serve?: boolean
   /** ディンクのゲーム：全体に弱めにする */
   soft?: boolean
+  /** 打点の高さ（m）。高い浮き球を強く叩くとスマッシュになる */
+  fromZ?: number
 }
 
 export interface Shot {
@@ -60,6 +64,8 @@ export interface Shot {
   T: number
   /** 0〜1.4 の強さ（1を超えると外に出うる） */
   power: number
+  /** 自動判定された球種（ボタン追加ゼロ・指1本操作のまま） */
+  kind: ShotKind
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -125,14 +131,33 @@ export function planShot(from: Vec, hitter: Side, power: number, offset: number,
   }
 
   const ty = COURT.NET_Y + dir * depth
-  // 強いほど速く、低く飛ぶ。ディンクはゆっくり山なり
-  // 思いきり振った球（ドライブ）は、さらにもう一段速くする（2026-10 omi「はやいやつはもっと早くても」）
+  const fromZ = opts.fromZ ?? HIT_Z
+  const distNet = Math.abs(from.y - COURT.NET_Y)
+
+  // 指1本操作のまま、位置・高さ・振る強さから自然なピックルボール球種を決める
+  let kind: ShotKind
+  if (opts.soft || (!opts.serve && distNet <= COURT.KITCHEN + 1.5 && power < 0.36)) {
+    kind = 'dink'
+  } else if (!opts.serve && fromZ >= 1.08 && power >= 0.55) {
+    kind = 'smash'
+  } else if (!opts.serve && power < 0.38) {
+    kind = 'drop'
+  } else if (!opts.serve && Math.abs(offset) > 0.72 && power >= 0.38 && power < 0.62) {
+    kind = 'lob'
+  } else {
+    kind = 'drive'
+  }
+
+  // 強いほど速く、低く飛ぶ。ディンクはゆっくり山なり、ロブは高く、スマッシュは鋭く突き刺さる
   const drive = opts.soft ? 0 : clamp((power - DRIVE_FROM) / 0.6, 0, 1)
   p = Math.min(p, 1)
   let T = 1.55 - 0.8 * p - DRIVE_EXTRA * drive
-  if (opts.soft) T += 0.25
+  if (kind === 'dink') T = opts.soft ? T + 0.25 : Math.max(T, 1.35)
+  if (kind === 'drop') T = Math.max(T, 1.45)
+  if (kind === 'lob') T = Math.max(T, 1.75)
+  if (kind === 'smash') T = Math.max(0.48, T * 0.72)
   if (opts.serve) T += 0.15
-  return { target: { x: tx, y: ty }, T, power }
+  return { target: { x: tx, y: ty }, T, power, kind }
 }
 
 /** 打点から落下点まで T 秒で届く速度を決める。ネットにかからないよう、必要なら山なりにする */

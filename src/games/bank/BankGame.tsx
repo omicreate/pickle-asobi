@@ -8,11 +8,14 @@ import { useFrame } from '../../core/loop'
 import type { Level } from '../../core/players'
 import { mulberry32 } from '../../core/rng'
 import { sfx, unlockAudio } from '../../core/sound'
+import { speak } from '../../core/speak'
+import { PHRASES } from '../../core/voiceLines'
 import { createZpd, zpdHit, zpdMiss } from '../../core/zpd'
 import { usePlay } from '../../shell/playContext'
 import { Result } from '../../ui/GameUI'
 import {
   aimPreviewPoints,
+  aimPreviewWithBounce,
   bankScore,
   CONTEST_STAGES,
   COURT_H,
@@ -25,6 +28,7 @@ import {
   segmentLength,
   SHOOTER_X,
   SHOOTER_Y,
+  snapAngleForTarget,
   STAGES,
   traceBankShot,
   WALL_LEFT,
@@ -67,7 +71,10 @@ export function BankGame({ levels, paused, onRestart }: Props) {
   const finishedRef = useRef(false)
   const timerRef = useRef(0)
 
-  useEffect(() => () => window.clearTimeout(timerRef.current), [])
+  useEffect(() => {
+    speak(PHRASES.bankStart)
+    return () => window.clearTimeout(timerRef.current)
+  }, [])
 
   useEffect(() => {
     if (import.meta.env.DEV) {
@@ -129,6 +136,7 @@ export function BankGame({ levels, paused, onRestart }: Props) {
         setPhase('hit')
         sfx.chord()
         sfx.haptic(16)
+        speak(PHRASES.bankHit)
         setToast(t('ナイス バンク！ +{0}てん', [gained]))
         timerRef.current = window.setTimeout(() => advanceStage(ns), 1200)
       } else {
@@ -181,7 +189,8 @@ export function BankGame({ levels, paused, onRestart }: Props) {
     const y = ((clientY - rect.top) / rect.height) * COURT_H
     if (y >= SHOOTER_Y - 4) return
     const deg = (Math.atan2(x - SHOOTER_X, SHOOTER_Y - y) * 180) / Math.PI
-    setAngle(Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, Math.round(deg))))
+    const snapRange = level === 'chibi' ? 4 : level === 'kids' ? 2.5 : 0
+    setAngle(snapAngleForTarget(stage, deg, orients, snapRange))
   }
 
   if (phase === 'done') {
@@ -198,7 +207,10 @@ export function BankGame({ levels, paused, onRestart }: Props) {
   }
 
   const guideLen = stage.guideLen + zpd.scaffold * 16
-  const guidePts = aimPreviewPoints(angle, guideLen)
+  const showBounceGuide = level === 'chibi' || level === 'kids' || zpd.scaffold >= 1
+  const guidePts = showBounceGuide
+    ? aimPreviewWithBounce(stage, angle, orients, Math.max(92, guideLen + 52))
+    : aimPreviewPoints(angle, guideLen)
 
   return (
     <div className="bk-wrap" data-testid="bank-game">
@@ -318,7 +330,7 @@ export function BankGame({ levels, paused, onRestart }: Props) {
           onClick={() => {
             unlockAudio()
             sfx.tick()
-            setAngle((a) => Math.max(-MAX_ANGLE, a - 4))
+            setAngle((a) => Math.max(-MAX_ANGLE, a - 2))
           }}
         >
           ◀
@@ -340,7 +352,7 @@ export function BankGame({ levels, paused, onRestart }: Props) {
           onClick={() => {
             unlockAudio()
             sfx.tick()
-            setAngle((a) => Math.min(MAX_ANGLE, a + 4))
+            setAngle((a) => Math.min(MAX_ANGLE, a + 2))
           }}
         >
           ▶

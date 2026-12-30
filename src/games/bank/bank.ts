@@ -243,6 +243,54 @@ export function aimPreviewPoints(angleDeg: number, len: number): Point[] {
   ]
 }
 
+/** 1バウンド反射まで含めたガイド点線（幼児〜低学年・ZPD補助用） */
+export function aimPreviewWithBounce(
+  stage: Pick<BankStage, 'target' | 'blockers' | 'reflectors'>,
+  angleDeg: number,
+  orients: (0 | 1)[],
+  maxLen: number,
+): Point[] {
+  const trace = traceBankShot(stage, angleDeg, orients, 1)
+  const out: Point[] = [trace.points[0]]
+  let remain = maxLen
+  for (let i = 1; i < trace.points.length && remain > 0; i++) {
+    const a = trace.points[i - 1]
+    const b = trace.points[i]
+    const len = Math.hypot(b.x - a.x, b.y - a.y)
+    if (len <= remain) {
+      out.push(b)
+      remain -= len
+    } else {
+      const f = remain / len
+      out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f })
+      remain = 0
+    }
+  }
+  return out
+}
+
+/** やさしい角度マグネット補助：近くにターゲットへ入る角度があればスナップする */
+export function snapAngleForTarget(
+  stage: Pick<BankStage, 'target' | 'blockers' | 'reflectors'>,
+  angleDeg: number,
+  orients: (0 | 1)[],
+  snapRange: number,
+): number {
+  const clamped = Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, Math.round(angleDeg)))
+  if (snapRange <= 0) return clamped
+  const step = 2
+  const maxOffset = Math.floor(snapRange / step) * step
+  if (maxOffset < 0) return clamped
+  for (let off = 0; off <= maxOffset; off += step) {
+    for (const sign of off === 0 ? [1] : [-1, 1]) {
+      const cand = Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, clamped + sign * off))
+      const res = traceBankShot(stage, cand, orients, 4)
+      if (res.hitTarget && res.bounces >= 1) return cand
+    }
+  }
+  return clamped
+}
+
 /** 点が障害物に重ならないか検査 */
 export function segmentLength(pts: Point[]): number {
   let total = 0

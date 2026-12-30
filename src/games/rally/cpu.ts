@@ -10,6 +10,8 @@ import type { RallyEngine } from './engine'
 import { REACH_Z, stepBall, swingForPower } from './physics'
 import type { Ball } from './physics'
 
+export type CpuStyle = 'balance' | 'dink' | 'attack'
+
 export interface CpuSkill {
   /** 球の向きが変わってから動き出すまで（秒） */
   react: number
@@ -25,6 +27,23 @@ export interface CpuSkill {
   depth: number
   /** わざと届かない（空振りする）割合。小さい子が相手でも点が取れるように */
   whiff: number
+}
+
+export function styledSkill(base: CpuSkill, style: CpuStyle = 'balance'): CpuSkill {
+  if (style === 'dink') {
+    return {
+      ...base,
+      depth: Math.max(COURT.KITCHEN + 0.65, Math.min(base.depth, 3.6)),
+      swing: [Math.max(0, base.swing[0] * 0.5), Math.min(0.42, base.swing[1] * 0.65)],
+    }
+  }
+  if (style === 'attack') {
+    return {
+      ...base,
+      swing: [Math.min(0.95, base.swing[0] + 0.14), Math.min(1.08, base.swing[1] + 0.16)],
+    }
+  }
+  return base
 }
 
 export const CPU_SKILL: Record<Level, CpuSkill> = {
@@ -90,6 +109,7 @@ export function planHit(e: RallyEngine, side: Side, homeY: number, judgeOut: boo
 export class Cpu {
   readonly side: Side
   readonly skill: CpuSkill
+  readonly style: CpuStyle
   private readonly rand: () => number
   private fx: number
   private fy: number
@@ -100,17 +120,23 @@ export class Cpu {
   private swingV = 0
   private serveT = 0
 
-  constructor(side: Side, skill: CpuSkill, rand: () => number = Math.random) {
+  constructor(side: Side, skill: CpuSkill, rand: () => number = Math.random, style: CpuStyle = 'balance') {
     this.side = side
-    this.skill = skill
+    this.skill = style === 'balance' ? skill : styledSkill(skill, style)
+    this.style = style
     this.rand = rand
     this.fx = COURT.W / 2
     this.fy = this.homeY() - toNet(side) * FINGER_LEAD
   }
 
-  /** 構える位置（パドルの y） */
-  private homeY(): number {
-    return COURT.NET_Y - toNet(this.side) * this.skill.depth
+  /** 構える位置（パドルの y）。2バウンド解消後はキッチン外側の安全位置へ自然に詰める */
+  private homeY(e?: RallyEngine): number {
+    let d = this.skill.depth
+    if (e && e.phase === 'play' && e.state.shot >= 2) {
+      if (this.style === 'dink') d = Math.max(COURT.KITCHEN + 0.65, Math.min(d, 3.3))
+      else if (this.skill.judgeOut && this.style === 'balance' && e.state.shot >= 4) d = Math.max(COURT.KITCHEN + 0.85, d - 1.2)
+    }
+    return COURT.NET_Y - toNet(this.side) * d
   }
 
   private moveToward(x: number, y: number, dt: number): void {
@@ -129,7 +155,7 @@ export class Cpu {
 
   update(e: RallyEngine, dt: number): void {
     const s = toNet(this.side)
-    const home = this.homeY()
+    const home = this.homeY(e)
 
     // サーブ：構えてから少し待って、ネットへ向けて振る（振り終わっても出なければ構え直す）
     if (e.phase === 'serve' && e.server === this.side) {
@@ -168,8 +194,9 @@ export class Cpu {
         this.moveToward(plan.x + this.err, plan.y - s * FINGER_LEAD, dt)
       }
     } else if (e.phase === 'play' && e.state.lastHitter === this.side) {
-      // 打ったあとは構える位置へ戻る
-      this.moveToward(COURT.W / 2, home - s * FINGER_LEAD, dt)
+      // 角度二等分線寄りへ戻る（本物のポジショニング）
+      const targetX = COURT.W / 2 + (e.ball.x - COURT.W / 2) * 0.2
+      this.moveToward(targetX, home - s * FINGER_LEAD, dt)
     }
     e.setFinger(this.side, true, this.fx, this.fy)
   }

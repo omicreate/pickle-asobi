@@ -48,9 +48,9 @@ export const LEVEL_INFO: Record<Level, LevelInfo> = {
     quizMax: 1,
   },
   kids: {
-    label: t('キッズ'),
+    label: t('やさしい'),
     mark: '🧒',
-    hint: t('しょうがくせい'),
+    hint: t('はじめて・低学年'),
     paddleWidth: 2.0,
     ballSpeed: 0.6,
     assist: 0.2,
@@ -61,9 +61,9 @@ export const LEVEL_INFO: Record<Level, LevelInfo> = {
     quizMax: 2,
   },
   otona: {
-    label: t('おとな'),
+    label: t('ふつう'),
     mark: '🧑',
-    hint: t('はじめての人'),
+    hint: t('小中学生・なれたら'),
     paddleWidth: 1.4,
     ballSpeed: 0.8,
     assist: 0,
@@ -76,7 +76,7 @@ export const LEVEL_INFO: Record<Level, LevelInfo> = {
   senshu: {
     label: t('せんしゅ'),
     mark: '🏆',
-    hint: t('ピックルボールをしている人'),
+    hint: t('本気チャレンジ'),
     paddleWidth: 1.1,
     ballSpeed: 0.95,
     assist: 0,

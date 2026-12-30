@@ -1,18 +1,19 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { stopSpeaking } from './core/speak'
-import { NiseGame } from './games/nise/NiseGame'
-import { Collection } from './shell/Collection'
 import { gameById, LEGACY_GAME_REDIRECT } from './shell/games'
 import { Home } from './shell/Home'
-import { Install } from './shell/Install'
-import { Parents } from './shell/Parents'
-import { Party } from './shell/party/Party'
-import { Play } from './shell/Play'
 import { PrivacyNotice } from './shell/PrivacyNotice'
-import { Records } from './shell/Records'
 import { href, useRoute } from './shell/route'
 import { Setup } from './shell/Setup'
 import { SoloSetup } from './shell/SoloSetup'
+
+const NiseGame = lazy(() => import('./games/nise/NiseGame').then((m) => ({ default: m.NiseGame })))
+const Collection = lazy(() => import('./shell/Collection').then((m) => ({ default: m.Collection })))
+const Records = lazy(() => import('./shell/Records').then((m) => ({ default: m.Records })))
+const Parents = lazy(() => import('./shell/Parents').then((m) => ({ default: m.Parents })))
+const Install = lazy(() => import('./shell/Install').then((m) => ({ default: m.Install })))
+const Party = lazy(() => import('./shell/party/Party').then((m) => ({ default: m.Party })))
+const Play = lazy(() => import('./shell/Play').then((m) => ({ default: m.Play })))
 
 // 開発用の確認ページ（本番のビルドには入らない）
 const DevWear = import.meta.env.DEV ? lazy(() => import('./shell/DevWear')) : null
@@ -35,14 +36,56 @@ export default function App() {
   useEffect(() => stopSpeaking, [page, activeId])
 
   // みんなで遊ぶゲームは、準備から結果まで1つの画面
-  if ((page === 'setup' || page === 'play') && game?.id === 'nise') return <NiseGame />
+  if ((page === 'setup' || page === 'play') && game?.id === 'nise') {
+    return (
+      <Suspense fallback={null}>
+        <NiseGame />
+      </Suspense>
+    )
+  }
   if (page === 'setup' && game) return game.players === 1 ? <SoloSetup key={game.id} game={game} /> : <Setup key={game.id} game={game} />
-  if (page === 'play' && game) return <Play key={game.id} game={game.id} />
-  if (page === 'collection') return <Collection />
-  if (page === 'records') return <Records />
-  if (page === 'parents') return <Parents />
-  if (page === 'install') return <Install />
-  if (page === 'party') return <Party key={activeId ?? ''} fixed={game?.party ? game.id : undefined} />
+  if (page === 'play' && game) {
+    return (
+      <Suspense fallback={null}>
+        <Play key={game.id} game={game.id} />
+      </Suspense>
+    )
+  }
+  if (page === 'collection') {
+    return (
+      <Suspense fallback={null}>
+        <Collection />
+      </Suspense>
+    )
+  }
+  if (page === 'records') {
+    return (
+      <Suspense fallback={null}>
+        <Records />
+      </Suspense>
+    )
+  }
+  if (page === 'parents') {
+    return (
+      <Suspense fallback={null}>
+        <Parents />
+      </Suspense>
+    )
+  }
+  if (page === 'install') {
+    return (
+      <Suspense fallback={null}>
+        <Install />
+      </Suspense>
+    )
+  }
+  if (page === 'party') {
+    return (
+      <Suspense fallback={null}>
+        <Party key={activeId ?? ''} fixed={game?.party ? game.id : undefined} />
+      </Suspense>
+    )
+  }
   if (DevGuide && page === 'dev' && id === 'guide')
     return (
       <Suspense>

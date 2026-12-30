@@ -206,7 +206,7 @@ test('ひとりで：ピクルくんジャンプは、タップで3段まで跳�
   const canvas = page.getByTestId('jump-canvas')
   await expect(canvas).toBeVisible()
   // 走り出すのを待ってから、すばやく4回タップ
-  await page.waitForTimeout(2600)
+  await page.waitForTimeout(3000)
   for (let i = 0; i < 4; i++) {
     await canvas.dispatchEvent('pointerdown')
     await page.waitForTimeout(60)
@@ -339,10 +339,12 @@ test.describe('きねんカードの保存：iPhone は「写真に保存」（�
       })
     })
     await open(page, './#/play/lift')
+    await expect(page.getByTestId('lift-canvas')).toBeVisible()
+    await page.waitForFunction(() => !!(window as unknown as { __lift?: unknown }).__lift)
     await page.evaluate(() => {
       const s = (window as unknown as { __lift: { lives: number; paddle: { x: number; y: number } } }).__lift
-    // キッズは 落としても もう1回できるので、この確かめでは 1回で おしまいにする
-    s.lives = 1
+      // キッズは 落としても もう1回できるので、この確かめでは 1回で おしまいにする
+      s.lives = 1
       s.paddle.x = 90
       s.paddle.y = 140
     })
@@ -420,10 +422,10 @@ test('ラインぎわ ストップ：タップで自分のボールだけが止�
 
 test('リアクション ボレー：早く押すとフライング。球が出てから押すと時間がのこる', async ({ page }) => {
   await open(page, './#/play/reaction')
-  await page.waitForFunction(() => (window as unknown as { __rx: { phase: string } }).__rx.phase === 'wait', undefined, { timeout: 6_000 })
+  await page.waitForFunction(() => (window as unknown as { __rx?: { phase: string } }).__rx?.phase === 'wait', undefined, { timeout: 8_000 })
   await page.getByTestId('rx-area').dispatchEvent('pointerdown')
   await expect(page.getByText('フライング！')).toBeVisible()
-  await page.waitForFunction(() => (window as unknown as { __rx: { phase: string } }).__rx.phase === 'go', undefined, { timeout: 10_000 })
+  await page.waitForFunction(() => (window as unknown as { __rx?: { phase: string } }).__rx?.phase === 'go', undefined, { timeout: 10_000 })
   await page.getByTestId('rx-area').dispatchEvent('pointerdown')
   const res = await dev<number[]>(page, '__rx', 's.results')
   expect(res[0]).toBe(1000)
@@ -747,6 +749,26 @@ test('ちいく・ひらめき：フィルタ・4ゲーム起動・おうちの�
   await expect(page.getByTestId('abekobe-game')).toBeVisible()
   await expect(page.getByTestId('ab-side-0')).toBeVisible()
   await expect(page.getByTestId('ab-side-1')).toBeVisible()
+
+  // 準備画面の3秒ミニ実演＆1人版あべこべ（vs ピクルくん）
+  await open(page, './#/setup/abekobe', ['kids', 'kids'])
+  await expect(page.getByTestId('abekobe-solo-btn')).toBeVisible()
+  await page.getByTestId('abekobe-solo-btn').click()
+  await expect(page).toHaveURL(/#\/play\/abekobe/)
+  await expect(page.getByTestId('ab-solo-score')).toBeVisible()
+  await expect(page.getByTestId('ab-side-0')).toBeVisible()
+  await expect(page.getByTestId('ab-side-1')).toHaveCount(0)
+
+  // てんびん：1つもどすボタンが使える
+  await open(page, './#/play/tenbin', ['chibi', 'chibi'])
+  await expect(page.getByTestId('tenbin-undo')).toBeDisabled()
+
+  // ピクルくん準備画面：MiniDemoとタイプ選択・新レベル表記
+  await open(page, './#/setup/pikuru', ['kids', 'kids'])
+  await expect(page.locator('.mini-demo[data-demo=pikuru]')).toBeVisible()
+  await expect(page.getByTestId('pikuru-style-dink')).toBeVisible()
+  await expect(page.locator('[data-level=kids]')).toContainText('やさしい')
+  await expect(page.locator('[data-level=otona]')).toContainText('ふつう')
 })
 
 test('計測のお知らせ：「送らない」を選ぶと設定に残る', async ({ page }) => {

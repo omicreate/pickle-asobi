@@ -45,7 +45,7 @@ describe('まねっこ メロディ（純粋エンジン）', () => {
         expect(mirrorCount).toBe(0)
       }
       if (lv === 'kids' || lv === 'otona') {
-        expect(reverseCount).toBeGreaterThan(500)
+        expect(reverseCount).toBeGreaterThan(200)
       }
       if (lv === 'senshu') {
         expect(mirrorCount).toBeGreaterThan(500)

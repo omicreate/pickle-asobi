@@ -150,7 +150,12 @@ describe('じこベストと メダル', () => {
     expect(isBetter('jump', 40, 50)).toBe(false)
     expect(nextGoal('jump', 60)).toEqual({ medal: 2, need: 150 })
     expect(nextGoal('jump', 400)).toBeNull()
-    expect(recordText('pikuru', pikuruValue('otona'))).toBe('おとなで かった')
+    expect(recordText('pikuru', pikuruValue('otona'))).toBe('ふつうで かった')
+    expect(medalFor('sagasu', 65000)).toBe(0)
+    expect(medalFor('sagasu', 55000)).toBe(1)
+    expect(medalFor('sagasu', 35000)).toBe(2)
+    expect(medalFor('sagasu', 20000)).toBe(3)
+    expect(recordText('sagasu', 24300)).toBe('24.3びょう')
   })
 
   it('ひとりで遊んだ記録だけ じこベストに。メダルを とると ほし（きんは2こ）。とびこえたメダルの分も もらえる', () => {

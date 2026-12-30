@@ -61,6 +61,13 @@
   font-size: var(--fs-body-l);
   font-weight: 900;
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ml-rule-ico {
+  flex: none;
 }
 
 .ml-rule-reverse {

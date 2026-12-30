@@ -82,7 +82,7 @@ export function makeMelodyStage(level: Level, stage: number, rng: () => number):
           : Math.min(10, 3 + Math.ceil(stage * 0.8))
 
   let rule: MelodyRule = 'forward'
-  if (level === 'kids' && stage >= 3) {
+  if (level === 'kids' && stage >= 5) {
     rule = stage % 2 === 1 ? 'reverse' : 'forward'
   } else if (level === 'otona' && stage >= 2) {
     rule = stage % 2 === 0 ? 'reverse' : 'forward'

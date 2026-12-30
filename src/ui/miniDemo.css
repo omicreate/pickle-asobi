@@ -1,0 +1,134 @@
+.mini-demo {
+  flex: none;
+  width: 112px;
+  height: 70px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: var(--border-base) solid var(--ink);
+  box-shadow: var(--shadow-1);
+  background: var(--surface-2);
+}
+
+.mini-demo.is-compact {
+  width: 72px;
+  height: 46px;
+}
+
+.mini-demo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes mdRallyBall {
+  0%, 100% { transform: translate(0, 8px); }
+  50% { transform: translate(0, -34px); }
+}
+@keyframes mdDinkBall {
+  0%, 100% { transform: translate(0, -2px); }
+  50% { transform: translate(0, -18px); }
+}
+@keyframes mdPaddle {
+  0%, 100% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+}
+@keyframes mdBeam {
+  0%, 35% { transform: rotate(-10deg); }
+  65%, 100% { transform: rotate(0deg); }
+}
+@keyframes mdDropTok {
+  0%, 25% { opacity: 0; transform: translateY(-16px); }
+  45%, 100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes mdLit1 { 0%, 20% { filter: brightness(1.3); } 25%, 100% { filter: none; } }
+@keyframes mdLit2 { 0%, 25% { filter: none; } 30%, 50% { filter: brightness(1.3); } 55%, 100% { filter: none; } }
+@keyframes mdLit3 { 0%, 55% { filter: none; } 60%, 80% { filter: brightness(1.3); } 85%, 100% { filter: none; } }
+@keyframes mdBankBall {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(-46px, -28px); }
+  100% { transform: translate(18px, -46px); }
+}
+@keyframes mdAbGo {
+  0%, 45% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  55%, 100% { transform: scale(1); }
+}
+@keyframes mdAbStop {
+  0%, 50% { opacity: 0.7; }
+  70%, 100% { opacity: 1; }
+}
+@keyframes mdJumpPk {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-20px); }
+  65% { transform: translateY(-14px); }
+}
+@keyframes mdJumpBall {
+  0% { transform: translateX(18px); }
+  100% { transform: translateX(-110px); }
+}
+@keyframes mdLiftBall {
+  0%, 100% { transform: translateY(4px); }
+  50% { transform: translateY(-26px); }
+}
+@keyframes mdLiftShadow {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  50% { transform: scale(0.6); opacity: 0.2; }
+}
+@keyframes mdCatchBall {
+  0% { transform: translateY(-8px); opacity: 1; }
+  80% { transform: translateY(34px); opacity: 1; }
+  100% { transform: translateY(38px); opacity: 0; }
+}
+@keyframes mdLoupe {
+  0%, 100% { transform: translate(-18px, 0); }
+  50% { transform: translate(0, 0); }
+}
+@keyframes mdTug {
+  0%, 100% { transform: translateY(-10px); }
+  50% { transform: translateY(10px); }
+}
+@keyframes mdAir {
+  0%, 100% { transform: translate(-14px, -18px); }
+  50% { transform: translate(16px, 18px); }
+}
+@keyframes mdStop {
+  0% { transform: translateX(0); }
+  70%, 100% { transform: translateX(54px); }
+}
+@keyframes mdPulse {
+  0%, 100% { transform: scale(0.82); opacity: 0.45; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+@keyframes mdHand {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.md-ball-rally { animation: mdRallyBall 1.5s ease-in-out infinite; }
+.md-ball-dink { animation: mdDinkBall 1.6s ease-in-out infinite; }
+.md-paddle-bot, .md-paddle-top { animation: mdPaddle 2.2s ease-in-out infinite; }
+.md-beam { transform-origin: 60px 41px; animation: mdBeam 2.4s ease-in-out infinite; }
+.md-drop-tok { animation: mdDropTok 2.4s ease-out infinite; }
+.md-pad-1 { animation: mdLit1 2.4s ease infinite; }
+.md-pad-2 { animation: mdLit2 2.4s ease infinite; }
+.md-pad-3 { animation: mdLit3 2.4s ease infinite; }
+.md-bank-ball { animation: mdBankBall 2.2s linear infinite; }
+.md-ab-go { transform-origin: 34px 38px; animation: mdAbGo 2s ease-in-out infinite; }
+.md-ab-stop { animation: mdAbStop 2s ease-in-out infinite; }
+.md-jump-pk { animation: mdJumpPk 1.8s ease-in-out infinite; }
+.md-jump-ball { animation: mdJumpBall 1.8s linear infinite; }
+.md-lift-ball { animation: mdLiftBall 1.4s ease-in-out infinite; }
+.md-lift-shadow { transform-origin: 60px 54px; animation: mdLiftShadow 1.4s ease-in-out infinite; }
+.md-catch-ball { animation: mdCatchBall 1.6s ease-in infinite; }
+.md-loupe { animation: mdLoupe 2.2s ease-in-out infinite; }
+.md-tug-ball { animation: mdTug 1.2s ease-in-out infinite; }
+.md-air-ball { animation: mdAir 1.8s ease-in-out infinite; }
+.md-stop-ball { animation: mdStop 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+.md-rx-ring { transform-origin: 60px 38px; animation: mdPulse 1.5s ease-in-out infinite; }
+.md-clock-hand { transform-origin: 60px 38px; animation: mdHand 3s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-demo * {
+    animation: none !important;
+  }
+}

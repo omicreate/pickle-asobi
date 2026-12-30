@@ -5,6 +5,7 @@ import { COURT, inKitchen, serveHalf, toNet } from './court'
 import { hand, IMPACT_TIME, MACHINE, SWING_TIME, TRAIL_LEN } from './engine'
 import type { RallyEngine } from './engine'
 import { predictLanding } from './physics'
+import type { ShotKind } from './physics'
 import { drawPaddleArt } from '../../ui/paddleArt'
 import type { PaddleLook } from '../../ui/paddleArt'
 import { drawPikuruArt } from '../../ui/pikuruArt'
@@ -26,13 +27,18 @@ export interface View {
   scale: number
   ox: number
   oy: number
+  /** 2.5D台形透視の強さ（0＝2P真上公平、0.11＝1P手前が広い見やすいコート） */
+  persp: number
+  cx: number
+  yMin: number
+  ySpan: number
 }
 
 /** 画面に見せる範囲（コートの外も少し動けるように余白をとる） */
 const VIEW = { x0: -1.0, x1: COURT.W + 1.0, y0: -1.9, y1: COURT.L + 1.9 }
 
-/** topExtra：上に空ける分（m）。ねらってショットは、上の案内とボールマシンが重ならないように空ける */
-export function makeView(w: number, h: number, topExtra = 0): View {
+/** topExtra：上に空ける分（m）。persp：1人用のゆるやかな2.5D台形投影 */
+export function makeView(w: number, h: number, topExtra = 0, persp = 0): View {
   const y0 = VIEW.y0 - topExtra
   const vw = VIEW.x1 - VIEW.x0
   const vh = VIEW.y1 - y0
@@ -41,10 +47,45 @@ export function makeView(w: number, h: number, topExtra = 0): View {
     scale,
     ox: (w - vw * scale) / 2 - VIEW.x0 * scale,
     oy: (h - vh * scale) / 2 - y0 * scale,
+    persp,
+    cx: w / 2,
+    yMin: y0,
+    ySpan: vh,
   }
 }
 
-export const toWorld = (v: View, x: number, y: number) => ({ x: (x - v.ox) / v.scale, y: (y - v.oy) / v.scale })
+/** ワールド座標 (x, y) → 画面座標 (px, py) の2.5D投影 */
+export function project(v: View, x: number, y: number): { x: number; y: number; k: number } {
+  if (!v.persp) return { x: v.ox + x * v.scale, y: v.oy + y * v.scale, k: 1 }
+  const t = Math.max(0, Math.min(1.2, (y - v.yMin) / v.ySpan))
+  const k = 1 - v.persp * (1 - t)
+  const rawX = v.ox + x * v.scale
+  return { x: v.cx + (rawX - v.cx) * k, y: v.oy + y * v.scale, k }
+}
+
+export const toWorld = (v: View, x: number, y: number) => {
+  const wy = (y - v.oy) / v.scale
+  if (!v.persp) return { x: (x - v.ox) / v.scale, y: wy }
+  const t = Math.max(0, Math.min(1.2, (wy - v.yMin) / v.ySpan))
+  const k = 1 - v.persp * (1 - t)
+  const rawX = v.cx + (x - v.cx) / k
+  return { x: (rawX - v.ox) / v.scale, y: wy }
+}
+
+const SHOT_COLOR: Record<ShotKind, string> = {
+  dink: '#5b8def',
+  drop: '#5b8def',
+  drive: '#d8ff2e',
+  lob: '#ffd43b',
+  smash: '#ff6b4a',
+}
+
+const SHOT_LABEL: Partial<Record<ShotKind, string>> = {
+  dink: t('ディンク'),
+  drop: t('ドロップ'),
+  lob: t('ロブ'),
+  smash: t('スマッシュ！'),
+}
 
 const C = {
   bg: '#f5f7fb',
@@ -78,18 +119,36 @@ export interface DrawOptions {
 
 export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, e: RallyEngine, o: DrawOptions): void {
   const s = v.scale
-  const X = (x: number) => v.ox + x * s
+  const X = (x: number, y = COURT.NET_Y) => project(v, x, y).x
   const Y = (y: number) => v.oy + y * s
+  const quad = (x0: number, y0: number, x1: number, y1: number) => {
+    const a = project(v, x0, y0)
+    const b = project(v, x1, y0)
+    const c = project(v, x1, y1)
+    const d = project(v, x0, y1)
+    ctx.beginPath()
+    ctx.moveTo(a.x, a.y)
+    ctx.lineTo(b.x, b.y)
+    ctx.lineTo(c.x, c.y)
+    ctx.lineTo(d.x, d.y)
+    ctx.closePath()
+  }
 
   ctx.fillStyle = C.bg
   ctx.fillRect(0, 0, w, h)
 
-  // まわり・コート・キッチン
+  // まわり・コート・キッチン（1P時はゆるやかな2.5D台形、2P時は公平な真上長方形）
   ctx.fillStyle = C.out
-  roundRect(ctx, X(VIEW.x0), Y(VIEW.y0), (VIEW.x1 - VIEW.x0) * s, (VIEW.y1 - VIEW.y0) * s, 18)
-  ctx.fill()
+  if (v.persp) {
+    quad(VIEW.x0, VIEW.y0, VIEW.x1, VIEW.y1)
+    ctx.fill()
+  } else {
+    roundRect(ctx, X(VIEW.x0), Y(VIEW.y0), (VIEW.x1 - VIEW.x0) * s, (VIEW.y1 - VIEW.y0) * s, 18)
+    ctx.fill()
+  }
   ctx.fillStyle = C.court
-  ctx.fillRect(X(0), Y(0), COURT.W * s, COURT.L * s)
+  quad(0, 0, COURT.W, COURT.L)
+  ctx.fill()
 
   for (const side of [0, 1] as Side[]) {
     const p = e.paddles[side]
@@ -97,7 +156,8 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
     const hot = o.realRules && e.phase === 'play' && inKitchen(p.y) && (side === 0 ? p.y > COURT.NET_Y : p.y < COURT.NET_Y)
     ctx.fillStyle = hot ? C.kitchenHot : C.kitchen
     const y0 = side === 0 ? COURT.NET_Y : COURT.NET_Y - COURT.KITCHEN
-    ctx.fillRect(X(0), Y(y0), COURT.W * s, COURT.KITCHEN * s)
+    quad(0, y0, COURT.W, y0 + COURT.KITCHEN)
+    ctx.fill()
   }
 
   // サーブのとき（ほんかく）：入れるべき対角のサービスコートを光らせる
@@ -108,22 +168,24 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
     const xs = half === 'high' ? 0 : COURT.W / 2
     const ys = server === 0 ? 0 : COURT.NET_Y + COURT.KITCHEN
     ctx.fillStyle = C.target
-    ctx.fillRect(X(xs), Y(ys), (COURT.W / 2) * s, (COURT.NET_Y - COURT.KITCHEN) * s)
+    quad(xs, ys, xs + COURT.W / 2, ys + COURT.NET_Y - COURT.KITCHEN)
+    ctx.fill()
   }
 
   // ライン
   ctx.strokeStyle = C.line
   ctx.lineWidth = Math.max(2, 0.06 * s)
-  ctx.strokeRect(X(0), Y(0), COURT.W * s, COURT.L * s)
+  quad(0, 0, COURT.W, COURT.L)
+  ctx.stroke()
   ctx.beginPath()
   for (const ky of [COURT.NET_Y - COURT.KITCHEN, COURT.NET_Y + COURT.KITCHEN]) {
-    ctx.moveTo(X(0), Y(ky))
-    ctx.lineTo(X(COURT.W), Y(ky))
+    ctx.moveTo(X(0, ky), Y(ky))
+    ctx.lineTo(X(COURT.W, ky), Y(ky))
   }
-  ctx.moveTo(X(COURT.W / 2), Y(0))
-  ctx.lineTo(X(COURT.W / 2), Y(COURT.NET_Y - COURT.KITCHEN))
-  ctx.moveTo(X(COURT.W / 2), Y(COURT.NET_Y + COURT.KITCHEN))
-  ctx.lineTo(X(COURT.W / 2), Y(COURT.L))
+  ctx.moveTo(X(COURT.W / 2, 0), Y(0))
+  ctx.lineTo(X(COURT.W / 2, COURT.NET_Y - COURT.KITCHEN), Y(COURT.NET_Y - COURT.KITCHEN))
+  ctx.moveTo(X(COURT.W / 2, COURT.NET_Y + COURT.KITCHEN), Y(COURT.NET_Y + COURT.KITCHEN))
+  ctx.lineTo(X(COURT.W / 2, COURT.L), Y(COURT.L))
   ctx.stroke()
 
   // 「キッチン」の文字（それぞれの人から読める向き）
@@ -134,7 +196,7 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
   for (const side of [0, 1] as Side[]) {
     const cy = COURT.NET_Y - toNet(side) * (COURT.KITCHEN / 2)
     ctx.save()
-    ctx.translate(X(COURT.W / 2), Y(cy))
+    ctx.translate(X(COURT.W / 2, cy), Y(cy))
     if (side === 1 && !o.solo) ctx.rotate(Math.PI)
     ctx.fillText(t('キッチン'), 0, 0)
     ctx.restore()
@@ -142,13 +204,15 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
 
   // ネット
   const ny = Y(COURT.NET_Y)
+  const netL = X(-0.35, COURT.NET_Y)
+  const netR = X(COURT.W + 0.35, COURT.NET_Y)
   ctx.fillStyle = C.net
-  ctx.fillRect(X(-0.35), ny - 0.07 * s, (COURT.W + 0.7) * s, 0.14 * s)
+  ctx.fillRect(netL, ny - 0.07 * s, netR - netL, 0.14 * s)
   ctx.fillStyle = '#ffffff'
-  ctx.fillRect(X(-0.35), ny - 0.025 * s, (COURT.W + 0.7) * s, 0.05 * s)
+  ctx.fillRect(netL, ny - 0.025 * s, netR - netL, 0.05 * s)
   for (const px of [-0.35, COURT.W + 0.35]) {
     ctx.beginPath()
-    ctx.arc(X(px), ny, 0.16 * s, 0, Math.PI * 2)
+    ctx.arc(X(px, COURT.NET_Y), ny, 0.16 * s, 0, Math.PI * 2)
     ctx.fillStyle = C.net
     ctx.fill()
   }
@@ -157,66 +221,76 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
   const b = e.ball
   if (o.showLanding && e.phase === 'play' && b.bounces === 0 && e.ballVisible) {
     const at = predictLanding(b)
+    const ap = project(v, at.x, at.y)
     const ringK = Math.min(1, Math.max(0, b.z / 2.2))
-    const ringR = 0.24 + ringK * 0.24
+    const ringR = (0.24 + ringK * 0.24) * ap.k
     ctx.beginPath()
-    ctx.ellipse(X(at.x), Y(at.y), ringR * s, ringR * s, 0, 0, Math.PI * 2)
-    ctx.strokeStyle = `rgba(216, 255, 46, ${(0.85 - ringK * 0.35).toFixed(2)})`
+    ctx.ellipse(ap.x, ap.y, ringR * s, ringR * (v.persp ? 0.72 : 1) * s, 0, 0, Math.PI * 2)
+    ctx.strokeStyle = SHOT_COLOR[e.fx.kind]
+    ctx.globalAlpha = Math.max(0.35, 0.9 - ringK * 0.35)
     ctx.lineWidth = Math.max(2, 0.055 * s)
     ctx.setLineDash([0.12 * s, 0.1 * s])
     ctx.stroke()
     ctx.setLineDash([])
+    ctx.globalAlpha = 1
   }
 
   // ねらってショット：的とボールマシン
   if (e.opts.kind === 'target') {
     const z = e.zone
     if (z && e.phase !== 'over') {
-      // ねらう所は はっきり：明るい色・太い枠（ゆっくり明るさが変わる）・「ここを ねらう」
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 300)
-      const zx = X(z.x0)
-      const zy = Y(z.y0)
-      const zw = (z.x1 - z.x0) * s
-      const zh = (z.y1 - z.y0) * s
+      quad(z.x0, z.y0, z.x1, z.y1)
       ctx.fillStyle = `rgba(212, 240, 60, ${0.34 + 0.16 * pulse})`
-      ctx.fillRect(zx, zy, zw, zh)
+      ctx.fill()
       ctx.strokeStyle = C.ball
       ctx.lineWidth = Math.max(3, 0.1 * s)
-      ctx.strokeRect(zx, zy, zw, zh)
+      ctx.stroke()
+      const cx = (project(v, z.x0, z.y0).x + project(v, z.x1, z.y1).x) / 2
+      const cy = (Y(z.y0) + Y(z.y1)) / 2
+      const zw = Math.abs(X(z.x1, (z.y0 + z.y1) / 2) - X(z.x0, (z.y0 + z.y1) / 2))
+      const zh = Math.abs(Y(z.y1) - Y(z.y0))
       const fs = Math.max(12, Math.min(0.42 * s, zw / 6, zh * 0.5))
       ctx.font = `900 ${fs}px 'Zen Maru Gothic', sans-serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.lineWidth = Math.max(3, fs * 0.22)
       ctx.strokeStyle = 'rgba(18, 48, 43, 0.75)'
-      ctx.strokeText(t('ここを ねらう'), zx + zw / 2, zy + zh / 2)
+      ctx.strokeText(t('ここを ねらう'), cx, cy)
       ctx.fillStyle = '#ffffff'
-      ctx.fillText(t('ここを ねらう'), zx + zw / 2, zy + zh / 2)
+      ctx.fillText(t('ここを ねらう'), cx, cy)
     }
-    drawMachine(ctx, X, Y, s, o.pikuruFace ?? 'think')
+    drawMachine(ctx, (x) => X(x, MACHINE.y), Y, s, o.pikuruFace ?? 'think')
   }
 
   // 選手とパドル（当たり判定の「とどく範囲」もうすく見せる）
   for (const side of [0, 1] as Side[]) {
     if (e.opts.kind === 'target' && side === 1) continue
-    drawPlayer(ctx, X, Y, s, e, side, o.pikuruFace ?? 'think', o.paddles?.[side])
+    drawPlayer(ctx, (x) => X(x, e.paddles[side].y), Y, s, e, side, o.pikuruFace ?? 'think', o.paddles?.[side])
   }
 
   // 強く打った球ほど長く濃い残像、打った瞬間は強さに合わせた光
-  drawTrail(ctx, X, Y, s, e)
-  drawImpact(ctx, X, Y, s, e)
+  drawTrail(ctx, v, s, e)
+  drawImpact(ctx, (x) => X(x, e.fx.impact?.y ?? COURT.NET_Y), Y, s, e)
 
-  // 球（影で高さを見せる）
+  // 球（真下接地影＋高さ z の分離で立体的に見える）
   if (e.ballVisible) {
     const r = 0.15
     const lift = Math.max(0, b.z)
+    const bp = project(v, b.x, b.y)
+    const floatY = v.persp ? lift * 0.42 * s : 0
+    const shadowX = v.persp ? bp.x : X(b.x + lift * 0.22, b.y)
+    const shadowY = v.persp ? bp.y : Y(b.y + lift * 0.22)
+    const shadowK = Math.max(0.55, 1 - lift * 0.16)
     ctx.beginPath()
-    ctx.ellipse(X(b.x + lift * 0.22), Y(b.y + lift * 0.22), r * s, r * 0.8 * s, 0, 0, Math.PI * 2)
+    ctx.ellipse(shadowX, shadowY, r * s * bp.k * shadowK, r * 0.72 * s * bp.k * shadowK, 0, 0, Math.PI * 2)
     ctx.fillStyle = C.shadow
     ctx.fill()
-    const rr = r * (1 + lift * 0.2) * s
+    const rr = r * (1 + lift * 0.2) * s * bp.k
+    const bx = bp.x
+    const by = bp.y - floatY
     ctx.beginPath()
-    ctx.arc(X(b.x), Y(b.y), rr, 0, Math.PI * 2)
+    ctx.arc(bx, by, rr, 0, Math.PI * 2)
     ctx.fillStyle = C.ball
     ctx.fill()
     ctx.lineWidth = Math.max(1.5, 0.035 * s)
@@ -230,9 +304,32 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
       [0.05, 0.35],
     ]) {
       ctx.beginPath()
-      ctx.arc(X(b.x) + dx * rr, Y(b.y) + dy * rr, rr * 0.16, 0, Math.PI * 2)
+      ctx.arc(bx + dx * rr, by + dy * rr, rr * 0.16, 0, Math.PI * 2)
       ctx.fill()
     }
+  }
+
+  // 決まった球種の気持ちいいミニバッジ（1P時・ボタン追加ゼロで球種が分かる）
+  const shotText = SHOT_LABEL[e.fx.kind]
+  if (o.solo && shotText && e.fx.labelT > 0 && e.phase === 'play') {
+    const alpha = Math.min(1, e.fx.labelT * 2.5)
+    ctx.save()
+    ctx.globalAlpha = alpha
+    ctx.font = `900 ${Math.round(Math.min(20, 0.44 * s))}px 'Zen Maru Gothic', sans-serif`
+    const tw = ctx.measureText(shotText).width
+    const px = w / 2
+    const py = Y(COURT.NET_Y) - 24
+    ctx.fillStyle = SHOT_COLOR[e.fx.kind]
+    ctx.strokeStyle = '#1b1b3a'
+    ctx.lineWidth = 3
+    roundRect(ctx, px - tw / 2 - 12, py - 15, tw + 24, 30, 15)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#1b1b3a'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(shotText, px, py)
+    ctx.restore()
   }
 }
 
@@ -245,15 +342,34 @@ export function trailStrength(power: number): number {
   return clamp01((power - 0.3) / 0.8)
 }
 
-function drawTrail(ctx: CanvasRenderingContext2D, X: Px, Y: Px, s: number, e: RallyEngine) {
+function drawTrail(ctx: CanvasRenderingContext2D, v: View, s: number, e: RallyEngine) {
   if (!e.ballVisible) return
-  let k = trailStrength(e.fx.power)
+  let k = e.fx.kind === 'drive' ? trailStrength(e.fx.power) : Math.max(0.45, trailStrength(e.fx.power))
   // 跳ねたあとは勢いが落ちるので薄く
   if (e.ball.bounces > 0) k *= 0.35
   if (k <= 0) return
   const n = Math.min(e.trail.length, Math.round(3 + k * (TRAIL_LEN - 3)))
-  const pts = e.trail.slice(e.trail.length - n).map((q) => ({ x: X(q.x), y: Y(q.y) }))
-  drawFxTrail(ctx, pts, 0.15 * (1 + Math.max(0, e.ball.z) * 0.2) * s, k)
+  const slice = e.trail.slice(e.trail.length - n)
+  const pts = slice.map((q) => {
+    const p = project(v, q.x, q.y)
+    return { x: p.x, y: p.y - (v.persp ? Math.max(0, q.z) * 0.42 * s : 0) }
+  })
+  if (pts.length >= 2) {
+    ctx.save()
+    ctx.strokeStyle = SHOT_COLOR[e.fx.kind]
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.globalAlpha = Math.min(0.65, 0.25 + k * 0.4)
+    ctx.lineWidth = Math.max(3, 0.12 * s)
+    ctx.beginPath()
+    ctx.moveTo(pts[0].x, pts[0].y)
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y)
+    ctx.stroke()
+    ctx.restore()
+  }
+  if (e.fx.kind === 'drive' || e.fx.kind === 'smash') {
+    drawFxTrail(ctx, pts, 0.15 * (1 + Math.max(0, e.ball.z) * 0.2) * s, k)
+  }
 }
 
 function drawImpact(ctx: CanvasRenderingContext2D, X: Px, Y: Px, s: number, e: RallyEngine) {

@@ -8,6 +8,8 @@ import { useFrame } from '../../core/loop'
 import type { Level } from '../../core/players'
 import { mulberry32 } from '../../core/rng'
 import { sfx, unlockAudio } from '../../core/sound'
+import { speak } from '../../core/speak'
+import { PHRASES } from '../../core/voiceLines'
 import { createZpd, touchGuardReady, zpdHit, zpdMiss } from '../../core/zpd'
 import { usePlay } from '../../shell/playContext'
 import { Result } from '../../ui/GameUI'
@@ -137,7 +139,10 @@ export function TenbinGame({ levels, paused, onRestart }: Props) {
     }
   }, [round, placed, rightTotal, score, phase])
 
-  useEffect(() => () => window.clearTimeout(roundTimerRef.current), [])
+  useEffect(() => {
+    speak(PHRASES.tenbinStart)
+    return () => window.clearTimeout(roundTimerRef.current)
+  }, [])
 
   useFrame((dt) => {
     if (paused || phase === 'done') return
@@ -158,6 +163,7 @@ export function TenbinGame({ levels, paused, onRestart }: Props) {
         setPhase('clear')
         sfx.chord()
         sfx.haptic(16)
+        speak(PHRASES.tenbinFit)
         setToast(t('ピタッ！ +{0}てん', [gained]))
         roundTimerRef.current = window.setTimeout(() => {
           setToast(null)
@@ -210,6 +216,15 @@ export function TenbinGame({ levels, paused, onRestart }: Props) {
     sfx.haptic(8)
   }
 
+  const removeLastPiece = () => {
+    if (paused || phase !== 'play') return
+    unlockAudio()
+    setPlaced((cur) => (cur.length > 0 ? cur.slice(0, -1) : cur))
+    setToast(null)
+    sfx.poyon()
+    sfx.haptic(8)
+  }
+
   if (phase === 'done') {
     const maxPts = totalRounds * 3
     return (
@@ -244,7 +259,16 @@ export function TenbinGame({ levels, paused, onRestart }: Props) {
         </div>
 
         <div className={`tb-hint ${balanced ? 'is-ok' : ''}`} data-testid="tenbin-hint">
-          {toast ?? hintWord}
+          {!toast && !balanced && (
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className="tb-hint-ico">
+              {rightTotal < round.leftTotal ? (
+                <path d="M12 5v14M7 14l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              ) : (
+                <path d="M12 19V5M7 10l5-5 5 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              )}
+            </svg>
+          )}
+          <span>{toast ?? hintWord}</span>
         </div>
 
         {/* シーソー本体 */}
@@ -309,27 +333,39 @@ export function TenbinGame({ levels, paused, onRestart }: Props) {
       </div>
 
       {/* 下の持ち駒トレイ */}
-      <div className="tb-dock" role="group" aria-label={t('ボールを えらぶ')}>
-        {round.inventory.map((k) => {
-          const def = TOKENS[k]
-          const isLift = def.weight < 0
-          return (
-            <button
-              key={k}
-              type="button"
-              className={`tb-inv-btn ${isLift ? 'is-lift' : ''}`}
-              onClick={() => addPiece(k)}
-              disabled={phase !== 'play'}
-              data-testid={`tenbin-add-${k}`}
-              aria-label={isLift ? t('かるくする ふうせん {0}', [Math.abs(def.weight)]) : t('おもさ {0}', [def.weight])}
-            >
-              <WeightToken kind={k} size={48} />
-              <span className="tb-inv-lbl">
-                {isLift ? t('↑ かるく') : t('● {0}', [def.dots])}
-              </span>
-            </button>
-          )
-        })}
+      <div className="tb-dock-wrap">
+        <div className="tb-dock" role="group" aria-label={t('ボールを えらぶ')}>
+          {round.inventory.map((k) => {
+            const def = TOKENS[k]
+            const isLift = def.weight < 0
+            return (
+              <button
+                key={k}
+                type="button"
+                className={`tb-inv-btn ${isLift ? 'is-lift' : ''}`}
+                onClick={() => addPiece(k)}
+                disabled={phase !== 'play'}
+                data-testid={`tenbin-add-${k}`}
+                aria-label={isLift ? t('かるくする ふうせん {0}', [Math.abs(def.weight)]) : t('おもさ {0}', [def.weight])}
+              >
+                <WeightToken kind={k} size={48} />
+                <span className="tb-inv-lbl">
+                  {isLift ? t('↑ かるく') : t('● {0}', [def.dots])}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <button
+          type="button"
+          className="btn tb-undo-btn"
+          disabled={phase !== 'play' || placed.length === 0}
+          onClick={removeLastPiece}
+          data-testid="tenbin-undo"
+          aria-label={t('1つ もどす')}
+        >
+          ↩ {t('1つ もどす')}
+        </button>
       </div>
     </div>
   )

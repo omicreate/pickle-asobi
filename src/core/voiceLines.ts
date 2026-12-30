@@ -59,6 +59,15 @@ export const PHRASES = {
   sagasuAll: t('ぜんぶ みつけた！'),
   sagasuHint: t('ヒント！ この あたりを よく みてね'),
   sagasuDuel: t('さきに ほんものを みつけた ほうが かち！'),
+  tenbinStart: t('ボールを のせて、まっすぐに しよう'),
+  tenbinFit: t('ピタッと つりあったね！'),
+  melodyForward: t('おなじ じゅんばんで タッチしよう'),
+  melodyReverse: t('ぎゃくの じゅんばんで タッチしよう'),
+  melodyMirror: t('ひだりと みぎ、かがみで タッチしよう'),
+  bankStart: t('かべに はねかえらせて、まとに いれよう'),
+  bankHit: t('ナイス バンクショット！'),
+  abekobeStart: t('おやくそくの かたちだけ タッチしよう'),
+  abekobeChange: t('おやくそく チェンジ！'),
 } as const
 
 export function allVoiceLines(): string[] {

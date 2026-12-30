@@ -9,7 +9,7 @@ import { sfx, unlockAudio } from '../core/sound'
 import { speak } from '../core/speak'
 import { HowToSheet } from '../ui/HowToSheet'
 import { PaddleIcon, PaddlePicker } from '../ui/PaddleIcon'
-import { Pikuru } from '../ui/Pikuru'
+import { MiniDemo } from '../ui/MiniDemo'
 import { LevelIcon, PeopleIcon, SpeakIcon } from '../ui/UiIcons'
 import type { GameInfo } from './games'
 import { href } from './route'
@@ -19,8 +19,8 @@ import { load } from '../core/storage'
 import './setup.css'
 import { t } from '../i18n'
 
-/** 何点先取か（ラリーポイント制） */
-const TARGETS = [5, 7, 11]
+/** 何点先取か（3点でサクッと勝負も可） */
+const TARGETS = [3, 5, 7, 11]
 
 export function SoloSetup({ game }: { game: GameInfo }) {
   const settings = useSettings()
@@ -49,7 +49,7 @@ export function SoloSetup({ game }: { game: GameInfo }) {
       </header>
 
       <div className="solo-intro">
-        <Pikuru face={game.face} size={88} className="pikuru-alive" />
+        <MiniDemo game={game.id} />
         <p>{game.howto}</p>
         <button className="btn btn-small" aria-label={t('せつめいを よみあげる')} onClick={() => speak(game.howto)}>
           <SpeakIcon size={18} />
@@ -82,6 +82,10 @@ export function SoloSetup({ game }: { game: GameInfo }) {
         ))}
       </div>
 
+      <a className="btn btn-go solo-start" href={href('play', game.id)} data-testid="solo-start" onClick={unlockAudio}>
+        {t('はじめる！')}
+      </a>
+
       {game.id === 'sagasu' && (
         <div className="solo-options">
           <div className="seg" role="radiogroup" aria-label={t('あそびかた')}>
@@ -111,6 +115,17 @@ export function SoloSetup({ game }: { game: GameInfo }) {
 
       {game.id === 'pikuru' && (
         <div className="solo-options">
+          <div className="seg" role="radiogroup" aria-label={t('ピクルくんの タイプ')}>
+            {([
+              ['balance', t('バランス')],
+              ['dink', t('キッチン名人')],
+              ['attack', t('ハードヒッター')],
+            ] as const).map(([style, label]) => (
+              <button key={style} role="radio" aria-checked={settings.pikuruStyle === style} data-testid={`pikuru-style-${style}`} onClick={() => setSettings({ pikuruStyle: style })}>
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="seg" role="radiogroup" aria-label={t('ルール')}>
             {(['easy', 'real'] as const).map((m) => (
               <button key={m} role="radio" aria-checked={settings.rallyRules === m} onClick={() => setSettings({ rallyRules: m })}>
@@ -147,9 +162,6 @@ export function SoloSetup({ game }: { game: GameInfo }) {
       <button className="btn solo-help" onClick={() => setHelp(true)}>
         {t('？ あそびかた・ルールを みる')}
       </button>
-      <a className="btn btn-go solo-start" href={href('play', game.id)} data-testid="solo-start" onClick={unlockAudio}>
-        {t('はじめる！')}
-      </a>
       {game.party && (
         <a className="btn solo-party" href={href('party', game.id)} data-testid="solo-party" onClick={unlockAudio}>
           <span><PeopleIcon size={18} /> {t('みんなで じゅんばんに しょうぶ')}</span>

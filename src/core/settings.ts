@@ -32,9 +32,13 @@ export interface Settings {
   sagasuStage: number
   /** つづけて遊んだら「きゅうけい しよう」と声をかける時間（分。0＝声をかけない） */
   breakMin: number
+  /** ピクルくんと ラリーの戦術タイプ */
+  pikuruStyle: 'balance' | 'dink' | 'attack'
+  /** あべこべ ストップを1人（vs ピクルくん）で遊ぶか */
+  abekobeSolo: boolean
 }
 
-const defaults: Settings = { sound: true, speak: true, levels: ['kids', 'otona'], rallyRules: 'easy', rallyTarget: 5, rallyScoring: 'sideout', soloLevel: 'kids', paddles: DEFAULT_LOOKS, counter: true, tugTeam: false, srTime: 20, srStyle: 'face', sagasuMode: 'wally', sagasuStage: 1, breakMin: 30 }
+const defaults: Settings = { sound: true, speak: true, levels: ['kids', 'otona'], rallyRules: 'easy', rallyTarget: 5, rallyScoring: 'sideout', soloLevel: 'kids', paddles: DEFAULT_LOOKS, counter: true, tugTeam: false, srTime: 20, srStyle: 'face', sagasuMode: 'wally', sagasuStage: 1, breakMin: 30, pikuruStyle: 'balance', abekobeSolo: false }
 
 let current: Settings = { ...defaults, ...load<Partial<Settings>>('settings', {}) }
 const listeners = new Set<() => void>()

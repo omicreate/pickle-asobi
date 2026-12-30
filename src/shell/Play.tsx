@@ -1,5 +1,5 @@
 /** ゲームの画面の外枠：舞台・画面を消さない・一時停止・さいしょから・記録（ミッション）・きねんカード */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { countFinish, countGame } from '../core/counter'
 import { __setPlayed, breakDue, oneMore, tookBreak } from '../core/playtime'
 import { MEDAL_RULES, pikuruValue } from '../core/records'
@@ -11,22 +11,6 @@ import { stopSpeaking } from '../core/speak'
 import { Stage } from '../core/Stage'
 import { usePlayClock } from '../core/usePlayClock'
 import { useWakeLock } from '../core/wakelock'
-import { AirGame } from '../games/air/AirGame'
-import { CatchGame } from '../games/catch/CatchGame'
-import { JumpGame } from '../games/jump/JumpGame'
-import { LiftGame } from '../games/lift/LiftGame'
-import { Quiz } from '../games/quiz/Quiz'
-import { RallyGame } from '../games/rally/RallyGame'
-import { SagasuDuel } from '../games/sagasu/SagasuDuel'
-import { SagasuGame } from '../games/sagasu/SagasuGame'
-import { TugGame } from '../games/tug/TugGame'
-import { LineStopGame } from '../games/linestop/LineStopGame'
-import { ReactionGame } from '../games/reaction/ReactionGame'
-import { Stop10Game } from '../games/stop10/Stop10Game'
-import { TenbinGame } from '../games/tenbin/TenbinGame'
-import { MelodyGame } from '../games/melody/MelodyGame'
-import { BankGame } from '../games/bank/BankGame'
-import { AbekobeGame } from '../games/abekobe/AbekobeGame'
 import { BreakSheet } from '../ui/BreakSheet'
 import { GameMenu } from '../ui/GameUI'
 import { HowToSheet } from '../ui/HowToSheet'
@@ -36,6 +20,23 @@ import { gameById } from './games'
 import type { GameId } from './games'
 import { PlayContext } from './playContext'
 import type { GameResult, PlayContextValue, ShareRequest } from './playContext'
+
+const AirGame = lazy(() => import('../games/air/AirGame').then((m) => ({ default: m.AirGame })))
+const CatchGame = lazy(() => import('../games/catch/CatchGame').then((m) => ({ default: m.CatchGame })))
+const JumpGame = lazy(() => import('../games/jump/JumpGame').then((m) => ({ default: m.JumpGame })))
+const LiftGame = lazy(() => import('../games/lift/LiftGame').then((m) => ({ default: m.LiftGame })))
+const Quiz = lazy(() => import('../games/quiz/Quiz').then((m) => ({ default: m.Quiz })))
+const RallyGame = lazy(() => import('../games/rally/RallyGame').then((m) => ({ default: m.RallyGame })))
+const SagasuDuel = lazy(() => import('../games/sagasu/SagasuDuel').then((m) => ({ default: m.SagasuDuel })))
+const SagasuGame = lazy(() => import('../games/sagasu/SagasuGame').then((m) => ({ default: m.SagasuGame })))
+const TugGame = lazy(() => import('../games/tug/TugGame').then((m) => ({ default: m.TugGame })))
+const LineStopGame = lazy(() => import('../games/linestop/LineStopGame').then((m) => ({ default: m.LineStopGame })))
+const ReactionGame = lazy(() => import('../games/reaction/ReactionGame').then((m) => ({ default: m.ReactionGame })))
+const Stop10Game = lazy(() => import('../games/stop10/Stop10Game').then((m) => ({ default: m.Stop10Game })))
+const TenbinGame = lazy(() => import('../games/tenbin/TenbinGame').then((m) => ({ default: m.TenbinGame })))
+const MelodyGame = lazy(() => import('../games/melody/MelodyGame').then((m) => ({ default: m.MelodyGame })))
+const BankGame = lazy(() => import('../games/bank/BankGame').then((m) => ({ default: m.BankGame })))
+const AbekobeGame = lazy(() => import('../games/abekobe/AbekobeGame').then((m) => ({ default: m.AbekobeGame })))
 
 export interface GameProps {
   levels: [Level, Level]
@@ -53,7 +54,7 @@ export const HANDHELD: GameId[] = ['jump', 'lift', 'catch', 'reaction', 'stop10'
 export function GameView({ game, round, props }: { game: GameId; round: number; props: GameProps }) {
   const settings = useSettings()
   return (
-    <>
+    <Suspense fallback={null}>
       {game === 'rally' && <RallyGame key={round} kind="versus" mode={settings.rallyRules} target={settings.rallyTarget} scoring={settings.rallyScoring} {...props} />}
       {game === 'dink' && <RallyGame key={round} kind="dink" mode="easy" target={0} {...props} />}
       {game === 'quiz' && <Quiz key={round} {...props} />}
@@ -71,11 +72,11 @@ export function GameView({ game, round, props }: { game: GameId; round: number; 
       {game === 'tenbin' && <TenbinGame key={round} {...props} />}
       {game === 'melody' && <MelodyGame key={round} {...props} />}
       {game === 'bank' && <BankGame key={round} {...props} />}
-      {game === 'abekobe' && <AbekobeGame key={round} {...props} />}
+      {game === 'abekobe' && <AbekobeGame key={round} solo={settings.abekobeSolo} {...props} />}
       {game === 'pikuru' && (
-        <RallyGame key={round} kind="versus" cpu mode={settings.rallyRules} target={settings.rallyTarget} scoring={settings.rallyScoring} {...props} />
+        <RallyGame key={round} kind="versus" cpu cpuStyle={settings.pikuruStyle} mode={settings.rallyRules} target={settings.rallyTarget} scoring={settings.rallyScoring} {...props} />
       )}
-    </>
+    </Suspense>
   )
 }
 
@@ -95,8 +96,8 @@ export function Play({ game }: { game: GameId }) {
   const solo = info?.players === 1
   // レベルはゲームの途中で変わらないように、始めたときの値で固定する（ひとりのときは自分とピクルくんが同じレベル）
   const [levels] = useState<[Level, Level]>(() => (solo ? [settings.soloLevel, settings.soloLevel] : [settings.levels[0], settings.levels[1]]))
-  // 手に持って遊ぶゲームは画面を回さない
-  const [handheld] = useState(() => HANDHELD.includes(game))
+  // 手に持って遊ぶゲームは画面を回さない（1人版あべこべも含む）
+  const [handheld] = useState(() => HANDHELD.includes(game) || (game === 'abekobe' && settings.abekobeSolo))
 
   // はじめた回数とスタンプ（StrictMode で2回呼ばれても1回だけ数える）
   const started = useRef(-1)
